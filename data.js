@@ -1800,4 +1800,8 @@ window.NURIE_LIST = [
   { kind: "脳トレ", season: "通年", genre: "計算", title: "たし算・ひき算 その13", file: "tashizan_hikizan13.png", answer: "tashizan_hikizan13_ans.png", added: "2026-11", date: "2026-12-03", pre: 1, open: "2026-12-03", v: "1796009918968" },
   { kind: "脳トレ", season: "通年", genre: "計算", title: "たし算・ひき算 その14", file: "tashizan_hikizan14.png", answer: "tashizan_hikizan14_ans.png", added: "2026-11", date: "2026-12-03", pre: 1, open: "2026-12-03", v: "1796009918968" },
   { kind: "脳トレ", season: "通年", genre: "計算", title: "たし算・ひき算 その15", file: "tashizan_hikizan15.png", answer: "tashizan_hikizan15_ans.png", added: "2026-11", date: "2026-12-03", pre: 1, open: "2026-12-03", v: "1796009918968" },
+  { season: "冬", genre: "行事", title: "お歳暮を届ける", diff: "中級", file: "oseibo_todokeru_chu.png", sample: "oseibo_todokeru_chu_sample.jpg", added: "2026-11", date: "2026-12-04", desc: "格子戸の玄関先で、風呂敷包みのお歳暮を手渡す昭和の年の瀬。", pre: 1, open: "2026-12-04", v: "1796011685436" },
+  { season: "冬", genre: "風物詩", title: "ふぐ提灯", diff: "初級", file: "fugu_chochin_sho.png", sample: "fugu_chochin_sho_sample.jpg", added: "2026-11", date: "2026-12-04", desc: "軒先に吊るされたふぐ提灯と南天、赤い提灯。冬の味覚を感じる一枚。", pre: 1, open: "2026-12-04", v: "1796011685437" },
+  { season: "冬", genre: "風景", title: "オリオン座と雪の町", diff: "上級", file: "orion_yukimachi_jo.png", sample: "orion_yukimachi_jo_sample.jpg", added: "2026-11", date: "2026-12-04", desc: "雪の町並みの上に輝くオリオン座と三日月。夜空を見上げる老夫婦。", pre: 1, open: "2026-12-04", v: "1796011685438" },
+  { season: "冬", genre: "行事", title: "雪の教会と聖歌隊", diff: "中級", file: "seikatai_kyokai_chu.png", sample: "seikatai_kyokai_chu_sample.jpg", added: "2026-11", date: "2026-12-04", desc: "雪の積もる石造りの教会の前で、ランタンを手に歌う聖歌隊。", pre: 1, open: "2026-12-04", v: "1796011685439" },
 ];
