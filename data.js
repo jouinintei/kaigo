@@ -1784,4 +1784,5 @@ window.NURIE_LIST = [
   { season: "通年", genre: "花", title: "額縁の舞台で咲くピアノ", diff: "中級", file: "gakubuchi_piano_chu.png", sample: "gakubuchi_piano_chu_sample.jpg", added: "2026-11", date: "2026-12-02", desc: "カーテンの開いた額縁の舞台に、花があふれるグランドピアノ。大きなえんぴつが最後の一筆を描いています。", pre: 1, open: "2026-12-02", v: "1795763832803" },
   { season: "通年", genre: "その他", title: "美しき思い出", diff: "中級", file: "utsukushiki_omoide_chu.png", sample: "utsukushiki_omoide_chu_sample.jpg", added: "2026-11", date: "2026-12-04", desc: "窓辺のバラ、古いアルバム、束ねた手紙、懐中時計。思い出の品を並べた静物画です。", pre: 1, open: "2026-12-04", v: "1795763823533" },
   { season: "秋", genre: "人物", title: "高校三年生", diff: "中級", file: "kokosannensei_chu.png", sample: "kokosannensei_chu_sample.jpg", added: "2026-11", date: "2026-11-28", desc: "昭和の木造校舎の校庭で、学生服とセーラー服の高校三年生がフォークダンス。銀杏の葉が舞う、なつかしい一枚。", open: "2026-11-28", v: "1795821950193" },
+  { season: "冬", genre: "食べ物", title: "冬至の「ん」のつく食べ物", diff: "中級", file: "touji_nmono_chu.png", sample: "touji_nmono_chu_sample.jpg", added: "2026-11", date: "2026-12-04", desc: "冬至に食べると運が呼び込めるといわれる「ん」のつく食べ物。なんきん・れんこん・にんじん・ぎんなん・きんかん・寒天・うどん。", pre: 1, open: "2026-12-04", v: "1796009906739" },
 ];
