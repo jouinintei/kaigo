@@ -2006,4 +2006,7 @@ window.NURIE_LIST = [
   { kind: "脳トレ", season: "通年", genre: "計算", title: "数の並び 次は何? その12", file: "kazu_narabi_tsugi12.png", answer: "kazu_narabi_tsugi12_ans.png", added: "2026-12", date: "2026-12-07", pre: 1, open: "2026-12-07", v: "1796134595005" },
   { kind: "脳トレ", season: "通年", genre: "計算", title: "数の並び 次は何? その13", file: "kazu_narabi_tsugi13.png", answer: "kazu_narabi_tsugi13_ans.png", added: "2026-12", date: "2026-12-07", pre: 1, open: "2026-12-07", v: "1796134595005" },
   { kind: "脳トレ", season: "通年", genre: "計算", title: "数の並び 次は何? その14", file: "kazu_narabi_tsugi14.png", answer: "kazu_narabi_tsugi14_ans.png", added: "2026-12", date: "2026-12-07", pre: 1, open: "2026-12-07", v: "1796134595005" },
+  { season: "冬", genre: "花", title: "寒牡丹", diff: "上級", file: "kanbotan_jo.png", sample: "kanbotan_jo_sample.jpg", added: "2026-12", date: "2026-12-07", desc: "雪の寺の庭で、わら囲いに守られて咲く寒牡丹。石灯籠と竹垣のある冬の一枚。", pre: 1, open: "2026-12-07", v: "1796312817502" },
+  { season: "冬", genre: "花", title: "シンビジウムの鉢植え", diff: "中級", file: "cymbidium_chu.png", sample: "cymbidium_chu_sample.jpg", added: "2026-12", date: "2026-12-07", desc: "窓辺の台に置いたシンビジウムの鉢植え。弓なりの枝に大きな蘭の花が並びます。", pre: 1, open: "2026-12-07", v: "1796312817502" },
+  { season: "春", genre: "花", title: "桃の花", diff: "初級", file: "momonohana_sho.png", sample: "momonohana_sho_sample.jpg", added: "2026-12", date: "2026-12-07", desc: "斜めにのびる桃の枝に、ふっくらした花とつぼみ。ひな祭りの季節にも。", pre: 1, open: "2026-12-07", v: "1796312817502" },
 ];
