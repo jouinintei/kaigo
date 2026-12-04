@@ -2040,4 +2040,6 @@ window.NURIE_LIST = [
   { season: "通年", genre: "風景", title: "鍵穴の向こうの花園", diff: "中級", file: "kagiana_chu.png", sample: "kagiana_chu_sample.jpg", added: "2026-12", date: "2026-12-11", desc: "古い扉の大きな鍵穴から見える、バラと噴水の秘密の庭。飾り鍵を添えて。", pre: 1, open: "2026-12-11", v: "1796383501757" },
   { season: "通年", genre: "風景", title: "ツリーハウスの村", diff: "上級", file: "treehouse_jo.png", sample: "treehouse_jo_sample.jpg", added: "2026-12", date: "2026-12-11", desc: "大木の上の小屋をつり橋とらせん階段でつないだ、空想のツリーハウスの村。", pre: 1, open: "2026-12-11", v: "1796383501758" },
   { season: "通年", genre: "風景", title: "長靴の家", diff: "中級", file: "kutsunoie_chu.png", sample: "kutsunoie_chu_sample.jpg", added: "2026-12", date: "2026-12-11", desc: "大きな革のブーツが一軒の家に。窓やドア、煙突、花いっぱいの小道。", pre: 1, open: "2026-12-11", v: "1796383501759" },
+  { season: "通年", genre: "動物", title: "シジュウカラ", diff: "初級", file: "shijukara_sho.png", sample: "shijukara_sho_sample.jpg", added: "2026-12", date: "2026-12-07", desc: "細い枝にとまるシジュウカラ。大きな面で塗りやすい小鳥の一枚。", pre: 1, open: "2026-12-07", v: "1796384021973" },
+  { season: "通年", genre: "風物詩", title: "赤ちょうちん", diff: "初級", file: "akachochin_sho.png", sample: "akachochin_sho_sample.jpg", added: "2026-12", date: "2026-12-07", desc: "瓦屋根の軒先に下がる赤ちょうちんと、のれんのかかった小料理屋の入口。", pre: 1, open: "2026-12-07", v: "1796384021974" },
 ];
