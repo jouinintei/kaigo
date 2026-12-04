@@ -2026,4 +2026,6 @@ window.NURIE_LIST = [
   { season: "通年", genre: "風景", title: "漁港の朝市", diff: "中級", file: "asaichi_chu.png", sample: "asaichi_chu_sample.jpg", added: "2026-12", date: "2026-12-05", desc: "干物やイカ、貝が並ぶ港町の朝市。漁船の浮かぶ港を背に。", pre: 1, open: "2026-12-05", v: "1796364156015" },
   { season: "秋", genre: "風景", title: "土蔵と柿の木", diff: "上級", file: "dozo_kaki_jo.png", sample: "dozo_kaki_jo_sample.jpg", added: "2026-12", date: "2026-12-05", desc: "白壁の土蔵に実った柿の木、軒下の干し柿。秋の里の小道。", pre: 1, open: "2026-12-05", v: "1796364156016" },
   { season: "通年", genre: "花", title: "カトレアの鉢植え", diff: "中級", file: "cattleya_hachi_chu.png", sample: "cattleya_hachi_chu_sample.jpg", added: "2026-12", date: "2026-12-04", desc: "フリルの花びらが華やかなカトレアの鉢植え。洋蘭の女王を好きな色で。", v: "1796368264918" },
+  { season: "春", genre: "行事", title: "鯉のぼりのある家", diff: "中級", file: "koinobori_chu.png", sample: "koinobori_chu_sample.jpg", added: "2026-12", date: "2026-12-09", desc: "青空に泳ぐ鯉のぼりと矢車、瓦屋根の家と花菖蒲。端午の節句の風景。", pre: 1, open: "2026-12-09", v: "1796370227228" },
+  { season: "夏", genre: "ステンドグラス", title: "金魚のステンドグラス", diff: "中級", file: "kingyo_glass_chu.png", sample: "kingyo_glass_chu_sample.jpg", added: "2026-12", date: "2026-12-09", desc: "ひらひら尾びれの金魚が三匹、水草と泡の中を泳ぐステンドグラス。", pre: 1, open: "2026-12-09", v: "1796370227229" },
 ];
