@@ -2055,4 +2055,5 @@ window.NURIE_LIST = [
   { season: "通年", genre: "動物", title: "ニワトリの親子", diff: "初級", file: "niwatori_sho.png", sample: "niwatori_sho_sample.jpg", added: "2026-12", date: "2026-12-08", desc: "立派なとさかのおんどりと、卵を抱くめんどり、えさをついばむひよこたち。", pre: 1, open: "2026-12-08", v: "1796388560207" },
   { season: "通年", genre: "風物詩", title: "温泉旅館の客室", diff: "中級", file: "ryokan_chu.png", sample: "ryokan_chu_sample.jpg", added: "2026-12", date: "2026-12-08", desc: "座卓にお茶とお菓子、浴衣の盆。窓の外には紅葉と川。温泉宿のくつろぎの部屋。", pre: 1, open: "2026-12-08", v: "1796392053943" },
   { season: "春", genre: "人物", title: "桜並木と和傘の女性", diff: "中級", file: "sakura_higasa_chu.png", sample: "sakura_higasa_chu_sample.jpg", added: "2026-12", date: "2027-02-01", desc: "満開の桜並木を、桜柄の着物に和傘をさして歩く女性。川と石橋、舞う花びら。", pre: 1, open: "2027-02-01", v: "1796394477383" },
+  { season: "通年", genre: "人物", title: "パン屋の女性", diff: "中級", file: "panya_chu.png", sample: "panya_chu_sample.jpg", added: "2026-12", date: "2026-12-11", desc: "焼きたてのパンを棚に並べるエプロン姿の女性。バゲットやクロワッサン、ショーケースのお菓子。", pre: 1, open: "2026-12-11", v: "1796394789237" },
 ];
