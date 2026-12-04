@@ -2009,4 +2009,5 @@ window.NURIE_LIST = [
   { season: "冬", genre: "花", title: "寒牡丹", diff: "上級", file: "kanbotan_jo.png", sample: "kanbotan_jo_sample.jpg", added: "2026-12", date: "2026-12-07", desc: "雪の寺の庭で、わら囲いに守られて咲く寒牡丹。石灯籠と竹垣のある冬の一枚。", pre: 1, open: "2026-12-07", v: "1796312817502" },
   { season: "冬", genre: "花", title: "シンビジウムの鉢植え", diff: "中級", file: "cymbidium_chu.png", sample: "cymbidium_chu_sample.jpg", added: "2026-12", date: "2026-12-07", desc: "窓辺の台に置いたシンビジウムの鉢植え。弓なりの枝に大きな蘭の花が並びます。", pre: 1, open: "2026-12-07", v: "1796312817502" },
   { season: "春", genre: "花", title: "桃の花", diff: "初級", file: "momonohana_sho.png", sample: "momonohana_sho_sample.jpg", added: "2026-12", date: "2026-12-07", desc: "斜めにのびる桃の枝に、ふっくらした花とつぼみ。ひな祭りの季節にも。", pre: 1, open: "2026-12-07", v: "1796312817502" },
+  { season: "通年", genre: "花", title: "押し花の標本", diff: "中級", file: "oshibana_hyouhon_chu.png", sample: "oshibana_hyouhon_chu_sample.jpg", added: "2026-12", date: "2026-12-06", desc: "パンジー・コスモス・バラなど6種の押し花を標本台紙に。季節を問わず楽しめます。", pre: 1, open: "2026-12-06", v: "1796354421515" },
 ];
