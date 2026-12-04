@@ -2050,4 +2050,7 @@ window.NURIE_LIST = [
   { season: "通年", genre: "その他", title: "風船の束", diff: "初級", file: "fuusen_sho.png", sample: "fuusen_sho_sample.jpg", added: "2026-12", date: "2026-12-05", desc: "大小の風船をリボンで束ねて、プレゼントの箱に。好きな色で塗り分けて。", pre: 1, open: "2026-12-05", v: "1796386173987" },
   { season: "通年", genre: "その他", title: "ひじ掛け椅子とクッション", diff: "初級", file: "cushion_sho.png", sample: "cushion_sho_sample.jpg", added: "2026-12", date: "2026-12-05", desc: "チェックやしま模様のクッションとひざ掛け、毛糸玉のかご。くつろぎの椅子。", pre: 1, open: "2026-12-05", v: "1796386173988" },
   { season: "通年", genre: "その他", title: "テディベアと積み木", diff: "初級", file: "teddy_sho.png", sample: "teddy_sho_sample.jpg", added: "2026-12", date: "2026-12-05", desc: "リボンを結んだテディベアと積み木、小さな太鼓。おもちゃ箱の思い出。", pre: 1, open: "2026-12-05", v: "1796386173989" },
+  { season: "通年", genre: "乗り物", title: "昭和の特急と駅", diff: "中級", file: "tokkyu_chu.png", sample: "tokkyu_chu_sample.jpg", added: "2026-12", date: "2026-12-08", desc: "ボンネット型の特急列車と、手を上げる駅員さん。山あいの小さな駅のホーム。", pre: 1, open: "2026-12-08", v: "1796388560205" },
+  { season: "通年", genre: "動物", title: "フラミンゴ", diff: "中級", file: "flamingo_chu.png", sample: "flamingo_chu_sample.jpg", added: "2026-12", date: "2026-12-08", desc: "水辺にたたずむ3羽のフラミンゴ。スイレンと南国の花に囲まれて。", pre: 1, open: "2026-12-08", v: "1796388560206" },
+  { season: "通年", genre: "動物", title: "ニワトリの親子", diff: "初級", file: "niwatori_sho.png", sample: "niwatori_sho_sample.jpg", added: "2026-12", date: "2026-12-08", desc: "立派なとさかのおんどりと、卵を抱くめんどり、えさをついばむひよこたち。", pre: 1, open: "2026-12-08", v: "1796388560207" },
 ];
