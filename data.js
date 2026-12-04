@@ -2053,4 +2053,5 @@ window.NURIE_LIST = [
   { season: "通年", genre: "乗り物", title: "昭和の特急と駅", diff: "中級", file: "tokkyu_chu.png", sample: "tokkyu_chu_sample.jpg", added: "2026-12", date: "2026-12-08", desc: "ボンネット型の特急列車と、手を上げる駅員さん。山あいの小さな駅のホーム。", pre: 1, open: "2026-12-08", v: "1796388560205" },
   { season: "通年", genre: "動物", title: "フラミンゴ", diff: "中級", file: "flamingo_chu.png", sample: "flamingo_chu_sample.jpg", added: "2026-12", date: "2026-12-08", desc: "水辺にたたずむ3羽のフラミンゴ。スイレンと南国の花に囲まれて。", pre: 1, open: "2026-12-08", v: "1796388560206" },
   { season: "通年", genre: "動物", title: "ニワトリの親子", diff: "初級", file: "niwatori_sho.png", sample: "niwatori_sho_sample.jpg", added: "2026-12", date: "2026-12-08", desc: "立派なとさかのおんどりと、卵を抱くめんどり、えさをついばむひよこたち。", pre: 1, open: "2026-12-08", v: "1796388560207" },
+  { season: "通年", genre: "風物詩", title: "温泉旅館の客室", diff: "中級", file: "ryokan_chu.png", sample: "ryokan_chu_sample.jpg", added: "2026-12", date: "2026-12-08", desc: "座卓にお茶とお菓子、浴衣の盆。窓の外には紅葉と川。温泉宿のくつろぎの部屋。", pre: 1, open: "2026-12-08", v: "1796392053943" },
 ];
