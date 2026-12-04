@@ -2032,4 +2032,5 @@ window.NURIE_LIST = [
   { season: "通年", genre: "その他", title: "老眼鏡と本", diff: "初級", file: "megane_sho.png", sample: "megane_sho_sample.jpg", added: "2026-12", date: "2026-12-10", desc: "開いた本に丸い老眼鏡、花柄のティーカップ。ゆったり読書のひととき。", pre: 1, open: "2026-12-10", v: "1796373930386" },
   { season: "通年", genre: "風物詩", title: "銭湯の脱衣所", diff: "中級", file: "sento_datsuijo_chu.png", sample: "sento_datsuijo_chu_sample.jpg", added: "2026-12", date: "2026-12-10", desc: "木の下駄箱ロッカーに体重計、扇風機、瓶牛乳の冷蔵庫。昔なつかしい銭湯。", pre: 1, open: "2026-12-10", v: "1796373930387" },
   { season: "冬", genre: "人物", title: "縁側の日向ぼっこ", diff: "中級", file: "hinatabokko_chu.png", sample: "hinatabokko_chu_sample.jpg", added: "2026-12", date: "2026-12-10", desc: "半纏を着たおばあさんと丸くなった猫。みかんとお茶で冬の日向ぼっこ。", pre: 1, open: "2026-12-10", v: "1796373930388" },
+  { season: "通年", genre: "風景", title: "神社の手水舎", diff: "中級", file: "temizu_chu.png", sample: "temizu_chu_sample.jpg", added: "2026-12", date: "2026-12-10", desc: "しめ縄と紙垂のかかった手水舎。奥には参道と社殿、両脇に杉の大木。", pre: 1, open: "2026-12-10", v: "1796375689245" },
 ];
