@@ -46,6 +46,19 @@ async function findPre(request, f) {
   return null;
 }
 
+async function isReleased(request, f) {
+  const r = await fetch(new URL("/data.js", request.url).toString(), { cf: { cacheTtl: 60 } });
+  if (!r.ok) return false;
+  const txt = await r.text(), q = '"' + f + '"';
+  const i = txt.indexOf(q);
+  if (i < 0) return false;
+  const a = txt.lastIndexOf("{", i), b = txt.indexOf("}", i);
+  const blk = txt.slice(a, b + 1);
+  if (/\bpre:\s*1\b/.test(blk)) return false;
+  const m = blk.match(/open:\s*"(\d{4}-\d{2}-\d{2})"/);
+  return !m || m[1] <= todayJst();
+}
+
 async function signPass(env, file, exp) {
   return exp + "." + hex(await hmac(String(env.STATS_KEY || env.R2_SECRET_ACCESS_KEY || ""), "pre|" + file + "|" + exp)).slice(0, 40);
 }
@@ -68,7 +81,11 @@ export async function onRequest({ request, env }) {
   if (!SAFE.test(f)) return no(400, "bad file");
   if (!env || !env.R2_ACCESS_KEY_ID || !env.R2_SECRET_ACCESS_KEY) return no(500, "not configured");
   const it = await findPre(request, f);
-  if (!it) return no(404);
+  if (!it) {
+    // すでに本物に差し替え済み（古い一覧を持ったままの端末から来た）なら、本物の画像へ案内する
+    if (await isReleased(request, f)) return new Response(null, { status: 302, headers: { "Location": "https://img.rekupuri.com/images/" + f + (u.searchParams.get("v") ? "?v=" + encodeURIComponent(u.searchParams.get("v")) : ""), "Cache-Control": "no-store" } });
+    return no(404);
+  }
   let ok = !!(it.open && it.open <= todayJst());
   if (!ok && t) {
     const exp = Number(t.split(".")[0]);

@@ -30,6 +30,8 @@
   const srcs = n => `src="${sthumb(n)}" srcset="${sthumb(n)} 600w, ${thumb(n)} 1000w" sizes="(max-width:640px) 92vw, (max-width:900px) 46vw, 340px"`;
   addEventListener("error", e => {
     const t = e.target; if (!t || t.tagName !== "IMG") return;
+    const pm = (t.currentSrc || t.src || "").match(/\/api\/pre\?f=([^&]+)/);
+    if (pm && !t.dataset.prefb) { t.dataset.prefb = 1; t.removeAttribute("srcset"); t.src = IMG + decodeURIComponent(pm[1]); return; }
     if (t.hasAttribute("srcset")) { const c = t.currentSrc || t.src; t.removeAttribute("srcset"); t.src = c.indexOf(THS) === 0 ? TH + c.slice(THS.length) : c; if (c.indexOf(TH) !== 0) return; }
     if (t.src.indexOf(THS) === 0) { t.src = TH + t.src.slice(THS.length); return; }
     if (t.src.indexOf(TH) === 0) { t.src = IMG + t.src.slice(TH.length).replace(/\.jpg(\?.*)?$/, "$1"); }
