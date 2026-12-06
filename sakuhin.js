@@ -311,6 +311,68 @@
     for (i = 0; i < N; i++) cnt[i] = cnt[i] >= 4 || col[i] ? 1 : 0;
     return cnt;
   }
+  // 光のテカリは「色に白が混ざった」状態。まわりの同じ塗りと比べて白の混ざり具合 a を推定し、白を引き戻す
+  function unwhite(img, strength) {
+    if (strength <= 0) return;
+    var W = img.width, H = img.height, d = img.data, cs = Math.max(10, Math.round(Math.max(W, H) / 45)), sw = Math.ceil(W / cs), sh = Math.ceil(H / cs), n = sw * sh;
+    var pm = new Float32Array(n).fill(-1), ps = new Float32Array(n), cf = new Float32Array(n), hx = new Float32Array(n), hy = new Float32Array(n), x, y, j, k;
+    for (var by = 0; by < sh; by++) for (var bx = 0; bx < sw; bx++) {
+      var mins = [], sats = [], tot = 0;
+      for (y = by * cs; y < Math.min(H, (by + 1) * cs); y += 2) for (x = bx * cs; x < Math.min(W, (bx + 1) * cs); x += 2) {
+        j = (y * W + x) * 4; tot++; var mx = Math.max(d[j], d[j + 1], d[j + 2]), mn = Math.min(d[j], d[j + 1], d[j + 2]);
+        if (mx - mn > 15 && mx > 70) {
+          mins.push(mn); sats.push(mx - mn);
+          var r = d[j], g = d[j + 1], b = d[j + 2], hh = mx === r ? (g - b) / (mx - mn) : mx === g ? 2 + (b - r) / (mx - mn) : 4 + (r - g) / (mx - mn), ang = hh * Math.PI / 3;
+          hx[by * sw + bx] += Math.cos(ang); hy[by * sw + bx] += Math.sin(ang);
+        }
+      }
+      cf[by * sw + bx] = tot ? mins.length / tot : 0;
+      if (mins.length < tot * .3) continue;
+      mins.sort(function (p, q) { return p - q; }); sats.sort(function (p, q) { return p - q; });
+      k = by * sw + bx; pm[k] = mins[Math.floor(mins.length * .3)]; ps[k] = sats[Math.floor(sats.length * .5)];
+    }
+    var A = new Float32Array(n), R = 10, hue = new Float32Array(n);
+    for (k = 0; k < n; k++) hue[k] = Math.atan2(hy[k], hx[k]);
+    for (by = 0; by < sh; by++) for (bx = 0; bx < sw; bx++) {
+      k = by * sw + bx; if (pm[k] < 0) continue;
+      var nm = [], ns = [];
+      for (var dy = -R; dy <= R; dy++) for (var dx = -R; dx <= R; dx++) { var X = bx + dx, Y = by + dy; if (X < 0 || Y < 0 || X >= sw || Y >= sh) continue; var q = Y * sw + X; if (pm[q] < 0) continue; var dh = Math.abs(hue[q] - hue[k]); if (dh > Math.PI) dh = 2 * Math.PI - dh; if (dh < .35) { nm.push(pm[q]); ns.push(ps[q]); } }
+      if (nm.length < 8) continue;
+      nm.sort(function (p, q) { return p - q; }); ns.sort(function (p, q) { return p - q; });
+      var rm = nm[Math.floor(nm.length * .25)], rs = ns[Math.floor(ns.length * .6)];
+      // まわりより白っぽく（暗い色の成分が持ち上がり）、しかも色が薄い区画だけ
+      if (pm[k] - rm < 14 || ps[k] > rs * .88 || ps[k] < rs * .18) continue;
+      A[k] = Math.min(.7, Math.max(0, 1 - (255 - pm[k]) / (255 - rm)));
+    }
+    for (var it = 0; it < 2; it++) { var B = new Float32Array(n); for (by = 0; by < sh; by++) for (bx = 0; bx < sw; bx++) { var sm = 0, c = 0; for (dy = -1; dy <= 1; dy++) for (dx = -1; dx <= 1; dx++) { X = bx + dx; Y = by + dy; if (X >= 0 && Y >= 0 && X < sw && Y < sh) { sm += A[Y * sw + X]; c++; } } B[by * sw + bx] = Math.max(A[by * sw + bx] * .92, sm / c); } A = B; }
+    var enc = enclosed(img, Math.round(Math.max(W, H) / 60)), gh = new Uint8Array(W * H), anyG = false;
+    for (y = 0; y < H; y++) {
+      var fy = Math.max(0, Math.min(sh - 1, y / cs - .5)), y0 = Math.floor(fy), y1 = Math.min(sh - 1, y0 + 1), ty = fy - y0;
+      for (x = 0; x < W; x++) {
+        var i = y * W + x, kc = Math.min(sh - 1, (y / cs) | 0) * sw + Math.min(sw - 1, (x / cs) | 0);
+        if (!enc[i]) continue; // 塗った面の中だけ
+        var fx = Math.max(0, Math.min(sw - 1, x / cs - .5)), x0 = Math.floor(fx), x1 = Math.min(sw - 1, x0 + 1), tx = fx - x0;
+        var a = ((A[y0 * sw + x0] * (1 - tx) + A[y0 * sw + x1] * tx) * (1 - ty) + (A[y1 * sw + x0] * (1 - tx) + A[y1 * sw + x1] * tx) * ty) * strength;
+        // 色の少ない区画（顔・紙など）では弱める。区画の境目で段差が出ないよう、なめらかにつなぐ
+        var cfv = (cf[y0 * sw + x0] * (1 - tx) + cf[y0 * sw + x1] * tx) * (1 - ty) + (cf[y1 * sw + x0] * (1 - tx) + cf[y1 * sw + x1] * tx) * ty;
+        a *= Math.max(0, Math.min(1, (cfv - .25) / .3));
+        if (a < .02) continue;
+        j = i * 4; var mx2 = Math.max(d[j], d[j + 1], d[j + 2]), mn2 = Math.min(d[j], d[j + 1], d[j + 2]);
+        // その区画の塗りと違う色（葉っぱの模様など）は触らない。色の薄い光った所は色がわからないのでそのまま対象
+        if (mx2 - mn2 > 25) {
+          var r3 = d[j], g3 = d[j + 1], b3 = d[j + 2], h3 = (mx2 === r3 ? (g3 - b3) / (mx2 - mn2) : mx2 === g3 ? 2 + (b3 - r3) / (mx2 - mn2) : 4 + (r3 - g3) / (mx2 - mn2)) * Math.PI / 3;
+          var dh3 = Math.abs(h3 - hue[kc]); dh3 = dh3 % (2 * Math.PI); if (dh3 > Math.PI) dh3 = 2 * Math.PI - dh3;
+          a *= Math.max(0, Math.min(1, (.6 - dh3) / .35));
+          if (a < .02) continue;
+        }
+        // 区画のふつうの白さより、ずっと白く光った粒・筋は、白の混ざり具合を強めに見て引き戻す
+        var pmc = pm[kc];
+        if (pmc >= 0 && mn2 > pmc + 25) a = Math.min(.8, a + (1 - a) * Math.min(.6, (mn2 - pmc - 25) / 120) * strength);
+        var ia = 1 / (1 - a);
+        d[j] = (d[j] - 255 * a) * ia; d[j + 1] = (d[j + 1] - 255 * a) * ia; d[j + 2] = (d[j + 2] - 255 * a) * ia;
+      }
+    }
+  }
   function deglare(img, strength) {
     if (strength <= 0) return;
     var W = img.width, H = img.height, d = img.data, cs = Math.max(8, Math.round(Math.max(W, H) / 70)), sw = Math.ceil(W / cs), sh = Math.ceil(H / cs);
@@ -548,7 +610,8 @@
     cleanEdges(img);
     shade(img, A.s / 100);
     // 線画があるときは、線で囲まれた場所ごとに埋める glareFill だけで十分（区画ごとの処理は色が隣にはみ出す）
-    if (!useLine) { deglare(img, A.g / 100); despeckle(img, A.g / 100); }
+    unwhite(img, A.g / 100);
+    if (!useLine) despeckle(img, A.g / 100);
     if (!useLine) { var d0 = img.data; for (i = 0; i < W * H; i++) { var j = i * 4, mx = Math.max(d0[j], d0[j + 1], d0[j + 2]), mn = Math.min(d0[j], d0[j + 1], d0[j + 2]); lineMask[i] = mx < 125 && mx - mn < 75 ? 1 : 0; } lineMask = dilate(lineMask, W, H, 1); }
     glareFill(img, lineMask, A.g / 100);
     bright(img, A.b);
