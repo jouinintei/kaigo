@@ -2128,4 +2128,5 @@ window.NURIE_LIST = [
   { season: "冬", genre: "動物", title: "ねこのこたつ", diff: "上級", file: "neko_kotatsu_jo.png", sample: "neko_kotatsu_jo_sample.jpg", added: "2026-12", date: "2026-12-10", desc: "着物のねこたちがこたつでかるた遊び。みかんとお茶、丸窓の外は雪の松。", pre: 1, open: "2026-12-10", v: "1796534946463" },
   { season: "冬", genre: "行事", title: "うさぎの羽根つき", diff: "上級", file: "usagi_hanetsuki_jo.png", sample: "usagi_hanetsuki_jo_sample.jpg", added: "2026-12", date: "2026-12-11", desc: "振袖のうさぎたちが羽子板で羽根つき。大きな梅や麻の葉の柄で塗りやすい。", pre: 1, open: "2026-12-11", v: "1796535656102" },
   { season: "通年", genre: "動物", title: "さるの扇の舞", diff: "上級", file: "saru_ougi_jo.png", sample: "saru_ougi_jo_sample.jpg", added: "2026-12", date: "2026-12-11", desc: "はっぴ姿のおさるが扇を持って踊り、もう一匹は小鼓でおはやし。", pre: 1, open: "2026-12-11", v: "1796535656103" },
+  { season: "冬", genre: "人物", title: "あやとり", diff: "中級", file: "ayatori_chu.png", sample: "ayatori_chu_sample.jpg", added: "2026-12", date: "2026-12-09", desc: "雪の日の午後、おばあちゃんと孫娘が座布団に座ってあやとり。ちゃぶ台にはお茶とみかん。", pre: 1, open: "2026-12-09", v: "1796545680228" },
 ];
