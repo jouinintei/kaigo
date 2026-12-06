@@ -490,7 +490,7 @@
   var ptsUsed = null;
   function build() {
     var p = st.pts, wTop = Math.hypot(p[1][0] - p[0][0], p[1][1] - p[0][1]), hL = Math.hypot(p[3][0] - p[0][0], p[3][1] - p[0][1]);
-    var R = st.lineRect, useLine = st.line && R, fk = JSON.stringify(p) + (useLine ? st.pick.file : "");
+    var R = st.lineRect, useLine = st.line && R && $("oLine").checked, fk = JSON.stringify(p) + (useLine ? st.pick.file : "");
     // 写真の傾き・位置は利用者が決めた四隅のまま。線画のほうを写真に合わせて動かす
     if (useLine) {
       if (!ptsUsed || ptsUsed.key !== fk) ptsUsed = { key: fk, pts: refine(p), fit: st.fit };
@@ -503,9 +503,9 @@
     var lw = $("oLineW"); if (lw) lw.classList.toggle("bad", !!st.lineBad);
     var wB = Math.hypot(p[2][0] - p[3][0], p[2][1] - p[3][1]), hR = Math.hypot(p[2][0] - p[1][0], p[2][1] - p[1][1]);
     var aw = (wTop + wB) / 2, ah = (hL + hR) / 2, W, H;
-    if (st.shape === "a4" && !st.pick) { if (aw > ah) { aw = 1.414; ah = 1; } else { aw = 1; ah = 1.414; } }
+    if (st.shape === "a4" && !useLine) { if (aw > ah) { aw = 1.414; ah = 1; } else { aw = 1; ah = 1.414; } }
     var srcLong = Math.max(aw, ah) * (st.img.srcScale || 1), long = useLine ? 1800 : Math.round(Math.max(600, Math.min(1800, srcLong * 1.5)));
-    if (st.shape === "a4" && !st.pick) srcLong = 0;
+    if (st.shape === "a4" && !useLine) srcLong = 0;
     if (aw >= ah) { W = long; H = Math.round(long * ah / aw); } else { H = long; W = Math.round(long * aw / ah); }
     var wkey = JSON.stringify(p) + "|" + W + "x" + H, img;
     if (st.wc && st.wc.key === wkey) img = new ImageData(new Uint8ClampedArray(st.wc.data.data), W, H);
@@ -524,7 +524,7 @@
     bright(img, A.b);
     vivid(img, A.c / 100, A.s / 100);
     var c = document.createElement("canvas"); c.width = W; c.height = H; var x = c.getContext("2d");
-    if (useLine && $("oLine").checked) {
+    if (useLine) {
       var rad = Math.max(2, Math.round(W / 420)), hole = dilate(lineMask, W, H, rad), near = dilate(lineMask, W, H, rad * 4), pd = img.data;
       // 線画の近くに残った写真の線（少しずれた線の切れ端）も消す。残すと点々になる
       for (i = 0; i < W * H; i++) if (near[i] && !hole[i]) { var q = i * 4, mxq = Math.max(pd[q], pd[q + 1], pd[q + 2]), mnq = Math.min(pd[q], pd[q + 1], pd[q + 2]); if (mxq < 135 && mxq - mnq < 70) hole[i] = 1; }
@@ -690,7 +690,8 @@
   }
   function redraw() { if (viewAfter) show(true); }
   $("tA").onclick = function () { show(true); }; $("tB").onclick = function () { show(false); };
-  $("oLine").onchange = function () { busy(function () { build(); show(true); }); };
+  function shpSync() { var on = st.pick && $("oLine").checked; $("shpw").hidden = !!on; $("oLineW").hidden = !st.pick; }
+  $("oLine").onchange = function () { shpSync(); if (this.checked && !st.line) { toast("塗り絵の線を読み込み中です", "少し待ってからもう一度押してください"); this.checked = false; shpSync(); return; } busy(function () { build(); show(true); }); };
   var adjT = null;
   [["aB", "b"], ["aS", "s"], ["aG", "g"], ["aC", "c"]].forEach(function (z) { $(z[0]).value = st.adj[z[1]]; $(z[0]).oninput = function () { st.adj[z[1]] = +this.value; clearTimeout(adjT); adjT = setTimeout(function () { build(); show(true); }, 120); }; });
   $("aR").onclick = function () { st.adj = { b: 0, s: 100, c: 118, g: 70 }; $("aB").value = 0; $("aS").value = 100; $("aC").value = 118; busy(function () { build(); show(true); }); };
@@ -737,7 +738,7 @@
   function log(pr) {
     try {
       var A = st.adj, fr = { none: "なし", thin: "白ふち", gaku: "額縁" }[st.frame] || "", q = "枠" + fr + "/文字" + st.texts.length + "/明" + A.b + "影" + A.s + "テ" + A.g + "色" + A.c;
-      RK.logSave("gen:art:" + (st.pick ? st.pick.file : "-"), pr ? "print" : "gen", { q: q.slice(0, 30), lp: st.pick ? (st.line ? "line" : "noline") : (st.shape === "a4" ? "a4" : "photo") });
+      RK.logSave("gen:art:" + (st.pick ? st.pick.file : "-"), pr ? "print" : "gen", { q: q.slice(0, 30), lp: st.pick ? (st.line && $("oLine").checked && !st.lineBad ? "line" : "noline") : (st.shape === "a4" ? "a4" : "photo") });
     } catch (e) {}
   }
   $("save").onclick = function () {
@@ -757,7 +758,7 @@
   /* ---------- 画面の切り替え ---------- */
   var curStep = 1;
   function onPickChange() { if ($("pickbox").classList.contains("closed")) pbSet(false);
-    $("shpw").hidden = !!st.pick; $("oLineW").hidden = !st.pick;
+    shpSync();
     if (curStep === 3 && st.img && (!st.pick || st.line)) busy(function () { build(); show(true); });
     if (curStep === 2) drawEdit();
   }
@@ -770,7 +771,7 @@
     if (n === 2) { hint(); requestAnimationFrame(drawEdit); }
     scrollTo({ top: Math.max(0, document.querySelector(".steps").getBoundingClientRect().top + scrollY - 90), behavior: "smooth" });
   }
-  $("go").onclick = function () { $("shpw").hidden = !!st.pick; $("oLineW").hidden = !st.pick; if (st.pick && !st.line) toast("塗り絵の線を読み込み中です", "少し待ってからもう一度押してください"); else { step(3); busy(function () { build(); show(true); }); } };
+  $("go").onclick = function () { shpSync(); if (st.pick && $("oLine").checked && !st.line) toast("塗り絵の線を読み込み中です", "少し待ってからもう一度押してください"); else { step(3); busy(function () { build(); show(true); }); } };
   $("back1").onclick = function () { st.img = null; step(1); $("v1").hidden = false; $("v3").hidden = true; };
   $("back2").onclick = function () { step(2); };
   $("again").onclick = function () { st.img = null; st.out = null; st.base = null; st.pick = null; st.line = null; st.texts = []; select(-1); $("pk").innerHTML = ""; $("pq").hidden = false; step(1); $("v1").hidden = false; $("v3").hidden = true; };
@@ -780,9 +781,9 @@
   function pbSet(open) {
     $("pickbox").classList.toggle("closed", !open); $("pbtog").textContent = open ? "閉じる ▲" : "開く ▼"; $("pbtog").setAttribute("aria-expanded", open);
     $("pbsum").textContent = !open && st.pick ? "✓ " + st.pick.title + (st.pick.diff ? "（" + st.pick.diff + "）" : "") : "";
-    try { localStorage.setItem("sakuhin_pb_closed", open ? "" : "1"); } catch (e) {}
+    try { localStorage.setItem("sakuhin_pb_open", open ? "1" : ""); } catch (e) {}
   }
   $("pbtog").onclick = function () { pbSet($("pickbox").classList.contains("closed")); };
-  try { if (localStorage.getItem("sakuhin_pb_closed")) pbSet(false); } catch (e) {}
+  (function () { var o = false; try { o = !!localStorage.getItem("sakuhin_pb_open"); } catch (e) {} pbSet(o); })();
   window.SAKUHIN = { meshOf: function(){ return st.mesh; }, fitOf: function(){ return st.fit; }, st: st, build: build, frameRect: frameRect, step: step, refine: refine, compose: compose, show: show };
 })();

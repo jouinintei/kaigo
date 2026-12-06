@@ -40,6 +40,7 @@
 @media (max-width:900px){.sg{grid-template-columns:1fr}}@media (max-width:640px){.kw{padding:0 16px 32px}.ph1 h1{font-size:27px}}
 #oLineW.bad{color:#999}#oLineW.bad::after{content:"（選んだ塗り絵と線が合わないので使っていません）";color:#c0392b;font-size:.85em;margin-left:4px}
 .pbtog{margin-left:auto;border:1px solid #d9c3ae;background:#fff;border-radius:999px;padding:4px 12px;font-size:13px;color:#6b4f3a;cursor:pointer;flex:none}.pbh{flex-wrap:wrap}.pbh b{white-space:nowrap}.pbsum{order:3;flex-basis:100%;font-size:13px;color:#2e7d32;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}.pbsum:empty{display:none}.pickbox.closed .pbt{display:none}.pickbox.closed{padding:10px 14px}.pickbox.closed .pbh{margin-bottom:0}.pickbox.closed #pbbody{display:none}
+.trytag2{display:inline-block;margin-left:6px;font-size:11px;font-weight:700;color:#fff;background:#4c8a5a;border-radius:4px;padding:1px 5px;vertical-align:1px}
 </style>
 </head>
 <body>
@@ -55,9 +56,9 @@
 <input type="file" id="file" accept="image/*" hidden>
 <button class="btn p" id="pick" type="button">写真をえらぶ・撮る</button>
 <div id="slot1"><div class="pickbox" id="pickbox">
-<div class="pbh"><span class="pbt">おすすめ</span><b>レクプリの塗り絵ですか？</b><span id="pbsum" class="pbsum"></span><button type="button" id="pbtog" class="pbtog" aria-expanded="true">閉じる ▲</button></div>
+<div class="pbh"><span class="pbt">任意</span><b>レクプリの塗り絵ですか？</b><span id="pbsum" class="pbsum"></span><button type="button" id="pbtog" class="pbtog" aria-expanded="true">閉じる ▲</button></div>
 <div id="pbbody">
-<p class="pbd">どの塗り絵かをえらぶと、写真のぼやけた線やテカった線を消して、元のくっきりした線で仕上げます。</p>
+<p class="pbd">えらばなくても仕上がります。えらんでおくと記録に残り、仕上げで「塗り絵の線画を重ねる」（お試し）も使えます。線画は写真に合わせて重ねますが、紙のたわみや版の違いで少しずれることがあります。</p>
 <div id="pk"></div>
 <div id="pq">
 <div class="ptabs" role="tablist"><button type="button" data-pt="sim" aria-pressed="true">似ている</button><button type="button" data-pt="hist" aria-pressed="false">保存した塗り絵</button><button type="button" data-pt="list" aria-pressed="false">一覧から</button><button type="button" data-pt="name" aria-pressed="false">名前で</button></div>
@@ -79,7 +80,7 @@
 <div id="p3" hidden>
 <h2>仕上げて保存</h2>
 <div id="slot3"></div>
-<label class="sopt" id="oLineW"><input type="checkbox" id="oLine" checked>線をくっきりさせる</label>
+<label class="sopt" id="oLineW"><input type="checkbox" id="oLine">塗り絵の線画を重ねる<span class="trytag2">お試し</span></label>
 <div class="ed"><div class="edh">光の加減</div>
 <div class="edr adj"><span>明るさ</span><input type="range" id="aB" min="-30" max="30" step="1" aria-label="明るさ"></div>
 <div class="edr adj"><span>影を消す</span><input type="range" id="aS" min="0" max="100" step="5" aria-label="影を消す強さ"></div>
@@ -116,6 +117,6 @@
 <script src="/data.js"></script>
 <script src="/rk.js?v=1796575191"></script>
 <script src="/frame.js?v=19"></script>
-<script src="/sakuhin.js?v=15"></script>
+<script src="/sakuhin.js?v=16"></script>
 </body>
 </html>
