@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<script src="/entry.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>脳トレをつくる|介護のレクプリ</title>
+<meta name="description" content="点図形・迷路・ミニ数独・時計クイズなどの脳トレプリントを、押すたびに新しい問題で作れます。答え付き・A4印刷対応。">
+<link rel="canonical" href="https://rekupuri.com/noutore-gen.html">
+<link rel="icon" href="favicon.ico?v=3" sizes="48x48">
+<link rel="icon" type="image/png" sizes="96x96" href="favicon-96.png?v=3">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=3">
+<script src="/analytics.js" defer></script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="/rk.css?v=1795441045">
+<style>
+.kw{max-width:1180px;margin:0 auto;padding:0 24px 40px}
+.ph1{padding:32px 0 6px}
+.ph1 .ey{font-size:13px;letter-spacing:.25em;color:var(--btn);font-weight:700}
+.ph1 h1{margin:6px 0 6px;font-family:var(--mincho);font-size:34px;color:#3A2A21}
+.ph1 p{margin:0;color:var(--sub)}
+.kg{display:grid;grid-template-columns:400px 1fr;gap:28px;margin-top:22px;align-items:start}
+.kc{background:#fff;border:1px solid var(--line);border-radius:16px;padding:24px;box-shadow:var(--shadow)}
+.kc h2{display:flex;align-items:center;gap:10px;margin:0 0 6px;font-family:var(--mincho);font-size:20px;color:#3A2A21}
+.kc h2::before{content:"";width:3px;height:20px;background:var(--acc);border-radius:2px}
+.grp{margin:16px 0 0}.grp:first-of-type{margin-top:8px}
+.grp .lb{font-size:15px;font-weight:700;margin-bottom:8px;color:#3A2A21}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{font:inherit;font-size:15px;padding:8px 14px;border:1px solid var(--line);border-radius:999px;background:#fff;color:#4A423A;cursor:pointer;line-height:1.4}
+.chips button small{font-size:12px;color:var(--mute);margin-left:4px}
+.chips button[aria-pressed="true"]{background:var(--btn);border-color:var(--btn);color:#fff}
+.chips button[aria-pressed="true"] small{color:#F5E3D8}
+.acts{display:flex;flex-direction:column;gap:10px;margin-top:22px}
+.acts .btn{height:50px;font-size:16px;width:100%;justify-content:center}
+.acts .sub2{display:flex;gap:10px}.acts .sub2 .btn{height:44px;font-size:15px}
+.note{font-size:13.5px;color:var(--mute);margin:14px 0 0;line-height:1.7}
+.pv{position:sticky;top:84px}
+.ktabs{display:flex;gap:8px;margin-bottom:12px}
+.ktabs button{font:inherit;font-size:15px;padding:7px 18px;border:1px solid var(--line);border-radius:999px;background:#fff;color:#4A423A;cursor:pointer}
+.ktabs button[aria-pressed="true"]{background:#3A2A21;border-color:#3A2A21;color:#fff}
+.sheet{background:#fff;border:1px solid var(--line);border-radius:6px;box-shadow:0 4px 16px rgba(50,40,30,.08);overflow:hidden;max-width:620px}
+.sheet canvas{display:block;width:100%;height:auto}
+.minna{margin-top:44px}.mh h2{display:flex;align-items:center;gap:10px;margin:0 0 4px;font-family:var(--mincho);font-size:24px;color:#3A2A21}.mh h2::before{content:"";width:3px;height:22px;background:var(--acc);border-radius:2px}.mh h2 small{font-family:var(--body);font-size:14px;color:var(--mute);font-weight:400}.mh p{margin:0 0 16px;color:var(--sub);font-size:15px}
+.mgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}.mc{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:10px;box-shadow:var(--shadow)}.mth{border:0;padding:0;background:#fff;cursor:pointer;border:1px solid var(--line2);border-radius:6px;overflow:hidden}.mth canvas{display:block;width:100%;height:auto}.mtt b{display:block;font-size:15px;line-height:1.5;color:#3A2A21}.mtt span{font-size:13px;color:var(--mute)}.mac{display:flex;gap:8px}.mac .btn{flex:1;height:40px;font-size:14px;justify-content:center;padding:0 6px}.mempty{grid-column:1/-1;color:var(--mute);background:#fff;border:1px dashed var(--line);border-radius:12px;padding:22px;margin:0}
+@media (max-width:1100px){.mgrid{grid-template-columns:repeat(3,minmax(0,1fr))}}@media (max-width:640px){.mgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.mac{flex-direction:column}}
+@media (max-width:900px){.kg{grid-template-columns:1fr}.pv{position:static}.sheet{max-width:none}}
+@media (max-width:640px){.kw{padding:0 16px 32px}.ph1 h1{font-size:27px}.kc{padding:20px 18px}}
+.chips.types button{font-size:14.5px}.chips .nw{display:inline-block;font-size:10px;font-weight:700;color:#fff;background:var(--acc);border-radius:4px;padding:0 4px;margin-left:5px;vertical-align:2px;line-height:1.5}.chips button[aria-pressed="true"] .nw{background:#fff;color:var(--btn)}
+</style>
+</head>
+<body>
+<div id="hd"></div>
+<main class="kw">
+<div class="ph1"><div class="ey">BRAIN TRAINING</div><h1>脳トレをつくる</h1><p>種類と難しさを選ぶと、押すたびに新しい問題の脳トレプリントができます。答えも自動でつくので、そのまま丸付けに使えます。計算問題は<a href="/keisan.html">計算プリントをつくる</a>へ。</p></div>
+<div class="kg">
+<section class="kc" aria-label="問題の設定">
+<h2>問題をえらぶ</h2>
+<div class="grp"><div class="lb">脳トレの種類</div><div class="chips types" id="tp"></div></div>
+<div class="grp"><div class="lb">難しさ</div><div class="chips" id="lv"></div></div>
+<div class="acts">
+<button class="btn p" id="regen" type="button">別の問題にする</button>
+<div class="sub2"><button class="btn" id="save" type="button">保存する（PDF）</button><button class="btn" id="prt" type="button">印刷する</button></div>
+</div>
+<p class="note">保存・印刷では、問題と答えの2枚がまとめて出ます。A4・実際のサイズで印刷してください。</p>
+</section>
+<section class="pv" aria-label="プレビュー">
+<div class="ktabs"><button type="button" id="tq" aria-pressed="true">問題</button><button type="button" id="ta" aria-pressed="false">答え</button></div>
+<div class="sheet"><canvas id="cv" width="1414" height="2000" aria-label="脳トレのプレビュー"></canvas></div>
+</section>
+</div>
+<section class="minna" id="minna" aria-label="みんなが作った脳トレ"><div class="mh"><h2><span id="mtl">みんなが作った脳トレ</span><small id="mcnt"></small></h2><p>このページで作って保存・印刷されたものが、種類ごとに新しい順で並びます（種類ごとに最新20枚）。そのまま保存・印刷して使えます。</p></div><div class="mgrid" id="mgrid"></div></section>
+</main>
+<div id="ft"></div>
+<script src="/rk.js?v=1795521490"></script>
+<script src="/nougen.js?v=2"></script>
+<script>
+(function(){
+try{document.getElementById("hd").innerHTML=RK.header("noutore");document.getElementById("ft").innerHTML=RK.footer("noutore");}catch(e){}
+var T=NG.TYPES,qp=new URLSearchParams(location.search);
+var newSeed=function(){return 1+Math.floor(Math.random()*2147483000);};
+var st={t:"tenzu",lv:"1",seed:newSeed(),ans:false,view:null};
+try{var sv=JSON.parse(localStorage.getItem("rk_nougen")||"null");if(sv&&sv.t){st.t=sv.t;st.lv=sv.lv;}}catch(e){}
+if(qp.get("t")&&T.some(function(t){return t.id===qp.get("t");})){st.t=qp.get("t");st.lv=qp.get("lv")||"1";}
+function ty(){return NG.type(st.t);}
+if(!ty().lv.some(function(l){return l.id===st.lv;}))st.lv=ty().lv[0].id;
+var cv=document.getElementById("cv");
+function cur(){return st.view||{t:st.t,lv:st.lv,seed:st.seed};}
+function render(){var o=cur(),na=!!NG.type(o.t).noAns;document.getElementById("ta").style.display=na?"none":"";if(na)st.ans=false;document.getElementById("tq").setAttribute("aria-pressed","true"===String(!st.ans)?"true":"false");NG.draw(cv,{t:o.t,lv:o.lv,seed:o.seed,ans:st.ans});var nt=document.querySelector(".note");if(nt)nt.textContent=na?"保存・印刷では、問題が1枚出ます（答えはありません）。A4・実際のサイズで印刷してください。":"保存・印刷では、問題と答えの2枚がまとめて出ます。A4・実際のサイズで印刷してください。";}
+function chips(el,items,c,on,nw){el.innerHTML="";items.forEach(function(it){var b=document.createElement("button");b.type="button";b.setAttribute("aria-pressed",String(it.id===c));b.innerHTML=it.name+(nw&&it.fresh?'<span class="nw">NEW</span>':"");b.onclick=function(){on(it.id);};el.appendChild(b);});}
+function ui(){chips(document.getElementById("tp"),T,st.t,function(id){st.t=id;st.lv=ty().lv[0].id;refresh(true);},true);chips(document.getElementById("lv"),ty().lv,st.lv,function(id){st.lv=id;refresh(false);});}
+var LT=null;
+function refresh(tchg){st.view=null;st.seed=newSeed();try{localStorage.setItem("rk_nougen",JSON.stringify({t:st.t,lv:st.lv}));}catch(e){}ui();render();if(LT!==st.t)showMinna();}
+function tab(a){st.ans=a;document.getElementById("tq").setAttribute("aria-pressed",String(!a));document.getElementById("ta").setAttribute("aria-pressed",String(a));render();}
+document.getElementById("tq").onclick=function(){tab(false);};
+document.getElementById("ta").onclick=function(){tab(true);};
+document.getElementById("regen").onclick=function(){st.view=null;st.seed=newSeed();render();};
+function toast(m){try{if(window.RK&&RK.toast){RK.toast(m);return;}}catch(e){}alert(m);}
+var PROD=/(^|\.)rekupuri\.com$/.test(location.hostname);
+function did(){var id="";try{id=localStorage.getItem("rekupuri_did")||"";}catch(e){}return id;}
+var posted={};
+function share(o){if(!PROD)return;var k=o.t+o.lv+o.seed;if(posted[k])return;posted[k]=1;try{fetch("/api/nougen",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({t:o.t,lv:o.lv,s:o.seed,did:did()}),keepalive:true}).then(function(r){return r.json();}).then(function(j){if(j&&j.added)setTimeout(loadMinna,1500);}).catch(function(){});}catch(e){}}
+function fname(o){return NG.title(o.t,o.lv)+".pdf";}
+function savePdf(o,own){NG.pdf(o).then(function(d){d.save(fname(o));toast(NG.type(o.t).noAns?"PDFで保存しました":"問題と答えをPDFで保存しました");if(own)share(o);}).catch(function(){toast("PDFを作れませんでした。時間をおいて試してください");});}
+function printPdf(o,own){var w=window.open("","_blank");if(w)w.document.write('<p style="font:16px sans-serif;padding:24px">印刷用のPDFを作成しています…</p>');NG.pdf(o).then(function(d){d.autoPrint();var u=d.output("bloburl");if(w)w.location.href=u;else location.href=u;if(own)share(o);}).catch(function(){if(w)w.close();toast("印刷用のPDFを作れませんでした");});}
+document.getElementById("save").onclick=function(){savePdf(cur(),!st.view);};
+document.getElementById("prt").onclick=function(){printPdf(cur(),!st.view);};
+var MN=[];
+function ago(t){var d=new Date(t),n=new Date(),m=Math.round((n-d)/60000);if(m<60)return Math.max(1,m)+"分前";if(m<1440)return Math.round(m/60)+"時間前";return (d.getMonth()+1)+"月"+d.getDate()+"日";}
+function loadMinna(){fetch("/api/nougen",{cache:"no-store"}).then(function(r){return r.json();}).then(function(j){MN=(j&&j.items)||[];showMinna();}).catch(function(){showMinna();});}
+function showMinna(){LT=st.t;var g=document.getElementById("mgrid"),c=document.getElementById("mcnt");document.getElementById("mtl").textContent="みんなが作った"+ty().name;var L=MN.filter(function(it){return it.t===st.t;});c.textContent=L.length?"（最新"+L.length+"枚）":"";
+ if(!L.length){g.innerHTML='<p class="mempty">まだありません。作って保存・印刷したプリントが、ここに並んでいきます。</p>';return;}
+ g.innerHTML="";NG.ready().then(function(){L.forEach(function(it){var a=document.createElement("article");a.className="mc";var ti=NG.title(it.t,it.lv);
+  a.innerHTML='<button type="button" class="mth"><canvas></canvas></button><div class="mtt"><b></b><span>'+ago(it.t2)+'</span></div><div class="mac"><button type="button" class="btn p" data-s>保存する</button><button type="button" class="btn" data-p>印刷する</button></div>';
+  a.querySelector(".mtt b").textContent=ti;a.querySelector(".mth").setAttribute("aria-label",ti+"を表示");
+  var o={t:it.t,lv:it.lv,seed:it.s};NG.draw(a.querySelector("canvas"),{t:o.t,lv:o.lv,seed:o.seed,ans:false,scale:.22});
+  a.querySelector(".mth").onclick=function(){st.view=o;tab(false);window.scrollTo({top:document.querySelector(".kg").offsetTop-80,behavior:"smooth"});};
+  a.querySelector("[data-s]").onclick=function(){savePdf(o,false);};a.querySelector("[data-p]").onclick=function(){printPdf(o,false);};
+  g.appendChild(a);});});}
+ui();NG.ready().then(render);render();loadMinna();
+if(location.hash==="#minna")setTimeout(function(){var m=document.getElementById("minna");if(m)m.scrollIntoView();},400);
+})();
+</script>
+</body>
+</html>

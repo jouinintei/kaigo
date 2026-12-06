@@ -121,13 +121,27 @@
   function serCard(k,g){const s=serSort(g),c=s[0],fresh=g.some(n=>RK.isNew&&RK.isNew(n));
     return `<article class="card wk v ser"><div style="position:relative"><button class="ph" data-ser="${esc(k)}" aria-label="${esc(k)}のシリーズを開く"><img class="sk" loading="lazy" decoding="async" alt="" src="${RK.sthumb(c)}" onload="this.classList.remove('sk')"></button><span class="sercnt">全${g.length}枚</span>${g.some(n=>RK.isPre&&RK.isPre(n))?'<span class="new pretag">予定</span>':fresh?'<span class="new">NEW</span>':""}</div>
 <div class="tt"><b>${esc(k)}</b><span>${esc(NSER[k]?"シリーズ ・ 全"+g.length+"枚":[c.genre,"シリーズ・全"+g.length+"枚"].filter(Boolean).join(" ・ "))}</span></div>${preDays(g)}<div class="acts one"><button class="btn p" data-ser="${esc(k)}">${g.length}枚を見る →</button></div></article>`;}
+  const NGT={"時計クイズ":"tokei","お買い物計算":"okaimono","時間の計算":"jikan","カレンダー計算":"cal","数の並び 次は何?":"tsugi","数の並び 穴あき":"ana","数字探し":"suuji"};
   const GEN={"たし算・ひき算":{g:"calc",op:"as",th:"/keisan-thumb.jpg",t:"計算プリントをつくる",m:"みんなが作った計算プリント"},"虫食い算":{g:"mk",op:"mk",th:"/keisan-mk-thumb.jpg",t:"虫食い算をつくる",m:"みんなが作った虫食い算"}};
-  function genCard(k){const G=GEN[k];if(!G)return"";const u="/keisan.html?op="+G.op;return `<article class="card wk v gencard"><div style="position:relative"><a class="ph" style="cursor:pointer" href="${u}" aria-label="${G.t}"><img loading="lazy" decoding="async" alt="" src="${G.th}"></a><span class="new">NEW</span></div>
+  Object.keys(NGT).forEach(k=>{GEN[k]={ng:NGT[k],t:k.replace(/[?？]$/,"")+"をつくる",m:"みんなが作った"+k}});
+  const genURL=G=>G.ng?"/noutore-gen.html?t="+G.ng:"/keisan.html?op="+G.op;
+  function genCard(k){const G=GEN[k];if(!G)return"";const u=genURL(G);
+    const ph=G.ng?`<canvas class="gthumb" data-ngt="${G.ng}" style="height:100%;width:auto;max-width:100%;display:block"></canvas>`:`<img loading="lazy" decoding="async" alt="" src="${G.th}">`;
+    return `<article class="card wk v gencard"><div style="position:relative"><a class="ph" style="cursor:pointer${G.ng?";display:flex;align-items:center;justify-content:center;aspect-ratio:1.414;background:#fff":""}" href="${u}" aria-label="${G.t}">${ph}</a><span class="new">NEW</span></div>
 <div class="tt"><b>${G.t}</b><span>押すたびに新しい問題・答えつき</span></div><div class="acts one"><a class="btn p" href="${u}">問題をつくる →</a></div></article>
 <article class="card wk v ser" id="mncard" style="display:none"><div style="position:relative"><a class="ph" style="cursor:pointer;display:flex;align-items:center;justify-content:center;aspect-ratio:1.414;background:#fff" href="${u}#minna" aria-label="${G.m}を見る"><canvas id="mncv" style="height:100%;width:auto;max-width:100%;display:block"></canvas></a><span class="sercnt" id="mnct"></span></div>
 <div class="tt"><b>${G.m}</b><span>このサイトで作られたもの</span></div><div class="acts one"><a class="btn p" href="${u}#minna" id="mnbtn">見る →</a></div></article>`;}
+  function makeCards(){const u1="/noutore-gen.html",u2="/keisan.html";
+    return `<article class="card wk v gencard"><div style="position:relative"><a class="ph" style="cursor:pointer;display:flex;align-items:center;justify-content:center;aspect-ratio:1.414;background:#fff" href="${u1}" aria-label="脳トレをつくる"><canvas class="gthumb" data-ngt="tenzu" style="height:100%;width:auto;max-width:100%;display:block"></canvas></a><span class="new">NEW</span></div>
+<div class="tt"><b>脳トレをつくる</b><span>点図形・迷路・ミニ数独など13種類</span></div><div class="acts one"><a class="btn p" href="${u1}">問題をつくる →</a></div></article>
+<article class="card wk v gencard"><div style="position:relative"><a class="ph" style="cursor:pointer" href="${u2}" aria-label="計算プリントをつくる"><img loading="lazy" decoding="async" alt="" src="/keisan-thumb.jpg"></a><span class="new">NEW</span></div>
+<div class="tt"><b>計算プリントをつくる</b><span>たし算〜わり算・虫食い算</span></div><div class="acts one"><a class="btn p" href="${u2}">問題をつくる →</a></div></article>`;}
+  let ngP=null;const ngLoad=()=>ngP||(ngP=new Promise(r=>{if(window.NG)return r();const s=document.createElement("script");s.src="/nougen.js?v=2";s.onload=()=>r();s.onerror=()=>r();document.head.appendChild(s);}));
+  function drawThumbs(){const cs=document.querySelectorAll("canvas.gthumb");if(!cs.length)return;ngLoad().then(()=>window.NG&&NG.ready()).then(()=>{cs.forEach(c=>{try{NG.draw(c,{t:c.dataset.ngt,lv:"1",seed:20261206,ans:false,scale:.3});}catch(e){}});});}
   let kdP=null;const kd=()=>kdP||(kdP=new Promise(r=>{if(window.RKK)return r();const s=document.createElement("script");s.src="/keisan-draw.js?v=2";s.onload=()=>r();s.onerror=()=>r();document.head.appendChild(s);}));
-  function fillMinna(k){const G=GEN[k];if(!G)return;fetch("/api/keisan").then(r=>r.json()).then(j=>{const it=((j&&j.items)||[]).filter(x=>(x.op==="mk"?"mk":"calc")===G.g);const c=document.getElementById("mncard");if(!c||!it.length)return;document.getElementById("mnct").textContent="全"+it.length+"枚";document.getElementById("mnbtn").textContent=it.length+"枚を見る →";c.style.display="";return kd().then(()=>window.RKK&&RKK.ready()).then(()=>{const cv=document.getElementById("mncv");if(cv&&window.RKK)RKK.draw(cv,{title:it[0].ti,ct:it[0].ct,qs:it[0].qs,ans:false,scale:.3});});}).catch(()=>{});}
+  function fillMinna(k){const G=GEN[k];if(!G)return;drawThumbs();const api=G.ng?"/api/nougen":"/api/keisan";fetch(api).then(r=>r.json()).then(j=>{const it=((j&&j.items)||[]).filter(x=>G.ng?x.t===G.ng:(x.op==="mk"?"mk":"calc")===G.g);const c=document.getElementById("mncard");if(!c||!it.length)return;document.getElementById("mnct").textContent="全"+it.length+"枚";document.getElementById("mnbtn").textContent=it.length+"枚を見る →";c.style.display="";
+    if(G.ng)return ngLoad().then(()=>window.NG&&NG.ready()).then(()=>{const cv=document.getElementById("mncv");if(cv&&window.NG)NG.draw(cv,{t:it[0].t,lv:it[0].lv,seed:it[0].s,ans:false,scale:.3});});
+    return kd().then(()=>window.RKK&&RKK.ready()).then(()=>{const cv=document.getElementById("mncv");if(cv&&window.RKK)RKK.draw(cv,{title:it[0].ti,ct:it[0].ct,qs:it[0].qs,ans:false,scale:.3});});}).catch(()=>{});}
   function renderSer(){
     let g=serSort(filtered().filter(n=>serKey(n)===st.ser));if(!NSER[st.ser]){const nw=g.filter(n=>RK.isNew&&RK.isNew(n)).sort((a,b)=>String(b.date||b.added||"").localeCompare(String(a.date||a.added||""))||serNo(b)-serNo(a));g=nw.concat(g.filter(n=>!nw.includes(n)));}
     if(!g.length){st.ser="";return render0();}
@@ -218,7 +232,7 @@
     parts.filter(Boolean).forEach(p=>p.classList.toggle("fhide",!fopen));
   }
   function render(){
-    render0();ftoggle();
+    render0();ftoggle();drawThumbs();
     if(K!=="fav"&&K!=="cal"){
       const btn=main.querySelectorAll(".pg button[data-pg]");if(btn.length){const mx=Math.max(...[...btn].map(b=>+b.dataset.pg).filter(n=>n>0));if(st.page>mx&&mx>0){st.page=mx;return render();}}
       try{const u=new URL(location.href);if(st.page>1)u.searchParams.set("p",st.page);else u.searchParams.delete("p");if(u.href!==location.href)history.replaceState(history.state,"",u);}catch(e){}
@@ -234,7 +248,7 @@
     const pages=Math.max(1,Math.ceil(units.length/PER));if(st.page>pages)st.page=pages;
     const pageItems=units.slice((st.page-1)*PER,st.page*PER);
     main.innerHTML=head()+(K==="wall"?`<div class="wabout"><h3>分割塗り絵とは？</h3><p>1枚の大きな絵を、何枚かのA4用紙に分けた塗り絵です。一人1枚ずつ塗って、番号どおりにつなげると、壁一面の大きな作品になります。</p><p>保存・印刷すると、色を相談するための<b>全体図</b>と<b>分けた塗り絵</b>がまとめて出てきます。A4・実際のサイズ（100%）で印刷してください。</p><p><b>推奨人数</b>は、分けた紙の枚数と同じです（一人1枚）。</p><p>印刷すると紙のまわりに白いふちが出ます。<b>白いふちは、のりしろに使うか、切り取るかして</b>貼り合わせてください。</p><p class="wtry">壁紙作りはお試し中のコーナーです。使ってみた感想を、ぜひ<a href="/contact.html?type=壁紙作りの感想">お聞かせください</a>。仕上がった作品の写真も大歓迎です。</p></div>`:"")+filters()+`<div class="bar">${countLine(tot)}<div class="seg" role="group" aria-label="並び順">${(st.sort==="yotei"&&preItems().length)?"":[["new","新着順"],["pop","人気順"],["rand","ランダム"]].map(([v,t])=>`<button data-sort="${v}" aria-pressed="${st.sort===v}">${v==="rand"&&st.sort==="rand"?"もう一度まぜる":t}</button>`).join("")}</div>${(K==="nurie"||K==="noutore")&&preItems().length&&st.sort!=="yotei"?`<button class="prebtn" data-sort="yotei">公開予定<span>${preItems().length}</span></button>`:""}</div>`+
-      (tot?`<div class="grid">${pageItems.map(([k,g])=>(k&&(g.length>1||NSER[k]))?serCard(k,g):card(g[0])).join("")}</div>${pager(units.length,K==="noutore"?"件":"枚")}`:
+      (tot?`<div class="grid">${K==="noutore"&&st.page===1&&st.sort!=="yotei"?makeCards():""}${pageItems.map(([k,g])=>(k&&(g.length>1||NSER[k]))?serCard(k,g):card(g[0])).join("")}</div>${pager(units.length,K==="noutore"?"件":"枚")}`:
       `<div class="empty"><div class="ic">${ico("search",34)}</div><h3>条件に合う${KIND}は見つかりませんでした</h3><p style="color:var(--sub)">条件を減らすと見つかるかもしれません。</p><div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><button class="btn p" data-reset>条件をリセット</button>${st.q&&st.q.trim()?`<button class="btn o" data-req="${esc(st.q.trim())}" data-reqk="${K==="noutore"?"脳トレ":"塗り絵"}">「${esc(st.q.trim())}」をリクエストする</button>`:""}</div></div>`);
   }
   function renderCal(){

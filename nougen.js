@@ -1,0 +1,439 @@
+(function () {
+  var W = 1414, H = 2000, FONT = '"Noto Sans JP","Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,sans-serif';
+  var RED = "#D7262E";
+  if (!document.querySelector('link[data-kfont]')) {
+    var l = document.createElement("link"); l.rel = "stylesheet"; l.setAttribute("data-kfont", "1");
+    l.href = "https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700&display=swap";
+    document.head.appendChild(l);
+  }
+  var logo = new Image(); logo.src = "/noutore-logo.png";
+  var rp = null;
+  function ready() {
+    return rp || (rp = Promise.all([
+      logo.decode ? logo.decode().catch(function () {}) : Promise.resolve(),
+      document.fonts ? Promise.all([
+        document.fonts.load('700 48px "Noto Sans JP"', "0123456789時分何円曜日月火水木金土答え点図形迷路数独記号文字探し並びスタートゴール見本大犬木本日目ぬめわれはほ田由末未土士シツソン人入ねパン"),
+        document.fonts.load('400 30px "Noto Sans JP"', "0123456789")
+      ]).catch(function () {}) : Promise.resolve()
+    ]));
+  }
+
+  function rng(seed) {
+    var a = seed >>> 0;
+    var f = function () { a |= 0; a = a + 0x6D2B79F5 | 0; var t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+    f.int = function (lo, hi) { return lo + Math.floor(f() * (hi - lo + 1)); };
+    f.pick = function (arr) { return arr[Math.floor(f() * arr.length)]; };
+    f.shuffle = function (arr) { for (var i = arr.length - 1; i > 0; i--) { var j = Math.floor(f() * (i + 1)); var t = arr[i]; arr[i] = arr[j]; arr[j] = t; } return arr; };
+    return f;
+  }
+
+  function header(x, title, ans, instr) {
+    x.fillStyle = "#fff"; x.fillRect(0, 0, W, H);
+    if (logo.complete && logo.naturalWidth) x.drawImage(logo, 36, 66, 148, 128);
+    x.fillStyle = "#111"; x.textBaseline = "alphabetic"; x.textAlign = "left"; x.font = "700 50px " + FONT;
+    var tw = x.measureText(title).width; x.fillText(title, 200, 178);
+    var ue = Math.max(1000, 200 + tw + 40); x.strokeStyle = "#111"; x.lineWidth = 4; x.beginPath(); x.moveTo(190, 200); x.lineTo(ue, 200); x.stroke();
+    x.beginPath(); x.arc(ue, 200, 9, 0, Math.PI * 2); x.fill();
+    if (ans) { x.fillStyle = RED; x.font = "700 66px " + FONT; x.fillText("答え", Math.min(ue + 50, W - 160), 188); }
+    x.fillStyle = "#111"; x.font = "700 34px " + FONT;
+    var lines = [].concat(instr);
+    lines.forEach(function (s, i) { x.fillText(s, 100, 300 + i * 48); });
+  }
+  function foot(x) { x.textAlign = "right"; x.textBaseline = "alphabetic"; x.fillStyle = "#6b6b6b"; x.font = "400 26px " + FONT; x.fillText("rekupuri.com", W - 50, H - 40); x.textAlign = "left"; }
+  function numCircle(x, cx, cy, n, r) {
+    r = r || 30; x.lineWidth = 2.5; x.strokeStyle = "#111"; x.beginPath(); x.arc(cx, cy, r, 0, Math.PI * 2); x.stroke();
+    x.fillStyle = "#111"; x.textAlign = "center"; x.textBaseline = "middle"; x.font = "400 " + (n > 9 ? r * .9 : r * 1.1) + "px " + FONT; x.fillText(String(n), cx, cy + 1); x.textAlign = "left";
+  }
+  function ansBox(x, bx, cy, bw, bh, txt, fs) {
+    x.lineWidth = 2.5; x.strokeStyle = "#111"; x.strokeRect(bx, cy - bh / 2, bw, bh);
+    if (txt != null) {
+      x.fillStyle = RED; x.textAlign = "center"; x.textBaseline = "middle"; var f = fs || 40; x.font = "700 " + f + "px " + FONT;
+      while (x.measureText(txt).width > bw - 16 && f > 18) { f -= 2; x.font = "700 " + f + "px " + FONT; }
+      x.fillText(txt, bx + bw / 2, cy + 2); x.textAlign = "left"; x.fillStyle = "#111";
+    }
+  }
+  function fitText(x, s, maxW, f, wgt) { x.font = (wgt || 700) + " " + f + "px " + FONT; while (x.measureText(s).width > maxW && f > 20) { f -= 2; x.font = (wgt || 700) + " " + f + "px " + FONT; } return f; }
+  // 文字の行 + 右の答え枠（お買い物・時間・カレンダー）
+  function textRows(x, rows, ans, bw) {
+    bw = bw || 240; var top = 430, gap = Math.min(180, 1450 / rows.length);
+    rows.forEach(function (r, i) {
+      var y = top + i * gap; numCircle(x, 110, y, i + 1);
+      var mw = W - 100 - bw - 50 - 170; x.fillStyle = "#111"; x.textBaseline = "middle";
+      var f = fitText(x, r.q, mw, 40);
+      if (f < 34) {
+        var sp = r.q.split(" "), best = 1, bd = 1e9;
+        for (var k = 1; k < sp.length; k++) { var dd = Math.abs(sp.slice(0, k).join(" ").length - sp.slice(k).join(" ").length); if (dd < bd) { bd = dd; best = k; } }
+        var l1 = sp.slice(0, best).join(" "), l2 = sp.slice(best).join(" "); f = Math.min(fitText(x, l1, mw, 38), fitText(x, l2, mw, 38)); x.font = "700 " + f + "px " + FONT;
+        x.fillText(l1, 170, y - f * .6); x.fillText(l2, 170, y + f * .7);
+      } else x.fillText(r.q, 170, y + 2);
+      ansBox(x, W - 100 - bw, y, bw, 96, ans ? r.a : null, 40);
+    });
+  }
+
+  /* ---------- 点図形 ---------- */
+  function genTenzu(lv, R) {
+    var n = { "1": 3, "2": 4, "3": 5 }[lv], L = { "1": 4, "2": 7, "3": 11 }[lv], cnt = lv === "3" ? 2 : 3, out = [];
+    for (var k = 0; k < cnt; k++) {
+      var segs, tries = 0;
+      do {
+        segs = []; var used = {}, cx = R.int(0, n - 1), cy = R.int(0, n - 1), px = -1, py = -1, g = 0;
+        while (segs.length < L && g++ < 400) {
+          var dx = R.int(-1, 1), dy = R.int(-1, 1); if (!dx && !dy) continue;
+          var nx = cx + dx, ny = cy + dy; if (nx < 0 || ny < 0 || nx >= n || ny >= n) continue;
+          if (nx === px && ny === py) continue;
+          var key = [Math.min(cx * 9 + cy, nx * 9 + ny), Math.max(cx * 9 + cy, nx * 9 + ny)].join();
+          if (used[key]) continue;
+          if (dx && dy) { var cross = [Math.min(cx * 9 + ny, nx * 9 + cy), Math.max(cx * 9 + ny, nx * 9 + cy)].join(); if (used[cross]) continue; }
+          used[key] = 1; segs.push([cx, cy, nx, ny]); px = cx; py = cy; cx = nx; cy = ny;
+        }
+      } while (segs.length < L && ++tries < 50);
+      out.push(segs);
+    }
+    return { n: n, ps: out };
+  }
+  function drawTenzu(x, d, ans) {
+    var cnt = d.ps.length, S = cnt === 2 ? 560 : 420, gap = cnt === 2 ? 720 : 500, top = 420;
+    d.ps.forEach(function (segs, k) {
+      var y0 = top + k * gap; numCircle(x, 90, y0 + S / 2, k + 1);
+      [[150, false], [150 + S + 120, true]].forEach(function (p) {
+        var gx = p[0], st = S / (d.n - 1) * .86, ox = gx + S * .07, oy = y0 + S * .07;
+        x.strokeStyle = "#bbb"; x.lineWidth = 2; x.strokeRect(gx, y0, S, S);
+        if (!p[1] || ans) {
+          x.strokeStyle = p[1] ? RED : "#111"; x.lineWidth = 9; x.lineCap = "round";
+          segs.forEach(function (s) { x.beginPath(); x.moveTo(ox + s[0] * st, oy + s[1] * st); x.lineTo(ox + s[2] * st, oy + s[3] * st); x.stroke(); });
+          x.lineCap = "butt";
+        }
+        x.fillStyle = "#111";
+        for (var i = 0; i < d.n; i++) for (var j = 0; j < d.n; j++) { x.beginPath(); x.arc(ox + i * st, oy + j * st, 10, 0, Math.PI * 2); x.fill(); }
+      });
+      x.fillStyle = "#555"; x.font = "700 26px " + FONT; x.textBaseline = "alphabetic"; x.fillText("見本", 150, y0 - 10); x.fillText("ここに写す", 150 + S + 120, y0 - 10);
+    });
+  }
+
+  /* ---------- 迷路 ---------- */
+  function genMeiro(lv, R) {
+    var c = { "1": [8, 10], "2": [12, 15], "3": [17, 21] }[lv], cols = c[0], rows = c[1];
+    var wall = []; for (var i = 0; i < rows * cols; i++) wall.push(15);
+    var seen = new Array(rows * cols).fill(false), st = [0]; seen[0] = true;
+    var D = [[0, -1, 1, 4], [1, 0, 2, 8], [0, 1, 4, 1], [-1, 0, 8, 2]];
+    while (st.length) {
+      var cur = st[st.length - 1], cx = cur % cols, cy = Math.floor(cur / cols), opts = [];
+      D.forEach(function (dd) { var nx = cx + dd[0], ny = cy + dd[1]; if (nx >= 0 && ny >= 0 && nx < cols && ny < rows && !seen[ny * cols + nx]) opts.push(dd); });
+      if (!opts.length) { st.pop(); continue; }
+      var o = R.pick(opts), ni = (cy + o[1]) * cols + cx + o[0];
+      wall[cur] &= ~o[2]; wall[ni] &= ~o[3]; seen[ni] = true; st.push(ni);
+    }
+    return { cols: cols, rows: rows, w: wall };
+  }
+  function mazePath(d) {
+    var n = d.cols * d.rows, prev = new Array(n).fill(-1), q = [0]; prev[0] = 0;
+    var D = [[0, -1, 1], [1, 0, 2], [0, 1, 4], [-1, 0, 8]];
+    while (q.length) { var c = q.shift(), cx = c % d.cols, cy = Math.floor(c / d.cols); D.forEach(function (dd) { if (d.w[c] & dd[2]) return; var ni = (cy + dd[1]) * d.cols + cx + dd[0]; if (prev[ni] < 0) { prev[ni] = c; q.push(ni); } }); }
+    var p = [], t = n - 1; while (t !== 0) { p.push(t); t = prev[t]; if (t < 0) return []; } p.push(0); return p.reverse();
+  }
+  function drawMeiro(x, d, ans) {
+    var cs = Math.min(1180 / d.cols, 1400 / d.rows), mw = cs * d.cols, mh = cs * d.rows, ox = (W - mw) / 2, oy = 470;
+    x.fillStyle = "#111"; x.font = "700 34px " + FONT; x.textBaseline = "alphabetic"; x.textAlign = "left";
+    x.fillText("スタート", ox, oy - 18); x.textAlign = "right"; x.fillText("ゴール", ox + mw, oy + mh + 50); x.textAlign = "left";
+    if (ans) {
+      var p = mazePath(d); x.strokeStyle = RED; x.lineWidth = Math.max(5, cs * .25); x.lineJoin = "round"; x.lineCap = "round"; x.beginPath();
+      x.moveTo(ox + cs / 2, oy - cs * .4);
+      p.forEach(function (c) { x.lineTo(ox + (c % d.cols + .5) * cs, oy + (Math.floor(c / d.cols) + .5) * cs); });
+      x.lineTo(ox + mw - cs / 2, oy + mh + cs * .4); x.stroke(); x.lineCap = "butt";
+    }
+    x.strokeStyle = "#111"; x.lineWidth = cs > 90 ? 6 : 4; x.lineCap = "square"; x.beginPath();
+    for (var r = 0; r < d.rows; r++) for (var c = 0; c < d.cols; c++) {
+      var w = d.w[r * d.cols + c], X = ox + c * cs, Y = oy + r * cs;
+      if ((w & 1) && !(r === 0 && c === 0)) { x.moveTo(X, Y); x.lineTo(X + cs, Y); }
+      if (w & 8) { x.moveTo(X, Y); x.lineTo(X, Y + cs); }
+      if (c === d.cols - 1 && (w & 2)) { x.moveTo(X + cs, Y); x.lineTo(X + cs, Y + cs); }
+      if (r === d.rows - 1 && (w & 4) && !(c === d.cols - 1)) { x.moveTo(X, Y + cs); x.lineTo(X + cs, Y + cs); }
+    }
+    x.stroke(); x.lineCap = "butt";
+  }
+
+  /* ---------- ミニ数独 ---------- */
+  function sdkDim(n) { return n === 4 ? [2, 2] : [2, 3]; }
+  function sdkSolve(g, n, limit) {
+    var b = sdkDim(n), cnt = 0, a = g.slice();
+    function ok(i, v) { var r = Math.floor(i / n), c = i % n; for (var k = 0; k < n; k++) { if (a[r * n + k] === v || a[k * n + c] === v) return false; }
+      var br = r - r % b[0], bc = c - c % b[1]; for (var y = 0; y < b[0]; y++) for (var z = 0; z < b[1]; z++) if (a[(br + y) * n + bc + z] === v) return false; return true; }
+    function rec() { var i = a.indexOf(0); if (i < 0) { cnt++; return cnt >= limit; } for (var v = 1; v <= n; v++) if (ok(i, v)) { a[i] = v; if (rec()) return true; a[i] = 0; } return false; }
+    rec(); return cnt;
+  }
+  function genSudoku(lv, R) {
+    var n = lv === "1" ? 4 : 6, b = sdkDim(n), cnt = lv === "1" ? 4 : 2, keep = { "1": 8, "2": 18, "3": 13 }[lv], out = [];
+    for (var k = 0; k < cnt; k++) {
+      var dig = R.shuffle([1, 2, 3, 4, 5, 6].slice(0, n)), sol = [];
+      var rowsO = []; R.shuffle(Array.from({ length: n / b[0] }, function (_, i) { return i; })).forEach(function (bd) { R.shuffle(Array.from({ length: b[0] }, function (_, i) { return i; })).forEach(function (rr) { rowsO.push(bd * b[0] + rr); }); });
+      var colsO = []; R.shuffle(Array.from({ length: n / b[1] }, function (_, i) { return i; })).forEach(function (sk) { R.shuffle(Array.from({ length: b[1] }, function (_, i) { return i; })).forEach(function (cc) { colsO.push(sk * b[1] + cc); }); });
+      for (var r = 0; r < n; r++) for (var c = 0; c < n; c++) { var rr = rowsO[r], cc = colsO[c]; sol.push(dig[(b[1] * (rr % b[0]) + Math.floor(rr / b[0]) + cc) % n]); }
+      var g = sol.slice(), order = R.shuffle(Array.from({ length: n * n }, function (_, i) { return i; })), filled = n * n;
+      for (var t = 0; t < order.length && filled > keep; t++) { var i = order[t], v = g[i]; g[i] = 0; if (sdkSolve(g, n, 2) !== 1) g[i] = v; else filled--; }
+      out.push({ g: g, s: sol });
+    }
+    return { n: n, ps: out };
+  }
+  function drawSudoku(x, d, ans) {
+    var n = d.n, b = sdkDim(n), cnt = d.ps.length;
+    var S = n === 4 ? 500 : 640, pos = cnt === 4 ? [[120, 440], [W - 120 - S, 440], [120, 1100], [W - 120 - S, 1100]] : [[(W - S) / 2, 430], [(W - S) / 2, 1170]];
+    d.ps.forEach(function (p, k) {
+      var gx = pos[k][0], gy = pos[k][1], cs = S / n;
+      numCircle(x, gx - 2, gy - 34, k + 1, 26);
+      x.textAlign = "center"; x.textBaseline = "middle";
+      for (var i = 0; i < n * n; i++) {
+        var r = Math.floor(i / n), c = i % n, cx = gx + (c + .5) * cs, cy = gy + (r + .5) * cs;
+        if (p.g[i]) { x.fillStyle = "#111"; x.font = "700 " + Math.round(cs * .55) + "px " + FONT; x.fillText(String(p.g[i]), cx, cy + 2); }
+        else if (ans) { x.fillStyle = RED; x.font = "700 " + Math.round(cs * .55) + "px " + FONT; x.fillText(String(p.s[i]), cx, cy + 2); }
+      }
+      x.strokeStyle = "#111";
+      for (var j = 0; j <= n; j++) {
+        x.lineWidth = j % b[0] === 0 ? 6 : 2; x.beginPath(); x.moveTo(gx, gy + j * cs); x.lineTo(gx + S, gy + j * cs); x.stroke();
+        x.lineWidth = j % b[1] === 0 ? 6 : 2; x.beginPath(); x.moveTo(gx + j * cs, gy); x.lineTo(gx + j * cs, gy + S); x.stroke();
+      }
+      x.textAlign = "left";
+    });
+  }
+
+  /* ---------- 記号かぞえ ---------- */
+  var SHAPES = ["circle", "tri", "square", "star", "dia", "heart"];
+  var SHNAME = { circle: "まる", tri: "さんかく", square: "しかく", star: "ほし", dia: "ひし形", heart: "ハート" };
+  function shape(x, k, cx, cy, s) {
+    x.beginPath();
+    if (k === "circle") x.arc(cx, cy, s * .46, 0, Math.PI * 2);
+    else if (k === "tri") { x.moveTo(cx, cy - s * .5); x.lineTo(cx + s * .5, cy + s * .4); x.lineTo(cx - s * .5, cy + s * .4); x.closePath(); }
+    else if (k === "square") x.rect(cx - s * .42, cy - s * .42, s * .84, s * .84);
+    else if (k === "dia") { x.moveTo(cx, cy - s * .52); x.lineTo(cx + s * .4, cy); x.lineTo(cx, cy + s * .52); x.lineTo(cx - s * .4, cy); x.closePath(); }
+    else if (k === "star") { for (var i = 0; i < 10; i++) { var a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? s * .22 : s * .52; x.lineTo(cx + Math.cos(a) * rr, cy + Math.sin(a) * rr); } x.closePath(); }
+    else if (k === "heart") { var t = s * .5; x.moveTo(cx, cy + t * .85); x.bezierCurveTo(cx - t * 1.3, cy - t * .1, cx - t * .55, cy - t * 1.05, cx, cy - t * .35); x.bezierCurveTo(cx + t * .55, cy - t * 1.05, cx + t * 1.3, cy - t * .1, cx, cy + t * .85); x.closePath(); }
+    x.stroke();
+  }
+  function genKigou(lv, R) {
+    var c = { "1": [6, 6, 3], "2": [8, 8, 4], "3": [10, 9, 5] }[lv], kinds = R.shuffle(SHAPES.slice()).slice(0, c[2]), cells = [];
+    for (var i = 0; i < c[0] * c[1]; i++) cells.push(R.int(0, c[2] - 1));
+    return { cols: c[0], rows: c[1], k: kinds, c: cells };
+  }
+  function drawKigou(x, d, ans) {
+    var areaW = 1200, areaH = 1020, cs = Math.min(areaW / d.cols, areaH / d.rows), ox = (W - cs * d.cols) / 2, oy = 400;
+    x.strokeStyle = "#111"; x.lineWidth = cs > 120 ? 6 : 5;
+    d.c.forEach(function (v, i) { shape(x, d.k[v], ox + (i % d.cols + .5) * cs, oy + (Math.floor(i / d.cols) + .5) * cs, cs * .62); });
+    var y0 = oy + cs * d.rows + 90, colW = (W - 200) / 2;
+    d.k.forEach(function (k, j) {
+      var col = j % 2, row = Math.floor(j / 2), X = 100 + col * colW, Y = y0 + row * 130;
+      x.strokeStyle = "#111"; x.lineWidth = 5; shape(x, k, X + 40, Y, 64);
+      x.fillStyle = "#111"; x.font = "700 40px " + FONT; x.textBaseline = "middle"; x.fillText("はいくつ？", X + 100, Y + 2);
+      var n = d.c.filter(function (v) { return v === j; }).length;
+      ansBox(x, X + 330, Y, 170, 96, ans ? n + "こ" : null, 44);
+    });
+  }
+
+  /* ---------- 足して10さがし ---------- */
+  function genJuu(lv, R) {
+    var n = { "1": 6, "2": 8, "3": 10 }[lv], a = [];
+    for (var i = 0; i < n * n; i++) a.push(R.int(1, 9));
+    return { n: n, a: a };
+  }
+  function juuPairs(d) { var n = d.n, p = []; for (var i = 0; i < n * n; i++) { var r = Math.floor(i / n), c = i % n; if (c < n - 1 && d.a[i] + d.a[i + 1] === 10) p.push([i, i + 1]); if (r < n - 1 && d.a[i] + d.a[i + n] === 10) p.push([i, i + n]); } return p; }
+  function drawJuu(x, d, ans) {
+    var n = d.n, S = Math.min(1150, 1250), cs = S / n, ox = (W - S) / 2, oy = 430;
+    if (ans) {
+      x.strokeStyle = RED; x.lineWidth = 5;
+      juuPairs(d).forEach(function (p) {
+        var r1 = Math.floor(p[0] / n), c1 = p[0] % n, r2 = Math.floor(p[1] / n), c2 = p[1] % n;
+        var X = ox + c1 * cs + cs * .12, Y = oy + r1 * cs + cs * .12, w = (c2 - c1 + 1) * cs - cs * .24, h = (r2 - r1 + 1) * cs - cs * .24, rr = Math.min(w, h) / 2;
+        x.beginPath(); x.moveTo(X + rr, Y); x.arcTo(X + w, Y, X + w, Y + h, rr); x.arcTo(X + w, Y + h, X, Y + h, rr); x.arcTo(X, Y + h, X, Y, rr); x.arcTo(X, Y, X + w, Y, rr); x.closePath(); x.stroke();
+      });
+    }
+    x.fillStyle = "#111"; x.textAlign = "center"; x.textBaseline = "middle"; x.font = "700 " + Math.round(cs * .5) + "px " + FONT;
+    d.a.forEach(function (v, i) { x.fillText(String(v), ox + (i % n + .5) * cs, oy + (Math.floor(i / n) + .5) * cs + 2); });
+    x.textAlign = "left";
+    var y = oy + S + 110; x.font = "700 42px " + FONT; x.fillText("見つけた組の数", 300, y + 2);
+    ansBox(x, 680, y, 220, 100, ans ? juuPairs(d).length + "組" : null, 46);
+  }
+
+  /* ---------- 違う文字さがし ---------- */
+  var PAIRS = { "1": [["大", "犬"], ["木", "本"], ["日", "目"], ["王", "玉"], ["ぬ", "め"]], "2": [["わ", "れ"], ["は", "ほ"], ["田", "由"], ["末", "未"], ["土", "士"], ["る", "ろ"]], "3": [["シ", "ツ"], ["ソ", "ン"], ["ぬ", "ね"], ["人", "入"], ["干", "千"], ["ク", "タ"]] };
+  function genChigau(lv, R) {
+    var c = { "1": [8, 6], "2": [10, 8], "3": [12, 10] }[lv], ps = R.shuffle(PAIRS[lv].slice()).slice(0, 2), out = [];
+    ps.forEach(function (p) { var sw = R() < .5; out.push({ m: sw ? p[1] : p[0], o: sw ? p[0] : p[1], at: R.int(0, c[0] * c[1] - 1) }); });
+    return { cols: c[0], rows: c[1], ps: out };
+  }
+  function drawChigau(x, d, ans) {
+    var areaH = 700, cs = Math.min(1180 / d.cols, (areaH - 20) / d.rows), gw = cs * d.cols, gh = cs * d.rows;
+    d.ps.forEach(function (p, k) {
+      var ox = (W - gw) / 2 + 20, oy = 420 + k * (areaH + 70);
+      numCircle(x, ox - 50, oy + 20, k + 1, 28);
+      x.fillStyle = "#111"; x.textAlign = "center"; x.textBaseline = "middle"; x.font = "700 " + Math.round(cs * .62) + "px " + FONT;
+      for (var i = 0; i < d.cols * d.rows; i++) x.fillText(i === p.at ? p.o : p.m, ox + (i % d.cols + .5) * cs, oy + (Math.floor(i / d.cols) + .5) * cs + 2);
+      if (ans) { x.strokeStyle = RED; x.lineWidth = 6; x.beginPath(); x.arc(ox + (p.at % d.cols + .5) * cs, oy + (Math.floor(p.at / d.cols) + .5) * cs, cs * .5, 0, Math.PI * 2); x.stroke(); }
+      x.textAlign = "left";
+    });
+  }
+
+  /* ---------- 時計クイズ ---------- */
+  function genTokei(lv, R) {
+    var a = [], seen = {};
+    while (a.length < 6) { var h = R.int(1, 12), m = lv === "1" ? R.pick([0, 30]) : lv === "2" ? R.int(0, 11) * 5 : R.int(0, 59), k = h + ":" + m; if (seen[k]) continue; seen[k] = 1; a.push([h, m]); }
+    return { a: a };
+  }
+  function clock(x, cx, cy, r, h, m) {
+    x.lineWidth = 7; x.strokeStyle = "#111"; x.beginPath(); x.arc(cx, cy, r, 0, Math.PI * 2); x.stroke();
+    for (var i = 0; i < 60; i++) { var a = i / 60 * Math.PI * 2, l = i % 5 ? r * .05 : r * .1; x.lineWidth = i % 5 ? 2 : 4; x.beginPath(); x.moveTo(cx + Math.sin(a) * (r - 6), cy - Math.cos(a) * (r - 6)); x.lineTo(cx + Math.sin(a) * (r - 6 - l), cy - Math.cos(a) * (r - 6 - l)); x.stroke(); }
+    x.fillStyle = "#111"; x.textAlign = "center"; x.textBaseline = "middle"; x.font = "700 " + Math.round(r * .2) + "px " + FONT;
+    for (var j = 1; j <= 12; j++) { var b = j / 12 * Math.PI * 2; x.fillText(String(j), cx + Math.sin(b) * r * .74, cy - Math.cos(b) * r * .74 + 2); }
+    var ha = ((h % 12) + m / 60) / 12 * Math.PI * 2, ma = m / 60 * Math.PI * 2;
+    x.lineCap = "round"; x.lineWidth = 14; x.beginPath(); x.moveTo(cx, cy); x.lineTo(cx + Math.sin(ha) * r * .48, cy - Math.cos(ha) * r * .48); x.stroke();
+    x.lineWidth = 8; x.beginPath(); x.moveTo(cx, cy); x.lineTo(cx + Math.sin(ma) * r * .78, cy - Math.cos(ma) * r * .78); x.stroke(); x.lineCap = "butt";
+    x.beginPath(); x.arc(cx, cy, 12, 0, Math.PI * 2); x.fill(); x.textAlign = "left";
+  }
+  function drawTokei(x, d, ans) {
+    d.a.forEach(function (t, i) {
+      var col = i % 2, row = Math.floor(i / 2), cx = 380 + col * 660, cy = 590 + row * 480, r = 175;
+      numCircle(x, cx - r - 30, cy - r + 10, i + 1, 28);
+      clock(x, cx, cy, r, t[0], t[1]);
+      ansBox(x, cx - 150, cy + r + 75, 300, 92, ans ? t[0] + "時" + (t[1] ? t[1] + "分" : "") : null, 44);
+    });
+  }
+
+  /* ---------- お買い物計算 ---------- */
+  var ITEMS = [["パン", 120, 220], ["ぎゅうにゅう", 150, 250], ["みかん", 40, 80], ["たまご", 180, 280], ["おかし", 60, 150], ["ジュース", 100, 160], ["りんご", 80, 200], ["とうふ", 50, 120], ["だいこん", 120, 200], ["おにぎり", 110, 180], ["コロッケ", 60, 120], ["お茶", 100, 160], ["バナナ", 120, 240], ["あんぱん", 100, 160], ["かまぼこ", 150, 300], ["納豆", 80, 130]];
+  function price(R, it, step) { var lo = Math.ceil(it[1] / step), hi = Math.floor(it[2] / step); return R.int(lo, hi) * step; }
+  function genOkaimono(lv, R) {
+    var step = lv === "1" ? 10 : lv === "2" ? 10 : 5, kinds = lv === "1" ? ["add", "chg", "add", "chg"] : lv === "2" ? ["add", "chg", "mul", "mul2", "half"] : ["mul2", "chgmul", "add3", "half", "chg", "mul"];
+    var out = [], seen = {}, g = 0;
+    while (out.length < 8 && g++ < 500) {
+      var k = kinds[out.length % kinds.length], a = R.pick(ITEMS), b = R.pick(ITEMS), c = R.pick(ITEMS); if (a === b || b === c || a === c) continue;
+      var pa = price(R, a, step), pb = price(R, b, step), pc = price(R, c, step), q, ans, n = R.int(2, lv === "3" ? 5 : 4), m;
+      if (k === "add") { q = a[0] + pa + "円と " + b[0] + pb + "円で？"; ans = pa + pb; }
+      else if (k === "add3") { q = a[0] + pa + "円と " + b[0] + pb + "円と " + c[0] + pc + "円で？"; ans = pa + pb + pc; }
+      else if (k === "chg") { m = pa + pb > 1000 ? 2000 : pa + pb > 500 ? 1000 : R.pick([500, 1000]); q = m + "円で " + a[0] + pa + "円と " + b[0] + pb + "円を買うと、おつりは？"; ans = m - pa - pb; if (lv === "1") { m = pa > 500 ? 1000 : 500; q = m + "円で " + a[0] + pa + "円を買うと、おつりは？"; ans = m - pa; } }
+      else if (k === "mul") { q = a[0] + pa + "円を " + n + "こ買うと？"; ans = pa * n; }
+      else if (k === "mul2") { q = a[0] + pa + "円を " + n + "こと " + b[0] + pb + "円で？"; ans = pa * n + pb; }
+      else if (k === "chgmul") { m = pa * n > 1000 ? 2000 : 1000; q = m + "円で " + a[0] + pa + "円を " + n + "こ買うと、おつりは？"; ans = m - pa * n; }
+      else { var p2 = Math.round(pa * 2 / 20) * 20; q = a[0] + p2 + "円を 半額で買うと？"; ans = p2 / 2; }
+      if (ans <= 0 || seen[q]) continue; seen[q] = 1; out.push({ q: q, a: ans + "円" });
+    }
+    return { r: out };
+  }
+
+  /* ---------- 時間の計算 ---------- */
+  function hm(t) { t = ((t % 720) + 720) % 720; var h = Math.floor(t / 60), m = t % 60; return (h === 0 ? 12 : h) + "時" + (m ? m + "分" : ""); }
+  function hmFull(t) { t = ((t % 720) + 720) % 720; var h = Math.floor(t / 60), m = t % 60; return (h === 0 ? 12 : h) + "時" + (m ? m + "分" : ""); }
+  function durTxt(d) { var h = Math.floor(d / 60), m = d % 60; return (h ? h + "時間" : "") + (m ? m + "分" : ""); }
+  function genJikan(lv, R) {
+    var out = [], seen = {}, g = 0;
+    while (out.length < 8 && g++ < 500) {
+      var st = (R.int(1, 12) % 12) * 60 + (lv === "1" ? R.pick([0, 30]) : R.int(0, 11) * 5), d;
+      if (lv === "1") d = R.pick([60, 120, 180, 240, 30]); else if (lv === "2") d = R.pick([10, 15, 20, 25, 30, 40, 45, 50, 60, 90, 120]); else d = R.int(1, 3) * 60 + R.int(1, 11) * 5;
+      var back = lv !== "1" && R() < .35, q = hmFull(st) + "の " + durTxt(d) + (back ? "前" : "後") + "は？", a = hm(st + (back ? -d : d));
+      if (seen[q]) continue; seen[q] = 1; out.push({ q: q, a: a });
+    }
+    return { r: out };
+  }
+
+  /* ---------- カレンダー計算 ---------- */
+  var WD = ["日", "月", "火", "水", "木", "金", "土"], ML = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+  function addDays(M, D, n) { D += n; while (D > ML[M - 1]) { D -= ML[M - 1]; M = M % 12 + 1; } while (D < 1) { M = M === 1 ? 12 : M - 1; D += ML[M - 1]; } return [M, D]; }
+  function genCal(lv, R) {
+    var out = [], seen = {}, g = 0, kinds = lv === "1" ? ["wa", "wa", "wb"] : lv === "2" ? ["wa", "wb", "da", "m1"] : ["wa", "da", "db", "m1", "wk"];
+    while (out.length < 8 && g++ < 500) {
+      var k = kinds[out.length % kinds.length], w = R.int(0, 6), q, a, M = R.int(1, 12), D, n, r;
+      if (k === "wa") { n = lv === "1" ? R.int(1, 6) : R.int(2, 20); q = "今日は" + WD[w] + "曜日。" + n + "日後は何曜日？"; a = WD[(w + n) % 7] + "曜日"; }
+      else if (k === "wb") { n = lv === "1" ? R.int(1, 6) : R.int(2, 15); q = "今日は" + WD[w] + "曜日。" + n + "日前は何曜日？"; a = WD[((w - n) % 7 + 7) % 7] + "曜日"; }
+      else if (k === "da") { D = R.int(1, ML[M - 1]); n = lv === "2" ? R.int(2, 10) : R.int(5, 25); r = addDays(M, D, n); if (lv === "2" && r[0] !== M) continue; q = M + "月" + D + "日の " + n + "日後は 何月何日？"; a = r[0] + "月" + r[1] + "日"; }
+      else if (k === "db") { D = R.int(1, ML[M - 1]); n = R.int(3, 20); r = addDays(M, D, -n); q = M + "月" + D + "日の " + n + "日前は 何月何日？"; a = r[0] + "月" + r[1] + "日"; }
+      else if (k === "m1") { D = R.int(5, ML[M - 1]); q = M + "月1日が" + WD[w] + "曜日。" + M + "月" + D + "日は何曜日？"; a = WD[(w + D - 1) % 7] + "曜日"; }
+      else { D = R.int(1, ML[M - 1]); n = R.int(1, 3); r = addDays(M, D, n * 7); q = "今日は" + M + "月" + D + "日。" + n + "週間後は 何月何日？"; a = r[0] + "月" + r[1] + "日"; }
+      if (seen[q]) continue; seen[q] = 1; out.push({ q: q, a: a });
+    }
+    return { r: out };
+  }
+
+  /* ---------- 数の並び ---------- */
+  function seq(lv, R) {
+    var t = [], s, d;
+    if (lv === "1") { d = R.pick([1, 2, 5, 10]); s = R.int(1, 20); if (R() < .3) { s = s + d * 6; d = -d; } }
+    else if (lv === "2") { d = R.pick([3, 4, 6, 7, 8, 9, 11, 12, 15, 20, 25, 50]); s = R.int(1, 60); if (R() < .4) { s = s + d * 6; d = -d; } }
+    else {
+      var k = R.int(0, 3);
+      if (k === 0) { s = R.int(1, 5); for (var i = 0; i < 5; i++) t.push(s * Math.pow(2, i)); return t; }
+      if (k === 1) { s = R.int(1, 3); for (var j = 0; j < 5; j++) t.push(s * Math.pow(3, j)); return t; }
+      if (k === 2) { s = R.int(1, 10); var st = R.int(1, 3); t.push(s); for (var u = 0; u < 4; u++) t.push(t[u] + st + u); return t; }
+      d = R.pick([13, 17, 25, 50, 75, 125]); s = R.int(10, 200); if (R() < .4) { s = s + d * 6; d = -d; }
+    }
+    for (var z = 0; z < 5; z++) t.push(s + d * z); return t;
+  }
+  function genNarabi(lv, R, hole) {
+    var out = [], seen = {}, g = 0;
+    while (out.length < 8 && g++ < 500) { var t = seq(lv, R); if (t.some(function (v) { return v < 0; })) continue; var k = t.join(); if (seen[k]) continue; seen[k] = 1; out.push({ t: t, h: hole ? R.int(0, 4) : 4 }); }
+    return { r: out };
+  }
+  function drawNarabi(x, d, ans) {
+    var top = 440, gap = 180;
+    d.r.forEach(function (r, i) {
+      var y = top + i * gap; numCircle(x, 110, y, i + 1);
+      var cx = 200, bw = 170, f = 46; x.textBaseline = "middle";
+      r.t.forEach(function (v, j) {
+        if (j) { x.fillStyle = "#111"; x.font = "700 " + f + "px " + FONT; x.fillText("、", cx, y + 6); cx += 56; }
+        if (j === r.h) { ansBox(x, cx, y, bw, 96, ans ? String(v) : null, 44); cx += bw; }
+        else { x.fillStyle = "#111"; x.font = "700 " + f + "px " + FONT; x.textAlign = "center"; x.fillText(String(v), cx + bw / 2, y + 2); x.textAlign = "left"; cx += bw; }
+      });
+    });
+  }
+
+  /* ---------- 数字探し ---------- */
+  function genSuuji(lv, R) {
+    var N = { "1": 30, "2": 50, "3": 80 }[lv], pts = [], md = { "1": 150, "2": 118, "3": 92 }[lv], g = 0;
+    while (pts.length < N && g++ < 40000) {
+      var px = R.int(150, 1270), py = R.int(420, 1870), ok = true;
+      for (var i = 0; i < pts.length; i++) { var dx = pts[i][0] - px, dy = pts[i][1] - py; if (dx * dx + dy * dy < md * md) { ok = false; break; } }
+      if (ok) pts.push([px, py, R.int(0, 2)]);
+    }
+    if (pts.length < N) return genSuuji(lv, rng(Math.floor(R() * 1e9)));
+    return { N: N, p: pts };
+  }
+  function drawSuuji(x, d, ans) {
+    var sz = d.N > 60 ? [34, 42, 52] : [38, 50, 62];
+    if (ans) { x.strokeStyle = "rgba(215,38,46,.55)"; x.lineWidth = 4; x.beginPath(); d.p.forEach(function (p, i) { if (i) x.lineTo(p[0], p[1]); else x.moveTo(p[0], p[1]); }); x.stroke(); }
+    x.fillStyle = "#111"; x.textAlign = "center"; x.textBaseline = "middle";
+    d.p.forEach(function (p, i) { x.font = "700 " + sz[p[2]] + "px " + FONT; x.fillText(String(i + 1), p[0], p[1]); });
+    x.textAlign = "left";
+  }
+
+  var LV3 = [{ id: "1", name: "初級" }, { id: "2", name: "中級" }, { id: "3", name: "上級" }];
+  var TYPES = [
+    { id: "tenzu", name: "点図形", fresh: 1, lv: LV3, gen: genTenzu, draw: drawTenzu, ins: "▶左の見本と同じ形を、右の点をつないで写しましょう。" },
+    { id: "meiro", name: "迷路", fresh: 1, lv: LV3, gen: genMeiro, draw: drawMeiro, ins: "▶スタートからゴールまで、線でたどりましょう。" },
+    { id: "sudoku", name: "ミニ数独", fresh: 1, lv: [{ id: "1", name: "4×4" }, { id: "2", name: "6×6" }, { id: "3", name: "6×6 上級" }], gen: genSudoku, draw: drawSudoku, ins: ["▶たて・よこ・太線の囲みの中に、同じ数字が入らないように", "　空いているマスに数字を入れましょう。"], tt: function (l) { return "ミニ数独 " + l.name; } },
+    { id: "kigou", name: "記号かぞえ", fresh: 1, lv: LV3, gen: genKigou, draw: drawKigou, ins: "▶それぞれの記号がいくつあるか数えて、枠に書きましょう。" },
+    { id: "juu", name: "足して10さがし", fresh: 1, lv: LV3, gen: genJuu, draw: drawJuu, ins: ["▶となり合う2つの数（たて・よこ）で、足して10になる組を", "　○で囲みましょう。"] },
+    { id: "chigau", name: "違う文字さがし", fresh: 1, lv: LV3, gen: genChigau, draw: drawChigau, ins: "▶1つだけ違う文字があります。見つけて○で囲みましょう。" },
+    { id: "tokei", name: "時計クイズ", lv: LV3, gen: genTokei, draw: drawTokei, ins: "▶何時何分か、時計の下に書きましょう。" },
+    { id: "okaimono", name: "お買い物計算", lv: LV3, gen: genOkaimono, draw: function (x, d, a) { textRows(x, d.r, a, 230); }, ins: "▶いくらになるか、右の枠に書きましょう。" },
+    { id: "jikan", name: "時間の計算", lv: LV3, gen: genJikan, draw: function (x, d, a) { textRows(x, d.r, a, 260); }, ins: "▶何時何分になるか、右の枠に書きましょう。" },
+    { id: "cal", name: "カレンダー計算", lv: LV3, gen: genCal, draw: function (x, d, a) { textRows(x, d.r, a, 260); }, ins: "▶答えを右の枠に書きましょう。" },
+    { id: "tsugi", name: "数の並び 次は何?", lv: LV3, gen: function (l, R) { return genNarabi(l, R, false); }, draw: drawNarabi, ins: "▶きまりを見つけて、□に入る数を書きましょう。" },
+    { id: "ana", name: "数の並び 穴あき", lv: LV3, gen: function (l, R) { return genNarabi(l, R, true); }, draw: drawNarabi, ins: "▶きまりを見つけて、□に入る数を書きましょう。" },
+    { id: "suuji", name: "数字探し", lv: [{ id: "1", name: "1〜30" }, { id: "2", name: "1〜50" }, { id: "3", name: "1〜80" }], gen: genSuuji, draw: drawSuuji, noAns: 1, ins: "▶1から順番に、数字を指でたどりましょう。", tt: function (l) { return "数字探し " + l.name; } }
+  ];
+  function type(id) { return TYPES.find(function (t) { return t.id === id; }) || TYPES[0]; }
+  function lvOf(t, id) { return t.lv.find(function (l) { return l.id === id; }) || t.lv[0]; }
+  function title(tid, lid) { var t = type(tid), l = lvOf(t, lid); return t.tt ? t.tt(l) : t.name + "（" + l.name + "）"; }
+  function make(tid, lid, seed) { var t = type(tid); return t.gen(lvOf(t, lid).id, rng(seed)); }
+  function draw(cv, o) {
+    var SC = o.scale || 2, t = type(o.t); cv.width = Math.round(W * SC); cv.height = Math.round(H * SC);
+    var x = cv.getContext("2d"); x.setTransform(SC, 0, 0, SC, 0, 0);
+    var d = o.data || make(o.t, o.lv, o.seed);
+    header(x, title(o.t, o.lv), o.ans, t.ins); t.draw(x, d, o.ans); foot(x);
+  }
+  var jp = null;
+  function loadPdf() { return jp || (jp = new Promise(function (res, rej) { var s = document.createElement("script"); s.src = "https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"; s.onload = function () { res(window.jspdf.jsPDF); }; s.onerror = rej; document.head.appendChild(s); })); }
+  function pdf(o) {
+    return ready().then(loadPdf).then(function (P) {
+      var d = new P({ orientation: "p", unit: "mm", format: "a4" }), data = make(o.t, o.lv, o.seed);
+      (type(o.t).noAns ? [false] : [false, true]).forEach(function (a, i) { var c = document.createElement("canvas"); draw(c, { t: o.t, lv: o.lv, seed: o.seed, data: data, ans: a }); if (i) d.addPage("a4", "p"); d.addImage(c.toDataURL("image/jpeg", .92), "JPEG", 0, 0, 210, 297); });
+      return d;
+    });
+  }
+  window.NG = { TYPES: TYPES, type: type, title: title, make: make, draw: draw, pdf: pdf, ready: ready, rng: rng, _: { sdkSolve: sdkSolve, mazePath: mazePath, juuPairs: juuPairs } };
+})();
