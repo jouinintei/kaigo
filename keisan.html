@@ -119,6 +119,7 @@ var CTS=[{id:10,name:"10問",s:"大きい文字"},{id:20,name:"20問"}];
 
 var st={op:"as",lv:"21",ct:20,ans:false,qs:[]};
 try{var sv=JSON.parse(localStorage.getItem("rk_keisan")||"null");if(sv&&sv.op){st.op=sv.op;st.lv=sv.lv;st.ct=sv.ct;}}catch(e){}
+try{var qp=new URLSearchParams(location.search).get("op");if(qp&&qp!==st.op&&OPS.some(function(o){return o.id===qp;})){st.op=qp;st.lv=OPS.find(function(o){return o.id===qp;}).lv[1]?OPS.find(function(o){return o.id===qp;}).lv[1].id:"";}}catch(e){}
 function curOp(){return OPS.find(function(o){return o.id===st.op;})||OPS[0];}
 function curLv(){var o=curOp();return o.lv.find(function(l){return l.id===st.lv;})||o.lv[0];}
 function title(){var o=curOp(),l=curLv();
