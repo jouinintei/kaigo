@@ -2126,4 +2126,6 @@ window.NURIE_LIST = [
   { season: "冬", genre: "行事", title: "どんど焼き", diff: "上級", file: "dondoyaki_jo.png", sample: "dondoyaki_jo_sample.jpg", added: "2026-12", date: "2026-12-17", desc: "正月飾りを燃やす小正月の火祭り。竹の先に餅をさして焼く村の人たち。", pre: 1, open: "2026-12-17", v: "1796524678190" },
   { season: "冬", genre: "行事", title: "繭玉飾り", diff: "中級", file: "mayudama_chu.png", sample: "mayudama_chu_sample.jpg", added: "2026-12", date: "2026-12-17", desc: "柳の枝に紅白の繭玉と鯛や打ち出の小づち。小正月の飾り。", pre: 1, open: "2026-12-17", v: "1796524678191" },
   { season: "冬", genre: "動物", title: "ねこのこたつ", diff: "上級", file: "neko_kotatsu_jo.png", sample: "neko_kotatsu_jo_sample.jpg", added: "2026-12", date: "2026-12-10", desc: "着物のねこたちがこたつでかるた遊び。みかんとお茶、丸窓の外は雪の松。", pre: 1, open: "2026-12-10", v: "1796534946463" },
+  { season: "冬", genre: "行事", title: "うさぎの羽根つき", diff: "上級", file: "usagi_hanetsuki_jo.png", sample: "usagi_hanetsuki_jo_sample.jpg", added: "2026-12", date: "2026-12-11", desc: "振袖のうさぎたちが羽子板で羽根つき。大きな梅や麻の葉の柄で塗りやすい。", pre: 1, open: "2026-12-11", v: "1796535656102" },
+  { season: "通年", genre: "動物", title: "さるの扇の舞", diff: "上級", file: "saru_ougi_jo.png", sample: "saru_ougi_jo_sample.jpg", added: "2026-12", date: "2026-12-11", desc: "はっぴ姿のおさるが扇を持って踊り、もう一匹は小鼓でおはやし。", pre: 1, open: "2026-12-11", v: "1796535656103" },
 ];
