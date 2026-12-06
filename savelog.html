@@ -321,6 +321,7 @@
     <span class="hicons">
       <button class="hicon" id="icInq" title="お問い合わせ・リクエスト">📩<i class="hnew" id="icInqNew" style="display:none">NEW</i></button>
       <button class="hicon" id="icSv" title="アンケート結果">📝</button>
+      <button class="hicon" id="icArt" title="作品写真の補正の記録">📷</button>
     </span>
     <span class="sub" id="range"></span>
     <a class="back" href="gallery.html">ギャラリーへ</a>
@@ -387,6 +388,14 @@
       <div class="tools"><button class="btn-ghost" id="svReloadBtn">更新</button><button class="btn-ghost pop-close">✕ 閉じる</button></div>
     </div>
     <div id="svWrap" style="max-height:70vh;overflow:auto"><p class="empty">読み込み中…</p></div>
+  </section>
+
+  <section class="card pop" id="popArt">
+    <div class="card-head">
+      <div><h2>作品写真の補正</h2><p class="note">「塗った作品をきれいに残す」で補正して保存・印刷された記録。新しい順（直近の記録から）。写真そのものは送られないので、どの塗り絵で・どんな設定で使われたかだけを残しています。</p></div>
+      <div class="tools"><button class="btn-ghost pop-close">✕ 閉じる</button></div>
+    </div>
+    <div id="artWrap" style="max-height:70vh;overflow:auto"><p class="empty">読み込み中…</p></div>
   </section>
 
   <section class="card pop" id="popInq">
@@ -837,7 +846,7 @@
     drawChart(dayTotal);
     drawTable(dayTotal, devs);
     devStats = buildDevStats(devs);
-    drawFeed(events.slice(-300), devs);
+    window.__EV = events.slice(); drawFeed(events.slice(-300), devs);
     lastData = d;
     drawRank(d);
     lastEvents = events;
@@ -1695,6 +1704,22 @@
       .catch(function(e){ wrap.innerHTML = '<p class="empty">' + esc(String(e.message || e)) + '</p>'; });
   }
   document.getElementById("icSv").addEventListener("click", function(){ loadSurvey(); openPop("popSv"); });
+  document.getElementById("icArt").addEventListener("click", function(){ drawArt(); openPop("popArt"); });
+  function drawArt(){
+    var wrap = document.getElementById("artWrap"), ev = (window.__EV || []).filter(function(e){ return String(e.f).indexOf("gen:art:") === 0; }).sort(function(a,b){ return b.t - a.t; });
+    if (!ev.length){ wrap.innerHTML = '<p class="empty">まだ記録がありません。作品写真のページで保存・印刷されると、ここに並びます。</p>'; return; }
+    var LP = { line: "レクプリの線画でくっきり", noline: "線画の読み込みなし", photo: "塗り絵えらばず・写真の形", a4: "塗り絵えらばず・A4" };
+    var by = {}, cnt = { all: ev.length, pick: 0 }; ev.forEach(function(e){ var f = String(e.f).slice(8); if (f !== "-") { cnt.pick++; by[f] = (by[f] || 0) + 1; } });
+    var top = Object.keys(by).sort(function(a,b){ return by[b] - by[a]; }).slice(0, 5).map(function(f){ var it = INFO[f]; return esc(it ? it.title : f) + "（" + by[f] + "）"; }).join("、");
+    var html = '<p class="note" style="margin:0 0 10px">全' + cnt.all + '件（うちレクプリの塗り絵をえらんだもの ' + cnt.pick + '件）' + (top ? '<br>よく使われた塗り絵：' + top : '') + '</p>';
+    ev.forEach(function(e){
+      var it = info(e.f), d = new Date(e.t), c = e.c || {};
+      html += '<div class="ev" style="display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid #eee">' + genThumb(e.f) +
+        '<div style="flex:1;min-width:0"><b>' + esc(it.title.replace("【作品写真】", "")) + '</b><div class="note">' + (d.getMonth()+1) + '/' + d.getDate() + ' ' + ("0"+d.getHours()).slice(-2) + ':' + ("0"+d.getMinutes()).slice(-2) +
+        '・' + (e.s === "print" ? "印刷" : "保存") + (c.lp ? '・' + esc(LP[c.lp] || c.lp) : '') + (c.q ? '<br>' + esc(c.q) : '') + (e.d ? '・端末 ' + esc(String(e.d).slice(0,4)) : '') + '</div></div></div>';
+    });
+    wrap.innerHTML = html;
+  }
   document.getElementById("svReloadBtn").addEventListener("click", loadSurvey);
   document.getElementById("popBg").addEventListener("click", closePop);
   document.querySelectorAll(".pop-close").forEach(function(b){ b.addEventListener("click", closePop); });

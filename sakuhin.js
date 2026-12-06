@@ -576,7 +576,12 @@
 
   /* ---------- 保存・印刷 ---------- */
   function fname() { var nm = (st.texts.find(function (t) { return /さん$/.test(t.t); }) || {}).t || ""; return "作品" + (st.pick ? "_" + st.pick.title : "") + (nm && nm !== "〇〇 さん" ? "_" + nm : "") + ".jpg"; }
-  function log(pr) { try { RK.logSave("gen:art:" + (st.pick ? st.pick.file : "-"), pr ? "print" : "gen", null); } catch (e) {} }
+  function log(pr) {
+    try {
+      var A = st.adj, fr = { none: "なし", thin: "白ふち", gaku: "額縁" }[st.frame] || "", q = "枠" + fr + "/文字" + st.texts.length + "/明" + A.b + "影" + A.s + "テ" + A.g + "色" + A.c;
+      RK.logSave("gen:art:" + (st.pick ? st.pick.file : "-"), pr ? "print" : "gen", { q: q.slice(0, 30), lp: st.pick ? (st.line ? "line" : "noline") : (st.shape === "a4" ? "a4" : "photo") });
+    } catch (e) {}
+  }
   $("save").onclick = function () {
     compose(false); if (!st.out) return;
     st.out.toBlob(function (b) { var a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = fname(); document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000); toast("作品の画像を保存しました"); log(false); }, "image/jpeg", .92);
