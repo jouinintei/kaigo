@@ -2129,4 +2129,6 @@ window.NURIE_LIST = [
   { season: "冬", genre: "行事", title: "うさぎの羽根つき", diff: "上級", file: "usagi_hanetsuki_jo.png", sample: "usagi_hanetsuki_jo_sample.jpg", added: "2026-12", date: "2026-12-11", desc: "振袖のうさぎたちが羽子板で羽根つき。大きな梅や麻の葉の柄で塗りやすい。", pre: 1, open: "2026-12-11", v: "1796535656102" },
   { season: "通年", genre: "動物", title: "さるの扇の舞", diff: "上級", file: "saru_ougi_jo.png", sample: "saru_ougi_jo_sample.jpg", added: "2026-12", date: "2026-12-11", desc: "はっぴ姿のおさるが扇を持って踊り、もう一匹は小鼓でおはやし。", pre: 1, open: "2026-12-11", v: "1796535656103" },
   { season: "冬", genre: "人物", title: "あやとり", diff: "中級", file: "ayatori_chu.png", sample: "ayatori_chu_sample.jpg", added: "2026-12", date: "2026-12-09", desc: "雪の日の午後、おばあちゃんと孫娘が座布団に座ってあやとり。ちゃぶ台にはお茶とみかん。", pre: 1, open: "2026-12-09", v: "1796545680228" },
+  { kind: "脳トレ", season: "冬", genre: "間違い探し", title: "絵の間違い探し お正月の餅つき（初級）", file: "e_machigai_mochitsuki.png", answer: "e_machigai_mochitsuki_ans.png", req: true, added: "2026-12", date: "2026-12-10", pre: 1, open: "2026-12-10", v: "1796546429994" },
+  { kind: "脳トレ", season: "冬", genre: "間違い探し", title: "絵の間違い探し 雪の日の公園（中級）", file: "e_machigai_yuki_koen.png", answer: "e_machigai_yuki_koen_ans.png", req: true, added: "2026-12", date: "2026-12-10", pre: 1, open: "2026-12-10", v: "1796546429994" },
 ];
