@@ -70,7 +70,7 @@
 <div class="sheet"><canvas id="cv" width="1414" height="2000" aria-label="計算プリントのプレビュー"></canvas></div>
 </section>
 </div>
-<section class="minna" id="minna" aria-label="みんなが作った計算プリント"><div class="mh"><h2>みんなが作った計算プリント<small id="mcnt"></small></h2><p>このページで作って保存・印刷されたプリントが、新しい順に並びます（最新40枚）。そのまま保存・印刷して使えます。</p></div><div class="mgrid" id="mgrid"></div></section>
+<section class="minna" id="minna" aria-label="みんなが作った計算プリント"><div class="mh"><h2><span id="mtl">みんなが作った計算プリント</span><small id="mcnt"></small></h2><p>このページで作って保存・印刷されたプリントが、新しい順に並びます（最新40枚）。そのまま保存・印刷して使えます。</p></div><div class="mgrid" id="mgrid"></div></section>
 </main>
 <div id="ft"></div>
 <script src="/rk.js?v=1795521490"></script>
@@ -87,6 +87,13 @@ function add(da,db){var a=dg(da),b=dg(db);if(da!==db&&Math.random()<.5){var t=a;
 function sub(da,db){var a,b,g=0;do{a=dg(Math.max(da,db));b=dg(Math.min(da,db));if(b>a){var t=a;a=b;b=t;}}while(a-b<=0&&++g<50);return{t:a+" − "+b+" =",a:a-b};}
 function mul(k){var a,b;if(k==="99"){a=R(2,9);b=R(2,9);}else if(k==="21"){a=R(11,99);b=R(2,9);}else{a=R(11,99);b=R(11,99);}return{t:a+" × "+b+" =",a:a*b};}
 function div(k){var b,q;if(k==="99"){b=R(2,9);q=R(2,9);}else if(k==="21"){b=R(2,9);q=R(Math.max(2,Math.ceil(10/b)),Math.floor(99/b));}else{b=R(2,9);q=R(Math.ceil(100/b),Math.floor(999/b));}return{t:(b*q)+" ÷ "+b+" =",a:q};}
+function mkq(lv,o){var A,B,C,q;
+ if(o==="+"){if(lv==="1"){A=R(2,9);B=R(2,12);}else if(lv==="2"){A=R(11,59);B=R(11,39);}else{A=R(20,150);B=R(20,99);}C=A+B;}
+ else if(o==="−"){if(lv==="1"){A=R(10,20);B=R(2,9);}else if(lv==="2"){A=R(30,99);B=R(11,A-5);}else{A=R(100,250);B=R(20,99);}C=A-B;}
+ else if(o==="×"){if(lv==="3"){A=R(11,19);B=R(2,9);}else{A=R(2,9);B=R(2,9);}if(Math.random()<.5){q=A;A=B;B=q;}C=A*B;}
+ else{B=R(2,9);q=lv==="3"?R(10,20):R(2,9);A=B*q;C=q;}
+ var b1=Math.random()<.5;return{t:(b1?"□":A)+" "+o+" "+(b1?B:"□")+" = "+C,a:b1?A:B};}
+var MKOPS={"1":["+","−","×"],"2":["+","−","×","÷"],"3":["+","−","×","÷"]};
 function as(da,db){return Math.random()<.5?add(da,db):sub(da,db);}
 function mix(){var d=[1,2,3,4];return as(pick(d),pick(d));}
 
@@ -118,7 +125,9 @@ var OPS=[
  {id:"d",name:"わり算",lv:[
   {id:"99",name:"九九の範囲",d:"初級",f:function(){return div("99");}},
   {id:"21",name:"2桁÷1桁",d:"中級",f:function(){return div("21");}},
-  {id:"31",name:"3桁÷1桁",d:"上級",f:function(){return div("31");}}]}
+  {id:"31",name:"3桁÷1桁",d:"上級",f:function(){return div("31");}}]},
+ {id:"mk",name:"虫食い算",only10:true,lv:[
+  {id:"1",name:"初級",mk:1},{id:"2",name:"中級",mk:1},{id:"3",name:"上級",mk:1}]}
 ];
 var CTS=[{id:10,name:"10問",s:"大きい文字"},{id:20,name:"20問"}];
 
@@ -128,12 +137,14 @@ try{var qp=new URLSearchParams(location.search).get("op");if(qp&&qp!==st.op&&OPS
 function curOp(){return OPS.find(function(o){return o.id===st.op;})||OPS[0];}
 function curLv(){var o=curOp();return o.lv.find(function(l){return l.id===st.lv;})||o.lv[0];}
 function title(){var o=curOp(),l=curLv();
+ if(o.id==="mk")return "虫食い算（"+l.name+"）";
  if(o.id==="m"&&l.id==="99")return "九九のかけ算";
  if(o.id==="d"&&l.id==="99")return "九九の範囲のわり算";
  if(o.id==="m"||o.id==="d")return l.name+"の"+o.name;
  return l.name+"の"+o.name;}
 
-function gen(){var f=curLv().f,seen={},qs=[],g=0;while(qs.length<st.ct&&g<2000){g++;var q=f();if(seen[q.t])continue;seen[q.t]=1;qs.push(q);}st.qs=qs;}
+function gen(){if(curOp().id==="mk"){st.ct=10;var ops=[],L=MKOPS[st.lv]||MKOPS["1"];while(ops.length<10)ops=ops.concat(L);ops=ops.slice(0,10).sort(function(){return Math.random()-.5;});var sn={},qq=[],gg=0;while(qq.length<10&&gg<2000){gg++;var q0=mkq(st.lv,ops[qq.length]);if(sn[q0.t])continue;sn[q0.t]=1;qq.push(q0);}st.qs=qq;return;}
+ var f=curLv().f,seen={},qs=[],g=0;while(qs.length<st.ct&&g<2000){g++;var q=f();if(seen[q.t])continue;seen[q.t]=1;qs.push(q);}st.qs=qs;}
 
 var cv=document.getElementById("cv");
 function cur(){return{title:title(),ct:st.ct,qs:st.qs.map(function(q){return q.t;}),ans:st.ans};}
@@ -142,9 +153,11 @@ function chips(el,items,cur0,on){el.innerHTML="";items.forEach(function(it){var 
 function ui(){
  chips(document.getElementById("op"),OPS,st.op,function(id){st.op=id;st.lv=curOp().lv[0].id;refresh();});
  chips(document.getElementById("lv"),curOp().lv,curLv().id,function(id){st.lv=id;refresh();});
- chips(document.getElementById("ct"),CTS,st.ct,function(id){st.ct=id;refresh();});
+ chips(document.getElementById("ct"),curOp().only10?[{id:10,name:"10問"}]:CTS,curOp().only10?10:st.ct,function(id){st.ct=id;refresh();});
 }
-function refresh(){st.lv=curLv().id;st.view=null;try{localStorage.setItem("rk_keisan",JSON.stringify({op:st.op,lv:st.lv,ct:st.ct}));}catch(e){}ui();gen();render();}
+function refresh(){st.lv=curLv().id;st.view=null;try{localStorage.setItem("rk_keisan",JSON.stringify({op:st.op,lv:st.lv,ct:st.ct}));}catch(e){}ui();gen();render();if(LG!==grp0()){LG=grp0();showMinna();}}
+var LG=null;
+function grp0(){return st.op==="mk"?"mk":"calc";}
 function tab(a){st.ans=a;document.getElementById("tq").setAttribute("aria-pressed",String(!a));document.getElementById("ta").setAttribute("aria-pressed",String(a));render();}
 document.getElementById("tq").onclick=function(){tab(false);};
 document.getElementById("ta").onclick=function(){tab(true);};
@@ -164,9 +177,10 @@ document.getElementById("prt").onclick=function(){printPdf(cur(),true);};
 var MN=[];
 function ago(t){var d=new Date(t),n=new Date(),m=Math.round((n-d)/60000);if(m<60)return Math.max(1,m)+"分前";if(m<1440)return Math.round(m/60)+"時間前";return (d.getMonth()+1)+"月"+d.getDate()+"日";}
 function loadMinna(){fetch("/api/keisan",{cache:"no-store"}).then(function(r){return r.json();}).then(function(j){MN=(j&&j.items)||[];showMinna();}).catch(function(){showMinna();});}
-function showMinna(){var g=document.getElementById("mgrid"),c=document.getElementById("mcnt");if(!g)return;c.textContent=MN.length?"（最新"+MN.length+"枚）":"";
- if(!MN.length){g.innerHTML='<p class="mempty">まだありません。作って保存・印刷したプリントが、ここに並んでいきます。</p>';return;}
- g.innerHTML="";RKK.ready().then(function(){MN.forEach(function(it,i){var a=document.createElement("article");a.className="mc";
+function grp(op){return op==="mk"?"mk":"calc";}
+function showMinna(){LG=grp0();var g=document.getElementById("mgrid"),c=document.getElementById("mcnt");if(!g)return;var mk=grp(st.op)==="mk";document.getElementById("mtl").textContent=mk?"みんなが作った虫食い算":"みんなが作った計算プリント";var L=MN.filter(function(it){return grp(it.op)===grp(st.op);});c.textContent=L.length?"（最新"+L.length+"枚）":"";
+ if(!L.length){g.innerHTML='<p class="mempty">まだありません。作って保存・印刷したプリントが、ここに並んでいきます。</p>';return;}
+ g.innerHTML="";RKK.ready().then(function(){L.forEach(function(it,i){var a=document.createElement("article");a.className="mc";
   a.innerHTML='<button type="button" class="mth" aria-label="'+it.ti+'を表示"><canvas></canvas></button><div class="mtt"><b>'+it.ti+'</b><span>'+it.ct+'問 ・ '+ago(it.t)+'</span></div><div class="mac"><button type="button" class="btn p" data-s>保存する</button><button type="button" class="btn" data-p>印刷する</button></div>';
   var o={title:it.ti,ct:it.ct,qs:it.qs,ans:false,scale:.22};RKK.draw(a.querySelector("canvas"),o);
   var full={title:it.ti,ct:it.ct,qs:it.qs};

@@ -7,13 +7,15 @@ const LV = {
   a: ["1", "21", "2", "3", "4"],
   s: ["21", "2", "3", "4"],
   m: ["99", "21", "22"],
-  d: ["99", "21", "31"]
+  d: ["99", "21", "31"],
+  mk: ["1", "2", "3"]
 };
 const PAIR = { "1": [1, 1], "21": [2, 1], "2": [2, 2], "32": [3, 2], "3": [3, 3], "43": [4, 3], "4": [4, 4] };
 const NAME = { "1": "1桁", "21": "2桁と1桁", "2": "2桁", "32": "3桁と2桁", "3": "3桁", "43": "4桁と3桁", "4": "4桁", "mx": "いろいろな桁" };
 const OPN = { as: "たし算・ひき算", a: "たし算", s: "ひき算", m: "かけ算", d: "わり算" };
 
 function title(op, lv) {
+  if (op === "mk") return "虫食い算（" + ({ "1": "初級", "2": "中級", "3": "上級" })[lv] + "）";
   if (op === "m") return lv === "99" ? "九九のかけ算" : (lv === "21" ? "2桁×1桁" : "2桁×2桁") + "のかけ算";
   if (op === "d") return lv === "99" ? "九九の範囲のわり算" : (lv === "21" ? "2桁÷1桁" : "3桁÷1桁") + "のわり算";
   return NAME[lv] + "の" + OPN[op];
@@ -21,7 +23,19 @@ function title(op, lv) {
 const nd = n => String(n).length;
 const inR = (n, lo, hi) => n >= lo && n <= hi;
 
+function okMk(lv, t) {
+  const m = /^(□|[1-9]\d{0,3}) ([+−×÷]) (□|[1-9]\d{0,3}) = ([1-9]\d{0,3})$/.exec(t);
+  if (!m || (m[1] === "□") === (m[3] === "□")) return false;
+  const o = m[2];
+  if (lv === "1" && o === "÷") return false;
+  const A = m[1] === "□" ? null : +m[1], B = m[3] === "□" ? null : +m[3], C = +m[4];
+  let x;
+  if (A === null) x = o === "+" ? C - B : o === "−" ? C + B : o === "×" ? C / B : C * B;
+  else x = o === "+" ? C - A : o === "−" ? A - C : o === "×" ? C / A : A / C;
+  return Number.isInteger(x) && x >= 1 && x <= 999;
+}
 function okQ(op, lv, t) {
+  if (op === "mk") return okMk(lv, t);
   const m = /^([1-9]\d{0,3}) ([+−×÷]) ([1-9]\d{0,3}) =$/.exec(t);
   if (!m) return false;
   const a = +m[1], o = m[2], b = +m[3];
@@ -97,7 +111,7 @@ export async function onRequest({ request, env }) {
   try { b = await request.json(); } catch (e) {}
   if (!b) return json({ ok: false }, 400);
   const op = String(b.op || ""), lv = String(b.lv || ""), ct = +b.ct;
-  if (!LV[op] || !LV[op].includes(lv) || (ct !== 10 && ct !== 20)) return json({ ok: false, error: "kind" }, 400);
+  if (!LV[op] || !LV[op].includes(lv) || (ct !== 10 && ct !== 20) || (op === "mk" && ct !== 10)) return json({ ok: false, error: "kind" }, 400);
   if (!Array.isArray(b.qs) || b.qs.length !== ct) return json({ ok: false, error: "count" }, 400);
   const qs = b.qs.map(x => String(x).slice(0, 20));
   if (new Set(qs).size !== qs.length || !qs.every(t => okQ(op, lv, t))) return json({ ok: false, error: "q" }, 400);
@@ -111,7 +125,10 @@ export async function onRequest({ request, env }) {
       if (cur.items.some(x => x.qs && x.qs.join("|") === key)) return json({ ok: true, added: false });
       if (did !== "unknown" && cur.items.some(x => x.d === did && now - Date.parse(x.t) < GAP_MS)) return json({ ok: true, added: false });
       cur.items.push({ id: now.toString(36) + Math.random().toString(36).slice(2, 5), t: new Date(now).toISOString(), op, lv, ct, ti: title(op, lv), qs, d: did });
-      if (cur.items.length > KEEP) cur.items.splice(0, cur.items.length - KEEP);
+      const grp = x => x.op === "mk" ? "mk" : "calc";
+      const g0 = grp({ op });
+      const same = cur.items.filter(x => grp(x) === g0);
+      if (same.length > KEEP) { const drop = new Set(same.slice(0, same.length - KEEP)); cur.items = cur.items.filter(x => !drop.has(x)); }
       const r = await ghWrite(env, cur.sha, cur.items);
       if (r.ok) return json({ ok: true, added: true });
       if (r.status !== 409 && r.status !== 422) break;

@@ -14,6 +14,12 @@
     ]));
   }
   function answer(t) {
+    var k = /^(□|\d+) (.) (□|\d+) = (\d+)$/.exec(t);
+    if (k) {
+      var A = +k[1], B = +k[3], C = +k[4], o = k[2];
+      if (k[1] === "□") return String(o === "+" ? C - B : o === "−" ? C + B : o === "×" ? C / B : C * B);
+      return String(o === "+" ? C - A : o === "−" ? A - C : o === "×" ? C / A : A / C);
+    }
     var m = /^(\d+) (.) (\d+) =$/.exec(t); if (!m) return "";
     var a = +m[1], b = +m[3];
     return String(m[2] === "+" ? a + b : m[2] === "−" ? a - b : m[2] === "×" ? a * b : a / b);
@@ -29,7 +35,9 @@
     var ue = Math.max(1000, 200 + tw + 40); x.strokeStyle = "#111"; x.lineWidth = 4; x.beginPath(); x.moveTo(190, 200); x.lineTo(ue, 200); x.stroke();
     x.beginPath(); x.arc(ue, 200, 9, 0, Math.PI * 2); x.fill();
     if (o.ans) { x.fillStyle = "#D7262E"; x.font = "700 66px " + FONT; x.fillText("答え", ue + 50, 188); }
-    x.fillStyle = "#111"; x.font = "700 34px " + FONT; x.fillText("▶計算して、右の枠に答えを書きましょう。", 100, 300);
+    var mk = qs.length && qs[0].indexOf("□") >= 0;
+    x.fillStyle = "#111"; x.font = "700 34px " + FONT; x.fillText(mk ? "▶□に入る数字を考えましょう。" : "▶計算して、右の枠に答えを書きましょう。", 100, 300);
+    if (mk) { drawMk(x, qs, o.ans); return foot(x); }
     var top = two ? 430 : 440, gap = two ? 158 : 150;
     for (var i = 0; i < qs.length; i++) {
       var col = two ? (i < 10 ? 0 : 1) : 0, row = two ? i % 10 : i;
@@ -47,7 +55,27 @@
         x.fillText(av, bx + bw / 2, y + 2); x.textAlign = "left"; x.fillStyle = "#111";
       }
     }
-    x.textAlign = "right"; x.textBaseline = "alphabetic"; x.fillStyle = "#6b6b6b"; x.font = "400 26px " + FONT; x.fillText("rekupuri.com", W - 50, H - 40); x.textAlign = "left";
+    foot(x);
+  }
+  function foot(x) { x.textAlign = "right"; x.textBaseline = "alphabetic"; x.fillStyle = "#6b6b6b"; x.font = "400 26px " + FONT; x.fillText("rekupuri.com", W - 50, H - 40); x.textAlign = "left"; }
+  function drawMk(x, qs, ans) {
+    for (var i = 0; i < qs.length; i++) {
+      var col = i % 2, row = Math.floor(i / 2), y = 490 + row * 300, ox = col * 680;
+      x.lineWidth = 2.5; x.strokeStyle = "#111"; x.beginPath(); x.arc(110 + ox, y, 32, 0, Math.PI * 2); x.stroke();
+      x.fillStyle = "#111"; x.textAlign = "center"; x.textBaseline = "middle"; x.font = "400 " + (i + 1 > 9 ? 30 : 38) + "px " + FONT; x.fillText(String(i + 1), 110 + ox, y + 1);
+      var tk = qs[i].split(" "), fs = 64, bw = 140, bh = 116, gap = 10, av = answer(qs[i]);
+      var wid = function () { var w = 0; x.font = "700 " + fs + "px " + FONT; tk.forEach(function (t, j) { w += (t === "□" ? bw : x.measureText(t).width) + (j ? gap : 0); }); return w; };
+      while (wid() > 520 && fs > 40) fs -= 2;
+      var cx = 170 + ox; x.textAlign = "left"; x.font = "700 " + fs + "px " + FONT;
+      tk.forEach(function (t, j) {
+        if (j) cx += gap;
+        if (t === "□") {
+          x.lineWidth = 3; x.strokeRect(cx, y - bh / 2, bw, bh);
+          if (ans) { x.fillStyle = "#D7262E"; x.textAlign = "center"; var af = fs; x.font = "700 " + af + "px " + FONT; while (x.measureText(av).width > bw - 16 && af > 24) { af -= 2; x.font = "700 " + af + "px " + FONT; } x.fillText(av, cx + bw / 2, y + 2); x.textAlign = "left"; x.fillStyle = "#111"; x.font = "700 " + fs + "px " + FONT; }
+          cx += bw;
+        } else { x.fillText(t, cx, y + 2); cx += x.measureText(t).width; }
+      });
+    }
   }
   var jp = null;
   function loadPdf() { return jp || (jp = new Promise(function (res, rej) { var s = document.createElement("script"); s.src = "https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"; s.onload = function () { res(window.jspdf.jsPDF); }; s.onerror = rej; document.head.appendChild(s); })); }
