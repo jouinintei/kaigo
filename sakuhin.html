@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<script src="/entry.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>塗った作品をきれいに残す|介護のレクプリ</title>
+<meta name="description" content="塗り終わった塗り絵の写真を、ゆがみや影を直してきれいな画像にします。写真は端末の中だけで処理され、どこにも送られません。">
+<link rel="canonical" href="https://rekupuri.com/sakuhin.html">
+<link rel="icon" href="favicon.ico?v=3" sizes="48x48">
+<link rel="icon" type="image/png" sizes="96x96" href="favicon-96.png?v=3">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=3">
+<script src="/analytics.js" defer></script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="/rk.css?v=1795441045">
+<style>
+.kw{max-width:1180px;margin:0 auto;padding:0 24px 40px}
+.ph1{padding:32px 0 6px}.ph1 .ey{font-size:13px;letter-spacing:.25em;color:var(--btn);font-weight:700}
+.ph1 h1{margin:6px 0 6px;font-family:var(--mincho);font-size:34px;color:#3A2A21}.ph1 p{margin:0;color:var(--sub)}
+.steps{display:flex;gap:8px;margin:20px 0 14px;flex-wrap:wrap}.steps span{font-size:14px;padding:6px 14px;border-radius:999px;background:#fff;border:1px solid var(--line);color:var(--mute)}.steps span.on{background:var(--btn);border-color:var(--btn);color:#fff}
+.sg{display:grid;grid-template-columns:360px 1fr;gap:26px;align-items:start}
+.kc{background:#fff;border:1px solid var(--line);border-radius:16px;padding:22px;box-shadow:var(--shadow)}
+.kc h2{display:flex;align-items:center;gap:10px;margin:0 0 10px;font-family:var(--mincho);font-size:19px;color:#3A2A21}.kc h2::before{content:"";width:3px;height:20px;background:var(--acc);border-radius:2px}
+.kc p{margin:0 0 12px;font-size:14.5px;color:#4A423A;line-height:1.8}.kc .btn{width:100%;justify-content:center;height:48px;font-size:16px}.kc .row2{display:flex;gap:8px}.kc .row2 .btn{height:44px;font-size:15px}
+.kc label.f{display:block;font-size:14px;font-weight:700;margin:12px 0 4px}.kc input[type=text]{font:inherit;font-size:16px;width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:8px}
+.sopt{display:flex;align-items:center;gap:8px;font-size:15px;margin:10px 0;cursor:pointer}.sopt input{width:20px;height:20px;accent-color:var(--btn)}
+.res{max-height:300px;overflow:auto;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}.res button{border:2px solid transparent;border-radius:8px;padding:2px;background:#fff;cursor:pointer;font-size:11px;color:#4A423A;line-height:1.3}.res button[aria-pressed="true"]{border-color:var(--btn)}.res img{width:100%;aspect-ratio:1.414;object-fit:contain;background:#fff;display:block}
+.picked{display:flex;gap:10px;align-items:center;background:var(--tint);border-radius:10px;padding:8px;margin-top:8px}.picked img{width:70px;border-radius:4px;background:#fff}.picked b{font-size:14px}.picked button{margin-left:auto;font-size:13px;border:0;background:none;color:var(--btn);cursor:pointer}
+.stage{background:#2b2622;border-radius:12px;padding:12px;position:relative;touch-action:none;user-select:none}
+.stage canvas{display:block;max-width:100%;margin:0 auto;border-radius:4px}
+.stage canvas.loupe{position:absolute;width:130px;height:130px;border-radius:50%;border:3px solid #fff;box-shadow:0 2px 10px rgba(0,0,0,.4);pointer-events:none;display:none;overflow:hidden}
+.out{background:#fff;border:1px solid var(--line);border-radius:6px;box-shadow:0 4px 16px rgba(50,40,30,.08);max-width:640px}.out canvas{display:block;width:100%;height:auto}
+.tg{display:flex;gap:8px;margin-bottom:10px}.tg button{font:inherit;font-size:14.5px;padding:6px 16px;border:1px solid var(--line);border-radius:999px;background:#fff;cursor:pointer}.tg button[aria-pressed="true"]{background:#3A2A21;color:#fff;border-color:#3A2A21}
+.priv{font-size:13px;color:var(--mute);margin-top:10px}.hint{font-size:13.5px;color:#fff;opacity:.85;margin:8px 4px 0}
+.drop{border:2px dashed var(--line);border-radius:14px;background:#fff;padding:60px 20px;text-align:center;color:var(--sub)}.drop b{display:block;font-size:18px;color:#3A2A21;margin-bottom:6px}
+@media (max-width:900px){.sg{grid-template-columns:1fr}}@media (max-width:640px){.kw{padding:0 16px 32px}.ph1 h1{font-size:27px}}
+</style>
+</head>
+<body>
+<div id="hd"></div>
+<main class="kw">
+<div class="ph1"><div class="ey">MY ARTWORK</div><h1>塗った作品をきれいに残す</h1><p>塗り終わった塗り絵の写真から、ゆがみや影を直したきれいな画像を作ります。掲示や、ご家族への共有にどうぞ。</p></div>
+<div class="steps"><span id="s1" class="on">① 写真をえらぶ</span><span id="s2">② 四隅を合わせる</span><span id="s3">③ 仕上げて保存</span></div>
+<div class="sg">
+<section class="kc" aria-label="操作">
+<div id="p1">
+<h2>写真をえらぶ</h2>
+<p>紙全体が写るように、なるべく真上から撮った写真を選んでください。斜めでも直せます。</p>
+<input type="file" id="file" accept="image/*" hidden>
+<button class="btn p" id="pick" type="button">写真をえらぶ・撮る</button>
+<label class="f" for="q">どの塗り絵ですか？（えらぶと線がくっきりします）</label>
+<input type="text" id="q" placeholder="例：コスモス、ひな祭り" autocomplete="off">
+<div class="res" id="res"></div>
+<div id="pk"></div>
+<p class="priv">写真はこの端末の中だけで処理され、どこにも送られません。</p>
+</div>
+<div id="p2" hidden>
+<h2>四隅を合わせる</h2>
+<p id="p2t">写真の上の4つの点を、紙の四隅にドラッグして合わせてください。</p>
+<button class="btn p" id="go" type="button">これで仕上げる</button>
+<div class="row2" style="margin-top:8px"><button class="btn" id="back1" type="button">写真をえらび直す</button></div>
+</div>
+<div id="p3" hidden>
+<h2>仕上げて保存</h2>
+<label class="sopt"><input type="checkbox" id="oLine" checked>線をくっきりさせる</label>
+<label class="sopt"><input type="checkbox" id="oShade" checked>影・明るさを整える</label>
+<label class="sopt"><input type="checkbox" id="oVivid" checked>色を少しあざやかに</label>
+<label class="f" for="nm">お名前（入れる場合）</label><input type="text" id="nm" maxlength="20" placeholder="例：山田 花子 さん">
+<label class="f" for="dt">日付・ひとこと（入れる場合）</label><input type="text" id="dt" maxlength="30" placeholder="例：2026年12月 デイサービスにて">
+<div style="height:14px"></div>
+<button class="btn p" id="save" type="button">画像で保存する</button>
+<div class="row2" style="margin-top:8px"><button class="btn" id="prt" type="button">印刷する</button><button class="btn" id="back2" type="button">四隅を直す</button></div>
+<div class="row2" style="margin-top:8px"><button class="btn" id="again" type="button">別の作品をする</button></div>
+</div>
+</section>
+<section aria-label="画面">
+<div id="v1" class="drop"><b>ここに写真が出ます</b>左の「写真をえらぶ・撮る」から始めてください</div>
+<div id="v2" hidden><div class="stage" id="stage"><canvas id="ec"></canvas><canvas class="loupe" id="lp" width="130" height="130"></canvas><p class="hint" id="hint">点を指やマウスで動かせます。点の近くを押すと拡大鏡が出ます。</p></div></div>
+<div id="v3" hidden><div class="tg"><button type="button" id="tA" aria-pressed="true">仕上がり</button><button type="button" id="tB" aria-pressed="false">もとの写真</button></div><div class="out"><canvas id="oc"></canvas></div></div>
+</section>
+</div>
+</main>
+<div id="ft"></div>
+<script src="/data.js"></script>
+<script src="/rk.js?v=1795521490"></script>
+<script src="/frame.js?v=19"></script>
+<script src="/sakuhin.js?v=1"></script>
+</body>
+</html>

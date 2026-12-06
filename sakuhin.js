@@ -1,0 +1,273 @@
+(function () {
+  try { document.getElementById("hd").innerHTML = RK.header("nurie"); document.getElementById("ft").innerHTML = RK.footer("nurie"); } catch (e) {}
+  var $ = function (id) { return document.getElementById(id); };
+  var toast = function (m, s) { try { RK.toast(m, s); } catch (e) {} };
+  var st = { img: null, pts: null, line: null, lineRect: null, pick: null, out: null };
+
+  /* ---------- 1. 写真と塗り絵 ---------- */
+  $("pick").onclick = function () { $("file").click(); };
+  $("file").onchange = function () {
+    var f = this.files && this.files[0]; if (!f) return;
+    var u = URL.createObjectURL(f), im = new Image();
+    im.onload = function () {
+      var k = Math.min(1, 2000 / Math.max(im.naturalWidth, im.naturalHeight)), c = document.createElement("canvas");
+      c.width = Math.round(im.naturalWidth * k); c.height = Math.round(im.naturalHeight * k);
+      c.getContext("2d").drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(u);
+      st.img = c; st.pts = guessCorners(c); step(2);
+    };
+    im.onerror = function () { toast("写真を読み込めませんでした", "JPEGやPNGの写真を選んでください"); };
+    im.src = u; this.value = "";
+  };
+  var LIST = [];
+  try { LIST = (RK.ALL || []).filter(function (n) { return RK.kindOf(n) === "塗り絵" && !n.pre; }); } catch (e) {}
+  var qT = null;
+  $("q").oninput = function () { clearTimeout(qT); var v = this.value.trim(); qT = setTimeout(function () { search(v); }, 200); };
+  function search(v) {
+    var r = $("res"); r.innerHTML = ""; if (!v) return;
+    var hit = LIST.filter(function (n) { return String(n.title).indexOf(v) >= 0 || String(n.genre || "").indexOf(v) >= 0; }).slice(0, 30);
+    if (!hit.length) { r.innerHTML = '<p style="grid-column:1/-1;font-size:13.5px;color:var(--mute);margin:4px 0">見つかりませんでした。えらばなくても使えます。</p>'; return; }
+    hit.forEach(function (n) {
+      var b = document.createElement("button"); b.type = "button"; b.setAttribute("aria-pressed", "false");
+      b.innerHTML = '<img loading="lazy" alt=""><span></span>'; b.querySelector("img").src = RK.sthumb(n); b.querySelector("span").textContent = n.title;
+      b.onclick = function () { choose(n); }; r.appendChild(b);
+    });
+  }
+  function choose(n) {
+    st.pick = n; st.line = null; st.lineRect = null;
+    $("res").innerHTML = ""; $("q").value = "";
+    $("pk").innerHTML = '<div class="picked"><img alt=""><b></b><button type="button">はずす</button></div>';
+    $("pk").querySelector("img").src = RK.sthumb(n); $("pk").querySelector("b").textContent = n.title;
+    $("pk").querySelector("button").onclick = function () { st.pick = null; st.line = null; $("pk").innerHTML = ""; hint(); };
+    loadLine(n); hint();
+  }
+  function loadLine(n) {
+    fetch(RK.full(n), { mode: "cors" }).then(function (r) { if (!r.ok) throw 0; return r.blob(); })
+      .then(function (b) { return window.rekupuriFrame ? window.rekupuriFrame(b) : b; })
+      .then(function (b) { return createImageBitmap(b); })
+      .then(function (bm) {
+        if (st.pick !== n) return;
+        var c = document.createElement("canvas"); c.width = bm.width; c.height = bm.height; c.getContext("2d").drawImage(bm, 0, 0);
+        st.line = c; st.lineRect = frameRect(c);
+      }).catch(function () { if (st.pick === n) toast("塗り絵の線を読み込めませんでした", "線を重ねずに仕上げます"); });
+  }
+  function frameRect(c) {
+    var w = c.width, h = c.height, d = c.getContext("2d").getImageData(0, 0, w, h).data;
+    var dark = function (x, y) { var i = (y * w + x) * 4; return d[i] + d[i + 1] + d[i + 2] < 300; };
+    function scan(fixed, horiz, from, dir, lim) {
+      var a = -1, b = -1;
+      for (var k = 0; k < lim; k++) { var p = from + dir * k, isD = horiz ? dark(p, fixed) : dark(fixed, p); if (isD && a < 0) a = p; if (!isD && a >= 0) { b = p - dir; break; } }
+      return a < 0 ? null : (a + (b < 0 ? a : b)) / 2;
+    }
+    var mx = Math.floor(w / 2), my = Math.floor(h / 2), lx = Math.floor(w * .1), ly = Math.floor(h * .1);
+    var L = [], R = [], T = [], B = [];
+    [.3, .5, .7].forEach(function (f) {
+      var yy = Math.floor(h * f), xx = Math.floor(w * f);
+      L.push(scan(yy, true, 0, 1, lx)); R.push(scan(yy, true, w - 1, -1, lx)); T.push(scan(xx, false, 0, 1, ly)); B.push(scan(xx, false, h - 1, -1, ly));
+    });
+    var med = function (a) { a = a.filter(function (v) { return v != null; }).sort(function (p, q) { return p - q; }); return a.length >= 2 ? a[Math.floor(a.length / 2)] : null; };
+    var l = med(L), r = med(R), t = med(T), b = med(B);
+    if (l == null || r == null || t == null || b == null) return { x: 0, y: 0, w: w, h: h, framed: false };
+    return { x: l, y: t, w: r - l, h: b - t, framed: true };
+  }
+  function hint() { $("p2t").textContent = st.pick ? "写真の上の4つの点を、塗り絵の「黒い枠」の四隅にドラッグして合わせてください。" : "写真の上の4つの点を、紙の四隅にドラッグして合わせてください。"; }
+
+  /* ---------- 2. 四隅 ---------- */
+  function guessCorners(c) {
+    // 明るい紙の部分を大まかに探して四隅の初期位置にする（だめなら少し内側の四角）
+    var w = c.width, h = c.height, s = 64, k = s / Math.max(w, h), sw = Math.max(8, Math.round(w * k)), sh = Math.max(8, Math.round(h * k));
+    var t = document.createElement("canvas"); t.width = sw; t.height = sh; var x = t.getContext("2d"); x.drawImage(c, 0, 0, sw, sh);
+    var d = x.getImageData(0, 0, sw, sh).data, lum = [], all = [];
+    for (var i = 0; i < sw * sh; i++) { var r0 = d[i * 4], g0 = d[i * 4 + 1], b0 = d[i * 4 + 2], v = (r0 + g0 + b0) / 3 - 1.6 * (Math.max(r0, g0, b0) - Math.min(r0, g0, b0)); lum.push(v); all.push(v); }
+    var th = (function () { var mn = Math.min.apply(null, all), mx = Math.max.apply(null, all), B = 64, hst = new Array(B).fill(0); all.forEach(function (v) { hst[Math.min(B - 1, Math.floor((v - mn) / (mx - mn + 1e-6) * B))]++; });
+      var tot = all.length, sumA = 0; for (var q0 = 0; q0 < B; q0++) sumA += q0 * hst[q0]; var wB = 0, sB = 0, best0 = 0, bt = 0;
+      for (var t0 = 0; t0 < B; t0++) { wB += hst[t0]; if (!wB || wB === tot) continue; sB += t0 * hst[t0]; var mB = sB / wB, mF = (sumA - sB) / (tot - wB), bv = wB * (tot - wB) * (mB - mF) * (mB - mF); if (bv > best0) { best0 = bv; bt = t0; } }
+      return mn + (bt + 1) / B * (mx - mn); })();
+    var best = [[1e9, 0, 0], [1e9, 0, 0], [1e9, 0, 0], [1e9, 0, 0]], cnt = 0;
+    for (var yy = 0; yy < sh; yy++) for (var xx = 0; xx < sw; xx++) {
+      if (lum[yy * sw + xx] < th) continue; cnt++;
+      var sc = [xx + yy, (sw - xx) + yy, (sw - xx) + (sh - yy), xx + (sh - yy)];
+      for (var q = 0; q < 4; q++) if (sc[q] < best[q][0]) best[q] = [sc[q], xx, yy];
+    }
+    var pts = best.map(function (b) { return [(b[1] + .5) / k, (b[2] + .5) / k]; });
+    var area = Math.abs(poly(pts)) / (w * h);
+    if (cnt < 20 || area < .2) pts = [[w * .08, h * .08], [w * .92, h * .08], [w * .92, h * .92], [w * .08, h * .92]];
+    return pts;
+  }
+  function poly(p) { var a = 0; for (var i = 0; i < 4; i++) { var j = (i + 1) % 4; a += p[i][0] * p[j][1] - p[j][0] * p[i][1]; } return a / 2; }
+  var ec = $("ec"), ex = ec.getContext("2d"), drag = -1;
+  function drawEdit() {
+    var c = st.img; if (!c) return; ec.width = c.width; ec.height = c.height;
+    ex.drawImage(c, 0, 0); var sc = c.width / ec.getBoundingClientRect().width || 1;
+    ex.fillStyle = "rgba(0,0,0,.35)"; ex.beginPath(); ex.rect(0, 0, c.width, c.height); var p = st.pts;
+    ex.moveTo(p[0][0], p[0][1]); for (var i = 3; i >= 1; i--) ex.lineTo(p[i][0], p[i][1]); ex.closePath(); ex.fill("evenodd");
+    ex.strokeStyle = "#FFB347"; ex.lineWidth = 3 * sc; ex.beginPath(); ex.moveTo(p[0][0], p[0][1]); for (var j = 1; j < 4; j++) ex.lineTo(p[j][0], p[j][1]); ex.closePath(); ex.stroke();
+    p.forEach(function (q, k) { ex.beginPath(); ex.arc(q[0], q[1], 14 * sc, 0, Math.PI * 2); ex.fillStyle = k === drag ? "#FF7A00" : "rgba(255,255,255,.9)"; ex.fill(); ex.lineWidth = 3 * sc; ex.strokeStyle = "#C8612A"; ex.stroke(); });
+  }
+  function pos(e) { var r = ec.getBoundingClientRect(), k = ec.width / r.width; return [(e.clientX - r.left) * k, (e.clientY - r.top) * k, r]; }
+  ec.addEventListener("pointerdown", function (e) {
+    var p = pos(e), k = ec.width / p[2].width, best = -1, bd = 1e9;
+    st.pts.forEach(function (q, i) { var dd = Math.hypot(q[0] - p[0], q[1] - p[1]); if (dd < bd) { bd = dd; best = i; } });
+    if (bd > 60 * k) return; drag = best; ec.setPointerCapture(e.pointerId); e.preventDefault(); loupe(e); drawEdit();
+  });
+  ec.addEventListener("pointermove", function (e) {
+    if (drag < 0) return; var p = pos(e);
+    st.pts[drag] = [Math.max(0, Math.min(ec.width, p[0])), Math.max(0, Math.min(ec.height, p[1]))]; drawEdit(); loupe(e);
+  });
+  var up = function () { drag = -1; $("lp").style.display = "none"; drawEdit(); };
+  ec.addEventListener("pointerup", up); ec.addEventListener("pointercancel", up);
+  function loupe(e) {
+    var lp = $("lp"), lx = lp.getContext("2d"), q = st.pts[drag], r = ec.getBoundingClientRect(), sr = $("stage").getBoundingClientRect();
+    var k = ec.width / r.width, z = 3, half = 65 / z * k;
+    lx.fillStyle = "#000"; lx.fillRect(0, 0, 130, 130); lx.drawImage(st.img, q[0] - half, q[1] - half, half * 2, half * 2, 0, 0, 130, 130);
+    lx.strokeStyle = "#FF7A00"; lx.lineWidth = 2; lx.beginPath(); lx.moveTo(65, 45); lx.lineTo(65, 85); lx.moveTo(45, 65); lx.lineTo(85, 65); lx.stroke();
+    var dx = (q[0] / k) + (r.left - sr.left), dy = (q[1] / k) + (r.top - sr.top);
+    lp.style.left = Math.max(0, Math.min(sr.width - 130, dx + (dx > sr.width / 2 ? -170 : 40))) + "px"; lp.style.top = Math.max(0, dy - 150) + "px"; lp.style.display = "block";
+  }
+  addEventListener("resize", function () { if (!$("v2").hidden) drawEdit(); });
+
+  /* ---------- 3. 補正 ---------- */
+  function solve(A, b) {
+    var n = b.length, M = A.map(function (r, i) { return r.concat([b[i]]); });
+    for (var c = 0; c < n; c++) {
+      var p = c; for (var r = c + 1; r < n; r++) if (Math.abs(M[r][c]) > Math.abs(M[p][c])) p = r;
+      var t = M[c]; M[c] = M[p]; M[p] = t;
+      for (var r2 = 0; r2 < n; r2++) { if (r2 === c) continue; var f = M[r2][c] / M[c][c]; for (var k = c; k <= n; k++) M[r2][k] -= f * M[c][k]; }
+    }
+    return M.map(function (r, i) { return r[n] / r[i]; });
+  }
+  function homography(dst, src) { // dst(u,v) -> src(x,y)
+    var A = [], b = [];
+    for (var i = 0; i < 4; i++) {
+      var u = dst[i][0], v = dst[i][1], x = src[i][0], y = src[i][1];
+      A.push([u, v, 1, 0, 0, 0, -u * x, -v * x]); b.push(x);
+      A.push([0, 0, 0, u, v, 1, -u * y, -v * y]); b.push(y);
+    }
+    var h = solve(A, b); h.push(1); return h;
+  }
+  function warp(src, pts, W, H) {
+    var sw = src.width, sh = src.height, sd = src.getContext("2d").getImageData(0, 0, sw, sh).data;
+    var h = homography([[0, 0], [W, 0], [W, H], [0, H]], pts), out = new ImageData(W, H), o = out.data;
+    for (var v = 0; v < H; v++) for (var u = 0; u < W; u++) {
+      var z = h[6] * u + h[7] * v + 1, x = (h[0] * u + h[1] * v + h[2]) / z, y = (h[3] * u + h[4] * v + h[5]) / z;
+      var x0 = Math.floor(x), y0 = Math.floor(y), fx = x - x0, fy = y - y0, di = (v * W + u) * 4;
+      if (x0 < 0 || y0 < 0 || x0 >= sw - 1 || y0 >= sh - 1) { o[di] = o[di + 1] = o[di + 2] = 255; o[di + 3] = 255; continue; }
+      var i00 = (y0 * sw + x0) * 4, i10 = i00 + 4, i01 = i00 + sw * 4, i11 = i01 + 4;
+      for (var ch = 0; ch < 3; ch++) o[di + ch] = (sd[i00 + ch] * (1 - fx) + sd[i10 + ch] * fx) * (1 - fy) + (sd[i01 + ch] * (1 - fx) + sd[i11 + ch] * fx) * fy;
+      o[di + 3] = 255;
+    }
+    return out;
+  }
+  function shade(img) {
+    var W = img.width, H = img.height, d = img.data, G = 24, gw = G, gh = Math.max(4, Math.round(G * H / W)), cw = W / gw, chh = H / gh;
+    function grid(ch) {
+      var bg = [];
+      for (var by = 0; by < gh; by++) for (var bx = 0; bx < gw; bx++) {
+        var vals = [];
+        for (var yy = Math.floor(by * chh); yy < Math.floor((by + 1) * chh); yy += 2) for (var xx = Math.floor(bx * cw); xx < Math.floor((bx + 1) * cw); xx += 2) {
+          var i = (yy * W + xx) * 4, mx = Math.max(d[i], d[i + 1], d[i + 2]), mn = Math.min(d[i], d[i + 1], d[i + 2]);
+          if (mx - mn < 60) vals.push(d[i + ch]);
+        }
+        vals.sort(function (p, q) { return p - q; }); bg.push(vals.length > 8 ? vals[Math.floor(vals.length * .9)] : -1);
+      }
+      for (var it = 0; it < 4; it++) {
+        var nb = bg.slice();
+        for (var y = 0; y < gh; y++) for (var x = 0; x < gw; x++) {
+          var ne = []; for (var dy = -2; dy <= 2; dy++) for (var dx = -2; dx <= 2; dx++) { var X = x + dx, Y = y + dy; if (X >= 0 && Y >= 0 && X < gw && Y < gh && bg[Y * gw + X] > 0) ne.push(bg[Y * gw + X]); }
+          if (!ne.length) continue; ne.sort(function (p, q) { return p - q; }); var md = ne[Math.floor(ne.length * .7)];
+          if (bg[y * gw + x] < 0 || bg[y * gw + x] < md * .88) nb[y * gw + x] = md;
+        }
+        bg = nb;
+      }
+      for (var k = 0; k < bg.length; k++) if (bg[k] < 0) bg[k] = 230;
+      var sm = bg.slice();
+      for (var y2 = 0; y2 < gh; y2++) for (var x2 = 0; x2 < gw; x2++) { var s = 0, n = 0; for (var a = -1; a <= 1; a++) for (var b2 = -1; b2 <= 1; b2++) { var X2 = x2 + b2, Y2 = y2 + a; if (X2 >= 0 && Y2 >= 0 && X2 < gw && Y2 < gh) { s += bg[Y2 * gw + X2]; n++; } } sm[y2 * gw + x2] = s / n; }
+      return sm;
+    }
+    var S = [grid(0), grid(1), grid(2)];
+    for (var py = 0; py < H; py++) {
+      var gy = Math.min(gh - 1.001, Math.max(0, py / chh - .5)), y0 = Math.floor(gy), fy = gy - y0;
+      for (var px = 0; px < W; px++) {
+        var gx = Math.min(gw - 1.001, Math.max(0, px / cw - .5)), x0 = Math.floor(gx), fx = gx - x0, j = (py * W + px) * 4;
+        for (var c = 0; c < 3; c++) {
+          var sm2 = S[c], v = (sm2[y0 * gw + x0] * (1 - fx) + sm2[y0 * gw + x0 + 1] * fx) * (1 - fy) + (sm2[(y0 + 1) * gw + x0] * (1 - fx) + sm2[(y0 + 1) * gw + x0 + 1] * fx) * fy;
+          d[j + c] = Math.min(255, d[j + c] * Math.min(3.2, 250 / Math.max(35, v)));
+        }
+      }
+    }
+  }
+  function vivid(img, k) {
+    var d = img.data;
+    for (var i = 0; i < d.length; i += 4) {
+      var r = d[i], g = d[i + 1], b = d[i + 2], l = .299 * r + .587 * g + .114 * b;
+      if (l > 244 && Math.max(r, g, b) - Math.min(r, g, b) < 14) { d[i] = d[i + 1] = d[i + 2] = 255; continue; }
+      d[i] = Math.max(0, Math.min(255, l + (r - l) * k)); d[i + 1] = Math.max(0, Math.min(255, l + (g - l) * k)); d[i + 2] = Math.max(0, Math.min(255, l + (b - l) * k));
+    }
+  }
+  function build() {
+    var p = st.pts, wTop = Math.hypot(p[1][0] - p[0][0], p[1][1] - p[0][1]), hL = Math.hypot(p[3][0] - p[0][0], p[3][1] - p[0][1]);
+    var W, H, R = st.lineRect;
+    if (st.line && R) { var k = 1800 / Math.max(R.w, R.h); W = Math.round(R.w * k); H = Math.round(R.h * k); }
+    else if (wTop > hL) { W = 1800; H = Math.round(1800 / 1.414); } else { H = 1800; W = Math.round(1800 / 1.414); }
+    var img = warp(st.img, p, W, H);
+    if ($("oShade").checked) shade(img);
+    if ($("oVivid").checked) vivid(img, 1.18);
+    var c = document.createElement("canvas"); c.width = W; c.height = H; var x = c.getContext("2d"); x.putImageData(img, 0, 0);
+    if (st.line && R && $("oLine").checked) {
+      x.globalCompositeOperation = "multiply"; x.imageSmoothingQuality = "high";
+      x.drawImage(st.line, R.x, R.y, R.w, R.h, 0, 0, W, H); x.globalCompositeOperation = "source-over";
+    }
+    var nm = $("nm").value.trim(), dt = $("dt").value.trim();
+    if (nm || dt) {
+      var band = Math.round(W * .085), c2 = document.createElement("canvas"); c2.width = W; c2.height = H + band; var y = c2.getContext("2d");
+      y.fillStyle = "#fff"; y.fillRect(0, 0, W, H + band); y.drawImage(c, 0, 0);
+      y.fillStyle = "#222"; y.textBaseline = "middle"; var f = Math.round(band * .42); y.font = "700 " + f + "px " + '"Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,sans-serif';
+      if (nm) { y.textAlign = "left"; y.fillText(nm, W * .04, H + band / 2); }
+      if (dt) { y.textAlign = "right"; y.font = "400 " + Math.round(f * .8) + "px " + '"Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,sans-serif'; y.fillText(dt, W * .96, H + band / 2); }
+      c = c2;
+    }
+    st.out = c; show(true);
+  }
+  var oc = $("oc");
+  function show(after) {
+    var c = after ? st.out : st.img; if (!c) return;
+    oc.width = c.width; oc.height = c.height; oc.getContext("2d").drawImage(c, 0, 0);
+    $("tA").setAttribute("aria-pressed", String(after)); $("tB").setAttribute("aria-pressed", String(!after));
+  }
+  $("tA").onclick = function () { show(true); }; $("tB").onclick = function () { show(false); };
+  ["oLine", "oShade", "oVivid"].forEach(function (id) { $(id).onchange = function () { busy(build); }; });
+  var nmT = null; ["nm", "dt"].forEach(function (id) { $(id).oninput = function () { clearTimeout(nmT); nmT = setTimeout(function () { busy(build); }, 500); }; });
+  function busy(fn) { document.body.style.cursor = "progress"; setTimeout(function () { try { fn(); } finally { document.body.style.cursor = ""; } }, 30); }
+
+  /* ---------- 保存・印刷 ---------- */
+  function fname() { var nm = $("nm").value.trim(); return "作品" + (st.pick ? "_" + st.pick.title : "") + (nm ? "_" + nm : "") + ".jpg"; }
+  function log(pr) { try { RK.logSave("gen:art:" + (st.pick ? st.pick.file : "-"), pr ? "print" : "gen", null); } catch (e) {} }
+  $("save").onclick = function () {
+    if (!st.out) return;
+    st.out.toBlob(function (b) { var a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = fname(); document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000); toast("作品の画像を保存しました"); log(false); }, "image/jpeg", .92);
+  };
+  $("prt").onclick = function () {
+    if (!st.out) return; var w = window.open("", "_blank"); if (w) w.document.write('<p style="font:16px sans-serif;padding:24px">印刷用のPDFを作成しています…</p>');
+    RK.loadPdf().then(function (P) {
+      var c = st.out, land = c.width > c.height, d = new P({ orientation: land ? "l" : "p", unit: "mm", format: "a4" }), pw = land ? 297 : 210, ph = land ? 210 : 297, m = 8;
+      var k = Math.min((pw - 2 * m) / c.width, (ph - 2 * m) / c.height), iw = c.width * k, ih = c.height * k;
+      d.addImage(c.toDataURL("image/jpeg", .92), "JPEG", (pw - iw) / 2, (ph - ih) / 2, iw, ih); d.autoPrint();
+      var u = d.output("bloburl"); if (w) w.location.href = u; else location.href = u; log(true);
+    }).catch(function () { if (w) w.close(); toast("印刷用のPDFを作れませんでした", "画像で保存してから印刷してください"); });
+  };
+
+  /* ---------- 画面の切り替え ---------- */
+  function step(n) {
+    [1, 2, 3].forEach(function (i) { $("p" + i).hidden = i !== n; $("s" + i).classList.toggle("on", i === n); });
+    $("v1").hidden = n !== 1 || !!st.img; $("v2").hidden = n !== 2; $("v3").hidden = n !== 3;
+    if (n === 1 && st.img) { $("v3").hidden = false; show(false); }
+    if (n === 2) { hint(); requestAnimationFrame(drawEdit); }
+    scrollTo({ top: Math.max(0, document.querySelector(".steps").getBoundingClientRect().top + scrollY - 90), behavior: "smooth" });
+  }
+  $("go").onclick = function () { if (st.pick && !st.line) toast("塗り絵の線を読み込み中です", "少し待ってからもう一度押してください"); else { step(3); busy(build); } };
+  $("back1").onclick = function () { st.img = null; step(1); $("v1").hidden = false; $("v3").hidden = true; };
+  $("back2").onclick = function () { step(2); };
+  $("again").onclick = function () { st.img = null; st.out = null; st.pick = null; st.line = null; $("pk").innerHTML = ""; $("nm").value = ""; $("dt").value = ""; step(1); $("v1").hidden = false; $("v3").hidden = true; };
+  var qp = new URLSearchParams(location.search).get("f");
+  if (qp) { var n0 = LIST.find(function (n) { return n.file === qp; }); if (n0) choose(n0); }
+  window.SAKUHIN = { st: st, build: build, frameRect: frameRect, step: step };
+})();

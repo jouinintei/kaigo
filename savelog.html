@@ -528,6 +528,7 @@
   var KS_LV = { "1": "1桁", "21": "2桁と1桁", "2": "2桁", "32": "3桁と2桁", "3": "3桁", "43": "4桁と3桁", "4": "4桁", "mx": "いろいろな桁" };
   function genInfo(f){
     var p = f.split(":");
+    if (p[1] === "art") { var base = p[2] && p[2] !== "-" ? INFO[p[2]] : null; return { file: f, gen: "art", base: base ? base.file : "", title: "【作品写真】" + (base ? base.title : "塗り絵をえらばずに補正"), kind: "作品写真", genre: "作品写真" }; }
     if (p[1] === "ng") {
       var o = p[4] === "-" ? "" : p[4], t = "脳トレ";
       try { if (window.NG) t = NG.describe(p[2], p[3], o); } catch(e){}
@@ -539,6 +540,7 @@
   function info(file){ if (typeof file === "string" && file.indexOf("gen:") === 0) return INFO[file] || (INFO[file] = genInfo(file)); return INFO[file] || null; }
   function genThumb(f, sd){
     var it = info(f);
+    if (it.gen === "art") return it.base && imgDir !== null ? '<img class="thumb" src="' + imgDir + encodeURIComponent(it.base) + vq(it.base) + '" alt="" loading="lazy">' : '<div class="thumb none">🖼</div>';
     if (it.gen === "ks") return '<img class="thumb" src="/' + (it.op === "mk" ? "keisan-mk-thumb.jpg" : "keisan-thumb.jpg") + '" alt="" loading="lazy">';
     return '<canvas class="thumb gth" data-t="' + esc(it.t) + '" data-lv="' + esc(it.lv) + '" data-o="' + esc(it.o) + '" data-sd="' + esc(sd || "20261206") + '"></canvas>';
   }
@@ -1148,6 +1150,7 @@
   }
   function howFound(e){
     var s = e.s;
+    if (String(e.f).indexOf("gen:art") === 0) return "作品写真をきれいにして" + (s === "print" ? "印刷" : "保存");
     if (String(e.f).indexOf("gen:") === 0) {
       var w = e.c && e.c.lp === "minna" ? "「みんなが作った」から" : "つくる画面で作って";
       return w + (s === "print" ? "印刷" : "保存") + (e.c && e.c.sd ? "（問題番号 " + e.c.sd + "）" : "");
