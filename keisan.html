@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<script src="/entry.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>計算プリントをつくる|介護のレクプリ</title>
+<meta name="description" content="たし算・ひき算・かけ算・わり算の計算プリントを、押すたびに新しい問題で作れます。答え付き・A4印刷対応。">
+<link rel="canonical" href="https://rekupuri.com/keisan.html">
+<link rel="icon" href="favicon.ico?v=3" sizes="48x48">
+<link rel="icon" type="image/png" sizes="96x96" href="favicon-96.png?v=3">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=3">
+<script src="/analytics.js" defer></script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@700&display=swap">
+<link rel="stylesheet" href="/rk.css?v=1795441045">
+<style>
+.kw{max-width:1180px;margin:0 auto;padding:0 24px 40px}
+.ph1{padding:32px 0 6px}
+.ph1 .ey{font-size:13px;letter-spacing:.25em;color:var(--btn);font-weight:700}
+.ph1 h1{margin:6px 0 6px;font-family:var(--mincho);font-size:34px;color:#3A2A21}
+.ph1 p{margin:0;color:var(--sub)}
+.kg{display:grid;grid-template-columns:400px 1fr;gap:28px;margin-top:22px;align-items:start}
+.kc{background:#fff;border:1px solid var(--line);border-radius:16px;padding:24px;box-shadow:var(--shadow)}
+.kc h2{display:flex;align-items:center;gap:10px;margin:0 0 6px;font-family:var(--mincho);font-size:20px;color:#3A2A21}
+.kc h2::before{content:"";width:3px;height:20px;background:var(--acc);border-radius:2px}
+.grp{margin:16px 0 0}.grp:first-of-type{margin-top:8px}
+.grp .lb{font-size:15px;font-weight:700;margin-bottom:8px;color:#3A2A21}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{font:inherit;font-size:15px;padding:8px 14px;border:1px solid var(--line);border-radius:999px;background:#fff;color:#4A423A;cursor:pointer;line-height:1.4}
+.chips button small{font-size:12px;color:var(--mute);margin-left:4px}
+.chips button[aria-pressed="true"]{background:var(--btn);border-color:var(--btn);color:#fff}
+.chips button[aria-pressed="true"] small{color:#F5E3D8}
+.acts{display:flex;flex-direction:column;gap:10px;margin-top:22px}
+.acts .btn{height:50px;font-size:16px;width:100%;justify-content:center}
+.acts .sub2{display:flex;gap:10px}.acts .sub2 .btn{height:44px;font-size:15px}
+.note{font-size:13.5px;color:var(--mute);margin:14px 0 0;line-height:1.7}
+.pv{position:sticky;top:84px}
+.ktabs{display:flex;gap:8px;margin-bottom:12px}
+.ktabs button{font:inherit;font-size:15px;padding:7px 18px;border:1px solid var(--line);border-radius:999px;background:#fff;color:#4A423A;cursor:pointer}
+.ktabs button[aria-pressed="true"]{background:#3A2A21;border-color:#3A2A21;color:#fff}
+.sheet{background:#fff;border:1px solid var(--line);border-radius:6px;box-shadow:0 4px 16px rgba(50,40,30,.08);overflow:hidden;max-width:620px}
+.sheet canvas{display:block;width:100%;height:auto}
+@media (max-width:900px){.kg{grid-template-columns:1fr}.pv{position:static}.sheet{max-width:none}}
+@media (max-width:640px){.kw{padding:0 16px 32px}.ph1 h1{font-size:27px}.kc{padding:20px 18px}}
+</style>
+</head>
+<body>
+<div id="hd"></div>
+<main class="kw">
+<div class="ph1"><div class="ey">CALCULATION</div><h1>計算プリントをつくる</h1><p>種類と桁を選ぶと、押すたびに新しい問題の計算プリントができます。答えも自動でつくので、そのまま丸付けに使えます。</p></div>
+<div class="kg">
+<section class="kc" aria-label="問題の設定">
+<h2>問題をえらぶ</h2>
+<div class="grp"><div class="lb">計算の種類</div><div class="chips" id="op"></div></div>
+<div class="grp"><div class="lb">桁・難しさ</div><div class="chips" id="lv"></div></div>
+<div class="grp"><div class="lb">問題の数</div><div class="chips" id="ct"></div></div>
+<div class="acts">
+<button class="btn p" id="regen" type="button">別の問題にする</button>
+<div class="sub2"><button class="btn" id="save" type="button">保存する（PDF）</button><button class="btn" id="prt" type="button">印刷する</button></div>
+</div>
+<p class="note">保存・印刷では、問題と答えの2枚がまとめて出ます。A4・実際のサイズで印刷してください。</p>
+</section>
+<section class="pv" aria-label="プレビュー">
+<div class="ktabs"><button type="button" id="tq" aria-pressed="true">問題</button><button type="button" id="ta" aria-pressed="false">答え</button></div>
+<div class="sheet"><canvas id="cv" width="1414" height="2000" aria-label="計算プリントのプレビュー"></canvas></div>
+</section>
+</div>
+</main>
+<div id="ft"></div>
+<script src="/rk.js?v=1795521490"></script>
+<script>
+(function(){
+var W=1414,H=2000,SC=2,FONT='"Noto Sans JP","Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,sans-serif';
+var R=function(a,b){return a+Math.floor(Math.random()*(b-a+1));};
+var dg=function(n){return n===1?R(2,9):R(Math.pow(10,n-1),Math.pow(10,n)-1);};
+var pick=function(a){return a[Math.floor(Math.random()*a.length)];};
+
+function add(da,db){var a=dg(da),b=dg(db);if(da!==db&&Math.random()<.5){var t=a;a=b;b=t;}return{t:a+" + "+b+" =",a:a+b};}
+function sub(da,db){var a,b,g=0;do{a=dg(Math.max(da,db));b=dg(Math.min(da,db));if(b>a){var t=a;a=b;b=t;}}while(a-b<=0&&++g<50);return{t:a+" − "+b+" =",a:a-b};}
+function mul(k){var a,b;if(k==="99"){a=R(2,9);b=R(2,9);}else if(k==="21"){a=R(11,99);b=R(2,9);}else{a=R(11,99);b=R(11,99);}return{t:a+" × "+b+" =",a:a*b};}
+function div(k){var b,q;if(k==="99"){b=R(2,9);q=R(2,9);}else if(k==="21"){b=R(2,9);q=R(Math.max(2,Math.ceil(10/b)),Math.floor(99/b));}else{b=R(2,9);q=R(Math.ceil(100/b),Math.floor(999/b));}return{t:(b*q)+" ÷ "+b+" =",a:q};}
+function as(da,db){return Math.random()<.5?add(da,db):sub(da,db);}
+function mix(){var d=[1,2,3,4];return as(pick(d),pick(d));}
+
+var OPS=[
+ {id:"as",name:"たし算・ひき算",lv:[
+  {id:"1",name:"1桁",d:"初級",f:function(){return as(1,1);}},
+  {id:"21",name:"2桁と1桁",d:"初級",f:function(){return as(2,1);}},
+  {id:"2",name:"2桁",d:"中級",f:function(){return as(2,2);}},
+  {id:"32",name:"3桁と2桁",d:"中級",f:function(){return as(3,2);}},
+  {id:"3",name:"3桁",d:"中級",f:function(){return as(3,3);}},
+  {id:"43",name:"4桁と3桁",d:"上級",f:function(){return as(4,3);}},
+  {id:"4",name:"4桁",d:"上級",f:function(){return as(4,4);}},
+  {id:"mx",name:"いろいろな桁",d:"中級",f:mix}]},
+ {id:"a",name:"たし算",lv:[
+  {id:"1",name:"1桁",d:"初級",f:function(){return add(1,1);}},
+  {id:"21",name:"2桁と1桁",d:"初級",f:function(){return add(2,1);}},
+  {id:"2",name:"2桁",d:"中級",f:function(){return add(2,2);}},
+  {id:"3",name:"3桁",d:"中級",f:function(){return add(3,3);}},
+  {id:"4",name:"4桁",d:"上級",f:function(){return add(4,4);}}]},
+ {id:"s",name:"ひき算",lv:[
+  {id:"21",name:"2桁と1桁",d:"初級",f:function(){return sub(2,1);}},
+  {id:"2",name:"2桁",d:"中級",f:function(){return sub(2,2);}},
+  {id:"3",name:"3桁",d:"中級",f:function(){return sub(3,3);}},
+  {id:"4",name:"4桁",d:"上級",f:function(){return sub(4,4);}}]},
+ {id:"m",name:"かけ算",lv:[
+  {id:"99",name:"九九",d:"初級",f:function(){return mul("99");}},
+  {id:"21",name:"2桁×1桁",d:"中級",f:function(){return mul("21");}},
+  {id:"22",name:"2桁×2桁",d:"上級",f:function(){return mul("22");}}]},
+ {id:"d",name:"わり算",lv:[
+  {id:"99",name:"九九の範囲",d:"初級",f:function(){return div("99");}},
+  {id:"21",name:"2桁÷1桁",d:"中級",f:function(){return div("21");}},
+  {id:"31",name:"3桁÷1桁",d:"上級",f:function(){return div("31");}}]}
+];
+var CTS=[{id:10,name:"10問",s:"大きい文字"},{id:20,name:"20問"}];
+
+var st={op:"as",lv:"21",ct:20,ans:false,qs:[]};
+try{var sv=JSON.parse(localStorage.getItem("rk_keisan")||"null");if(sv&&sv.op){st.op=sv.op;st.lv=sv.lv;st.ct=sv.ct;}}catch(e){}
+function curOp(){return OPS.find(function(o){return o.id===st.op;})||OPS[0];}
+function curLv(){var o=curOp();return o.lv.find(function(l){return l.id===st.lv;})||o.lv[0];}
+function title(){var o=curOp(),l=curLv();
+ if(o.id==="m"&&l.id==="99")return "九九のかけ算";
+ if(o.id==="d"&&l.id==="99")return "九九の範囲のわり算";
+ if(o.id==="m"||o.id==="d")return l.name+"の"+o.name;
+ return l.name+"の"+o.name;}
+
+function gen(){var f=curLv().f,seen={},qs=[],g=0;while(qs.length<st.ct&&g<2000){g++;var q=f();if(seen[q.t])continue;seen[q.t]=1;qs.push(q);}st.qs=qs;}
+
+var logo=new Image();logo.src="/noutore-logo.png";
+function ready(){return Promise.all([logo.decode?logo.decode().catch(function(){}):Promise.resolve(),document.fonts?document.fonts.load('700 48px "Noto Sans JP"',"0123456789+−×÷=計算答えのたし算ひき算かけ算わり算九九桁範囲いろいろな右枠に書きましょう。▶、"):Promise.resolve()]);}
+
+function draw(cv,ans){
+ cv.width=W*SC;cv.height=H*SC;var x=cv.getContext("2d");x.setTransform(SC,0,0,SC,0,0);
+ x.fillStyle="#fff";x.fillRect(0,0,W,H);
+ if(logo.complete&&logo.naturalWidth)x.drawImage(logo,36,66,148,128);
+ var tt=title();x.fillStyle="#111";x.textBaseline="alphabetic";x.font="700 50px "+FONT;
+ var tw=x.measureText(tt).width;x.fillText(tt,200,178);
+ var ue=Math.max(1000,200+tw+40);x.strokeStyle="#111";x.lineWidth=4;x.beginPath();x.moveTo(190,200);x.lineTo(ue,200);x.stroke();
+ x.beginPath();x.arc(ue,200,9,0,Math.PI*2);x.fill();
+ if(ans){x.fillStyle="#D7262E";x.font="700 66px "+FONT;x.fillText("答え",ue+50,188);}
+ x.fillStyle="#111";x.font="700 34px "+FONT;x.fillText("▶計算して、右の枠に答えを書きましょう。",100,300);
+ var n=st.qs.length,two=st.ct===20;
+ var rows=two?10:10,top=two?430:440,gap=two?158:150;
+ for(var i=0;i<n;i++){
+  var col=two?(i<10?0:1):0,row=two?i%10:i;
+  var y=top+row*gap,ox=two?col*680:0;
+  var cx=two?98+ox:170,cr=two?28:36,ex=two?160+ox:250,fs=two?48:64,bx=two?510+ox:720,bw=two?190:280,bh=two?92:110;
+  x.lineWidth=2.5;x.strokeStyle="#111";x.beginPath();x.arc(cx,y,cr,0,Math.PI*2);x.stroke();
+  x.fillStyle="#111";x.textAlign="center";x.textBaseline="middle";x.font="400 "+(i+1>9?(two?27:34):(two?33:40))+"px "+FONT;x.fillText(String(i+1),cx,y+1);
+  x.textAlign="left";var f=fs;x.font="700 "+f+"px "+FONT;
+  while(x.measureText(st.qs[i].t).width>bx-ex-14&&f>30){f-=2;x.font="700 "+f+"px "+FONT;}
+  x.fillText(st.qs[i].t,ex,y+2);
+  x.lineWidth=2.5;x.strokeRect(bx,y-bh/2,bw,bh);
+  if(ans){x.fillStyle="#D7262E";x.textAlign="center";var af=fs;x.font="700 "+af+"px "+FONT;
+   while(x.measureText(String(st.qs[i].a)).width>bw-20&&af>24){af-=2;x.font="700 "+af+"px "+FONT;}
+   x.fillText(String(st.qs[i].a),bx+bw/2,y+2);x.textAlign="left";x.fillStyle="#111";}
+ }
+ x.textAlign="right";x.textBaseline="alphabetic";x.fillStyle="#6b6b6b";x.font="400 26px "+FONT;x.fillText("rekupuri.com",W-50,H-40);x.textAlign="left";
+}
+
+var cv=document.getElementById("cv");
+function render(){draw(cv,st.ans);}
+function chips(el,items,cur,on){el.innerHTML="";items.forEach(function(it){var b=document.createElement("button");b.type="button";b.setAttribute("aria-pressed",String(it.id===cur));b.innerHTML=it.name+(it.d||it.s?"<small>"+(it.d||it.s)+"</small>":"");b.onclick=function(){on(it.id);};el.appendChild(b);});}
+function ui(){
+ chips(document.getElementById("op"),OPS,st.op,function(id){st.op=id;st.lv=curOp().lv[0].id;refresh();});
+ chips(document.getElementById("lv"),curOp().lv,curLv().id,function(id){st.lv=id;refresh();});
+ chips(document.getElementById("ct"),CTS,st.ct,function(id){st.ct=id;refresh();});
+}
+function refresh(){st.lv=curLv().id;try{localStorage.setItem("rk_keisan",JSON.stringify({op:st.op,lv:st.lv,ct:st.ct}));}catch(e){}ui();gen();render();}
+function tab(a){st.ans=a;document.getElementById("tq").setAttribute("aria-pressed",String(!a));document.getElementById("ta").setAttribute("aria-pressed",String(a));render();}
+document.getElementById("tq").onclick=function(){tab(false);};
+document.getElementById("ta").onclick=function(){tab(true);};
+document.getElementById("regen").onclick=function(){gen();render();};
+
+var jp=null;function loadPdf(){return jp||(jp=new Promise(function(res,rej){var s=document.createElement("script");s.src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js";s.onload=function(){res(window.jspdf.jsPDF);};s.onerror=rej;document.head.appendChild(s);}));}
+function makePdf(){return loadPdf().then(function(P){var d=new P({orientation:"p",unit:"mm",format:"a4"});[false,true].forEach(function(a,i){var c=document.createElement("canvas");draw(c,a);if(i)d.addPage("a4","p");d.addImage(c.toDataURL("image/jpeg",.92),"JPEG",0,0,210,297);});return d;});}
+function toast(m){var t=document.createElement("div");t.textContent=m;t.style.cssText="position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:#3A2A21;color:#fff;padding:12px 20px;border-radius:10px;font-size:15px;z-index:99;box-shadow:0 4px 14px rgba(0,0,0,.2)";document.body.appendChild(t);setTimeout(function(){t.remove();},3200);}
+document.getElementById("save").onclick=function(){makePdf().then(function(d){d.save("計算プリント_"+title()+".pdf");toast("問題と答えをPDFで保存しました");}).catch(function(){toast("PDFを作れませんでした。時間をおいて試してください");});};
+document.getElementById("prt").onclick=function(){var w=window.open("","_blank");if(w)w.document.write('<p style="font:16px sans-serif;padding:24px">印刷用のPDFを作成しています…</p>');makePdf().then(function(d){d.autoPrint();var u=d.output("bloburl");if(w)w.location.href=u;else location.href=u;}).catch(function(){if(w)w.close();toast("印刷用のPDFを作れませんでした");});};
+
+ui();gen();ready().then(render);render();
+})();
+</script>
+</body>
+</html>
