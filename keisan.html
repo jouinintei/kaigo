@@ -72,6 +72,7 @@
 <script src="/rk.js?v=1795521490"></script>
 <script>
 (function(){
+try{document.getElementById("hd").innerHTML=RK.header("noutore");document.getElementById("ft").innerHTML=RK.footer("noutore");}catch(e){}
 var W=1414,H=2000,SC=2,FONT='"Noto Sans JP","Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,sans-serif';
 var R=function(a,b){return a+Math.floor(Math.random()*(b-a+1));};
 var dg=function(n){return n===1?R(2,9):R(Math.pow(10,n-1),Math.pow(10,n)-1);};
