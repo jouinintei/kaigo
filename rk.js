@@ -45,6 +45,17 @@
   ALL.forEach(n => { if (n.pre === 1 && n.open && n.open <= TODAY_JST) { delete n.pre; n._rel = 1; if (!n.date || n.date < n.open) n.date = n.open; } });
   const isPre = n => !!n && n.pre === 1;
   const LIST = ALL.filter(n => !isPre(n)), PRE = ALL.filter(isPre).sort((a, b) => String(a.open || "9").localeCompare(String(b.open || "9")));
+  // 公開予定から公開になった素材は、予定を登録した位置ではなく「公開日に追加された」位置に並べる
+  // （新着順で、公開日より前に追加された素材より上。同じ日にあとから追加した素材よりは下）
+  {
+    const eff = n => String(n.date || (n.added ? n.added + "-00" : ""));
+    LIST.filter(n => n.open && n.open <= TODAY_JST).sort((a, b) => String(a.open).localeCompare(String(b.open))).forEach(p => {
+      const i = LIST.indexOf(p); LIST.splice(i, 1);
+      let j = LIST.findIndex(q => eff(q) && eff(q) < String(p.open));
+      if (j < 0) j = LIST.length;
+      LIST.splice(j, 0, p);
+    });
+  }
   // ord を付けた素材は、同じ公開日の中でいちばん上（新着の先頭）に置く。ord が大きいほど上
   LIST.filter(n => n.ord).sort((a, b) => a.ord - b.ord).forEach(p => {
     const i = LIST.indexOf(p); LIST.splice(i, 1);
