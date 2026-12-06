@@ -13,7 +13,7 @@
       var k = Math.min(1, 2000 / Math.max(im.naturalWidth, im.naturalHeight)), c = document.createElement("canvas");
       c.width = Math.round(im.naturalWidth * k); c.height = Math.round(im.naturalHeight * k);
       c.getContext("2d").drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(u);
-      c.srcScale = 1 / k; st.img = c; st.pts = guessCorners(c); step(2); if (!st.pick) { setTab("sim"); updateSim(); }
+      c.srcScale = 1 / k; st.img = c; st.pts = guessCorners(c); st.rot = 0; $("aRot").value = 0; step(2); 
     };
     im.onerror = function () { toast("写真を読み込めませんでした", "JPEGやPNGの写真を選んでください"); };
     im.src = u; this.value = "";
@@ -206,7 +206,7 @@
     if (drag < 0) return; var p = pos(e);
     st.pts[drag] = [Math.max(0, Math.min(ec.width, p[0])), Math.max(0, Math.min(ec.height, p[1]))]; drawEdit(); loupe(e);
   });
-  var up = function () { var was = drag >= 0; drag = -1; $("lp").style.display = "none"; drawEdit(); if (was && !st.pick) updateSim(); };
+  var up = function () { var was = drag >= 0; drag = -1; $("lp").style.display = "none"; drawEdit();  };
   ec.addEventListener("pointerup", up); ec.addEventListener("pointercancel", up);
   function loupe(e) {
     var lp = $("lp"), lx = lp.getContext("2d"), q = st.pts[drag], r = ec.getBoundingClientRect(), sr = $("stage").getBoundingClientRect();
@@ -500,10 +500,26 @@
     for (var j = 0; j < W * H; j++) if (hole[j]) { d[j * 4] = z.r[j]; d[j * 4 + 1] = z.g[j]; d[j * 4 + 2] = z.b[j]; }
   }
 
+  /* ---------- かたむき ---------- */
+  st.rot = 0;
+  function rotPts(P, deg) {
+    if (!deg) return P;
+    var cx = 0, cy = 0; P.forEach(function (q) { cx += q[0] / 4; cy += q[1] / 4; });
+    var a = deg * Math.PI / 180, c = Math.cos(a), s2 = Math.sin(a);
+    // 回すと四すみに外側（テーブル）が入るので、入らない大きさまで少し内側を使う
+    var w = (Math.hypot(P[1][0] - P[0][0], P[1][1] - P[0][1]) + Math.hypot(P[2][0] - P[3][0], P[2][1] - P[3][1])) / 2, h = (Math.hypot(P[3][0] - P[0][0], P[3][1] - P[0][1]) + Math.hypot(P[2][0] - P[1][0], P[2][1] - P[1][1])) / 2;
+    var ac = Math.abs(c), as = Math.abs(s2), k = Math.min(w / (w * ac + h * as), h / (w * as + h * ac));
+    return P.map(function (q) { var x = (q[0] - cx) * k, y = (q[1] - cy) * k; return [cx + x * c - y * s2, cy + x * s2 + y * c]; });
+  }
+  var gridT = null;
+  function setRot(v) {
+    st.rot = Math.max(-8, Math.min(8, v)); $("aRot").value = st.rot;
+    var g = $("rgrid"); g.classList.add("on"); clearTimeout(gridT); gridT = setTimeout(function () { g.classList.remove("on"); }, 2500);
+  }
   /* ---------- 仕上げ ---------- */
   var ptsUsed = null;
   function build() {
-    var p = st.pts, wTop = Math.hypot(p[1][0] - p[0][0], p[1][1] - p[0][1]), hL = Math.hypot(p[3][0] - p[0][0], p[3][1] - p[0][1]);
+    var p = rotPts(st.pts, st.rot || 0), wTop = Math.hypot(p[1][0] - p[0][0], p[1][1] - p[0][1]), hL = Math.hypot(p[3][0] - p[0][0], p[3][1] - p[0][1]);
     var R = st.lineRect, useLine = st.line && R && $("oLine").checked, fk = JSON.stringify(p) + (useLine ? st.pick.file : "");
     // 写真の傾き・位置は利用者が決めた四隅のまま。線画のほうを写真に合わせて動かす
     if (useLine) {
@@ -708,6 +724,8 @@
   $("oLine").onchange = function () { shpSync(); if (this.checked && !st.line) { toast("塗り絵の線を読み込み中です", "少し待ってからもう一度押してください"); this.checked = false; shpSync(); return; } busy(function () { build(); show(true); }); };
   var adjT = null;
   [["aB", "b"], ["aS", "s"], ["aG", "g"], ["aC", "c"]].forEach(function (z) { $(z[0]).value = st.adj[z[1]]; $(z[0]).oninput = function () { st.adj[z[1]] = +this.value; clearTimeout(adjT); adjT = setTimeout(function () { build(); show(true); }, 120); }; });
+  $("aRot").oninput = function () { setRot(+this.value); clearTimeout(adjT); adjT = setTimeout(function () { build(); show(true); }, 150); };
+  $("rot0").onclick = function () { setRot(0); busy(function () { build(); show(true); }); };
   $("aR").onclick = function () { st.adj = { b: 0, s: 100, c: 118, g: 70 }; $("aB").value = 0; $("aS").value = 100; $("aC").value = 118; busy(function () { build(); show(true); }); };
   function busy(fn) { $("outw").classList.add("busy"); setTimeout(function () { try { fn(); } finally { $("outw").classList.remove("busy"); } }, 40); }
   function today() { var d = new Date(); return d.getFullYear() + "年" + (d.getMonth() + 1) + "月" + d.getDate() + "日"; }
@@ -799,5 +817,5 @@
   }
   $("pbtog").onclick = function () { pbSet($("pickbox").classList.contains("closed")); };
   (function () { var o = false; try { o = !!localStorage.getItem("sakuhin_pb_open"); } catch (e) {} pbSet(o); })();
-  window.SAKUHIN = { meshOf: function(){ return st.mesh; }, fitOf: function(){ return st.fit; }, st: st, build: build, frameRect: frameRect, step: step, refine: refine, compose: compose, show: show };
+  window.SAKUHIN = { rotPts: rotPts, meshOf: function(){ return st.mesh; }, fitOf: function(){ return st.fit; }, st: st, build: build, frameRect: frameRect, step: step, refine: refine, compose: compose, show: show };
 })();
