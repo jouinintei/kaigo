@@ -1,0 +1,18 @@
+name: review-fetch
+on:
+  push:
+    branches: [review-tmp]
+    paths: ["missing.txt"]
+permissions:
+  contents: write
+jobs:
+  f:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          mkdir -p got
+          while read f; do [ -n "$f" ] && curl -sf -o "got/$f" "https://img.rekupuri.com/thumbs/$f.jpg" || echo "miss $f"; done < missing.txt
+          ls got | wc -l
+          git config user.name "github-actions[bot]"; git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add got && git commit -qm "review images" && git push -q origin HEAD:review-tmp
