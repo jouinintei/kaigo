@@ -57,7 +57,8 @@
 <section class="kc" aria-label="問題の設定">
 <h2>問題をえらぶ</h2>
 <div class="grp"><div class="lb">脳トレの種類</div><div class="chips types" id="tp"></div></div>
-<div class="grp"><div class="lb">難しさ</div><div class="chips" id="lv"></div></div>
+<div class="grp"><div class="lb" id="lvlb">難しさ</div><div class="chips" id="lv"></div></div>
+<div id="opts"></div>
 <div class="acts">
 <button class="btn p" id="regen" type="button">別の問題にする</button>
 <div class="sub2"><button class="btn" id="save" type="button">保存する（PDF）</button><button class="btn" id="prt" type="button">印刷する</button></div>
@@ -73,24 +74,26 @@
 </main>
 <div id="ft"></div>
 <script src="/rk.js?v=1795521490"></script>
-<script src="/nougen.js?v=2"></script>
+<script src="/nougen.js?v=3"></script>
 <script>
 (function(){
 try{document.getElementById("hd").innerHTML=RK.header("noutore");document.getElementById("ft").innerHTML=RK.footer("noutore");}catch(e){}
 var T=NG.TYPES,qp=new URLSearchParams(location.search);
 var newSeed=function(){return 1+Math.floor(Math.random()*2147483000);};
-var st={t:"tenzu",lv:"1",seed:newSeed(),ans:false,view:null};
-try{var sv=JSON.parse(localStorage.getItem("rk_nougen")||"null");if(sv&&sv.t){st.t=sv.t;st.lv=sv.lv;}}catch(e){}
-if(qp.get("t")&&T.some(function(t){return t.id===qp.get("t");})){st.t=qp.get("t");st.lv=qp.get("lv")||"1";}
+var st={t:"tenzu",lv:"1",o:"",seed:newSeed(),ans:false,view:null};
+try{var sv=JSON.parse(localStorage.getItem("rk_nougen")||"null");if(sv&&sv.t){st.t=sv.t;st.lv=sv.lv;st.o=sv.o||"";}}catch(e){}
+if(qp.get("t")&&T.some(function(t){return t.id===qp.get("t");})){st.t=qp.get("t");st.lv=qp.get("lv")||"1";st.o=qp.get("o")||"";}
 function ty(){return NG.type(st.t);}
 if(!ty().lv.some(function(l){return l.id===st.lv;}))st.lv=ty().lv[0].id;
 var cv=document.getElementById("cv");
-function cur(){return st.view||{t:st.t,lv:st.lv,seed:st.seed};}
-function render(){var o=cur(),na=!!NG.type(o.t).noAns;document.getElementById("ta").style.display=na?"none":"";if(na)st.ans=false;document.getElementById("tq").setAttribute("aria-pressed","true"===String(!st.ans)?"true":"false");NG.draw(cv,{t:o.t,lv:o.lv,seed:o.seed,ans:st.ans});var nt=document.querySelector(".note");if(nt)nt.textContent=na?"保存・印刷では、問題が1枚出ます（答えはありません）。A4・実際のサイズで印刷してください。":"保存・印刷では、問題と答えの2枚がまとめて出ます。A4・実際のサイズで印刷してください。";}
+function cur(){return st.view||{t:st.t,lv:st.lv,o:st.o,seed:st.seed};}
+function render(){var o=cur(),na=!!NG.type(o.t).noAns;document.getElementById("ta").style.display=na?"none":"";if(na)st.ans=false;document.getElementById("tq").setAttribute("aria-pressed","true"===String(!st.ans)?"true":"false");NG.draw(cv,{t:o.t,lv:o.lv,o:o.o,seed:o.seed,ans:st.ans});var nt=document.querySelector(".note");if(nt)nt.textContent=na?"保存・印刷では、問題が1枚出ます（答えはありません）。A4・実際のサイズで印刷してください。":"保存・印刷では、問題と答えの2枚がまとめて出ます。A4・実際のサイズで印刷してください。";}
 function chips(el,items,c,on,nw){el.innerHTML="";items.forEach(function(it){var b=document.createElement("button");b.type="button";b.setAttribute("aria-pressed",String(it.id===c));b.innerHTML=it.name+(nw&&it.fresh?'<span class="nw">NEW</span>':"");b.onclick=function(){on(it.id);};el.appendChild(b);});}
-function ui(){chips(document.getElementById("tp"),T,st.t,function(id){st.t=id;st.lv=ty().lv[0].id;refresh(true);},true);chips(document.getElementById("lv"),ty().lv,st.lv,function(id){st.lv=id;refresh(false);});}
+function ui(){chips(document.getElementById("tp"),T,st.t,function(id){st.t=id;st.lv=ty().lv[0].id;st.o="";refresh(true);},true);chips(document.getElementById("lv"),ty().lv,st.lv,function(id){st.lv=id;refresh(false);});
+ document.getElementById("lvlb").textContent=st.t==="juu"?"マスの数":"難しさ";
+ var box=document.getElementById("opts");box.innerHTML="";var om=NG.opt(ty(),st.o);st.o=NG.optStr(ty(),om);(ty().opts||[]).forEach(function(g){var d=document.createElement("div");d.className="grp";d.innerHTML='<div class="lb"></div><div class="chips"></div>';d.querySelector(".lb").textContent=g.name;chips(d.querySelector(".chips"),g.items,om[g.id],function(id){om[g.id]=id;st.o=NG.optStr(ty(),om);refresh(false);});box.appendChild(d);});}
 var LT=null;
-function refresh(tchg){st.view=null;st.seed=newSeed();try{localStorage.setItem("rk_nougen",JSON.stringify({t:st.t,lv:st.lv}));}catch(e){}ui();render();if(LT!==st.t)showMinna();}
+function refresh(tchg){st.view=null;st.seed=newSeed();try{localStorage.setItem("rk_nougen",JSON.stringify({t:st.t,lv:st.lv,o:st.o}));}catch(e){}ui();render();if(LT!==st.t)showMinna();}
 function tab(a){st.ans=a;document.getElementById("tq").setAttribute("aria-pressed",String(!a));document.getElementById("ta").setAttribute("aria-pressed",String(a));render();}
 document.getElementById("tq").onclick=function(){tab(false);};
 document.getElementById("ta").onclick=function(){tab(true);};
@@ -99,8 +102,8 @@ function toast(m){try{if(window.RK&&RK.toast){RK.toast(m);return;}}catch(e){}ale
 var PROD=/(^|\.)rekupuri\.com$/.test(location.hostname);
 function did(){var id="";try{id=localStorage.getItem("rekupuri_did")||"";}catch(e){}return id;}
 var posted={};
-function share(o){if(!PROD)return;var k=o.t+o.lv+o.seed;if(posted[k])return;posted[k]=1;try{fetch("/api/nougen",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({t:o.t,lv:o.lv,s:o.seed,did:did()}),keepalive:true}).then(function(r){return r.json();}).then(function(j){if(j&&j.added)setTimeout(loadMinna,1500);}).catch(function(){});}catch(e){}}
-function fname(o){return NG.title(o.t,o.lv)+".pdf";}
+function share(o){if(!PROD)return;var k=o.t+o.lv+(o.o||"")+o.seed;if(posted[k])return;posted[k]=1;try{fetch("/api/nougen",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({t:o.t,lv:o.lv,o:o.o||"",s:o.seed,did:did()}),keepalive:true}).then(function(r){return r.json();}).then(function(j){if(j&&j.added)setTimeout(loadMinna,1500);}).catch(function(){});}catch(e){}}
+function fname(o){return NG.title(o.t,o.lv,o.o)+".pdf";}
 function savePdf(o,own){NG.pdf(o).then(function(d){d.save(fname(o));toast(NG.type(o.t).noAns?"PDFで保存しました":"問題と答えをPDFで保存しました");if(own)share(o);}).catch(function(){toast("PDFを作れませんでした。時間をおいて試してください");});}
 function printPdf(o,own){var w=window.open("","_blank");if(w)w.document.write('<p style="font:16px sans-serif;padding:24px">印刷用のPDFを作成しています…</p>');NG.pdf(o).then(function(d){d.autoPrint();var u=d.output("bloburl");if(w)w.location.href=u;else location.href=u;if(own)share(o);}).catch(function(){if(w)w.close();toast("印刷用のPDFを作れませんでした");});}
 document.getElementById("save").onclick=function(){savePdf(cur(),!st.view);};
@@ -110,10 +113,10 @@ function ago(t){var d=new Date(t),n=new Date(),m=Math.round((n-d)/60000);if(m<60
 function loadMinna(){fetch("/api/nougen",{cache:"no-store"}).then(function(r){return r.json();}).then(function(j){MN=(j&&j.items)||[];showMinna();}).catch(function(){showMinna();});}
 function showMinna(){LT=st.t;var g=document.getElementById("mgrid"),c=document.getElementById("mcnt");document.getElementById("mtl").textContent="みんなが作った"+ty().name;var L=MN.filter(function(it){return it.t===st.t;});c.textContent=L.length?"（最新"+L.length+"枚）":"";
  if(!L.length){g.innerHTML='<p class="mempty">まだありません。作って保存・印刷したプリントが、ここに並んでいきます。</p>';return;}
- g.innerHTML="";NG.ready().then(function(){L.forEach(function(it){var a=document.createElement("article");a.className="mc";var ti=NG.title(it.t,it.lv);
+ g.innerHTML="";NG.ready().then(function(){L.forEach(function(it){var a=document.createElement("article");a.className="mc";var ti=NG.title(it.t,it.lv,it.o);
   a.innerHTML='<button type="button" class="mth"><canvas></canvas></button><div class="mtt"><b></b><span>'+ago(it.t2)+'</span></div><div class="mac"><button type="button" class="btn p" data-s>保存する</button><button type="button" class="btn" data-p>印刷する</button></div>';
   a.querySelector(".mtt b").textContent=ti;a.querySelector(".mth").setAttribute("aria-label",ti+"を表示");
-  var o={t:it.t,lv:it.lv,seed:it.s};NG.draw(a.querySelector("canvas"),{t:o.t,lv:o.lv,seed:o.seed,ans:false,scale:.22});
+  var o={t:it.t,lv:it.lv,o:it.o||"",seed:it.s};NG.draw(a.querySelector("canvas"),{t:o.t,lv:o.lv,o:o.o,seed:o.seed,ans:false,scale:.22});
   a.querySelector(".mth").onclick=function(){st.view=o;tab(false);window.scrollTo({top:document.querySelector(".kg").offsetTop-80,behavior:"smooth"});};
   a.querySelector("[data-s]").onclick=function(){savePdf(o,false);};a.querySelector("[data-p]").onclick=function(){printPdf(o,false);};
   g.appendChild(a);});});}

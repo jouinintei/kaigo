@@ -33,7 +33,7 @@ const json = (obj, status, cache) => new Response(JSON.stringify(obj), {
   headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": cache || "no-store", "X-Robots-Tag": "noindex" }
 });
 
-const pub = it => ({ id: it.id, t2: it.t2, t: it.t, lv: it.lv, s: it.s });
+const pub = it => ({ id: it.id, t2: it.t2, t: it.t, lv: it.lv, o: it.o || "", s: it.s });
 
 export async function onRequest({ request, env }) {
   if (!env || !env.GITHUB_TOKEN || !env.MEMBER_REPO) return json({ ok: false, error: "config" }, 500);
@@ -45,16 +45,17 @@ export async function onRequest({ request, env }) {
   let b = null;
   try { b = await request.json(); } catch (e) {}
   if (!b) return json({ ok: false }, 400);
-  const t = String(b.t || ""), lv = String(b.lv || ""), sd = Number(b.s);
+  const t = String(b.t || ""), lv = String(b.lv || ""), sd = Number(b.s), op = String(b.o || "");
+  if (!/^[a-z0-9-]{0,24}$/.test(op)) return json({ ok: false, error: "opt" }, 400);
   if (!TYPES.includes(t) || !["1", "2", "3"].includes(lv) || !Number.isInteger(sd) || sd < 1 || sd > 2147483647) return json({ ok: false, error: "kind" }, 400);
   const did = String(b.did || "").replace(/[^a-z0-9]/gi, "").slice(0, 16) || "unknown";
   const now = Date.now();
   for (let i = 0; i < 3; i++) {
     try {
       const cur = await ghRead(env);
-      if (cur.items.some(x => x.t === t && x.lv === lv && x.s === sd)) return json({ ok: true, added: false });
+      if (cur.items.some(x => x.t === t && x.lv === lv && (x.o || "") === op && x.s === sd)) return json({ ok: true, added: false });
       if (did !== "unknown" && cur.items.some(x => x.d === did && x.t === t && now - Date.parse(x.t2) < GAP_MS)) return json({ ok: true, added: false });
-      cur.items.push({ id: now.toString(36) + Math.random().toString(36).slice(2, 5), t2: new Date(now).toISOString(), t, lv, s: sd, d: did });
+      cur.items.push({ id: now.toString(36) + Math.random().toString(36).slice(2, 5), t2: new Date(now).toISOString(), t, lv, o: op, s: sd, d: did });
       const same = cur.items.filter(x => x.t === t);
       if (same.length > KEEP) { const drop = new Set(same.slice(0, same.length - KEEP)); cur.items = cur.items.filter(x => !drop.has(x)); }
       const r = await ghWrite(env, cur.sha, cur.items);

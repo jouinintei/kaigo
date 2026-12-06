@@ -13,7 +13,8 @@
       logo.decode ? logo.decode().catch(function () {}) : Promise.resolve(),
       document.fonts ? Promise.all([
         document.fonts.load('700 48px "Noto Sans JP"', "0123456789時分何円曜日月火水木金土答え点図形迷路数独記号文字探し並びスタートゴール見本大犬木本日目ぬめわれはほ田由末未土士シツソン人入ねパン"),
-        document.fonts.load('400 30px "Noto Sans JP"', "0123456789")
+        document.fonts.load('400 30px "Noto Sans JP"', "0123456789"),
+        document.fonts.load('700 48px "Noto Sans JP"', CHALL + "足した数さがしとなりの向きたてよこななめ組全部あります")
       ]).catch(function () {}) : Promise.resolve()
     ]));
   }
@@ -227,39 +228,69 @@
     });
   }
 
-  /* ---------- 足して10さがし ---------- */
-  function genJuu(lv, R) {
-    var n = { "1": 6, "2": 8, "3": 10 }[lv], a = [];
-    for (var i = 0; i < n * n; i++) a.push(R.int(1, 9));
-    return { n: n, a: a };
+  /* ---------- 足した数さがし ---------- */
+  var SUMS = [{ id: "10", name: "10" }, { id: "15", name: "15" }, { id: "20", name: "20" }, { id: "30", name: "30" }, { id: "50", name: "50" }, { id: "100", name: "100" }];
+  var DIRS = [{ id: "hv", name: "たて・よこ" }, { id: "all", name: "ななめも" }];
+  function juuVals(S) { var v = []; if (S >= 100) { for (var i = 5; i < S; i += 5) v.push(i); } else for (var j = 1; j < S; j++) v.push(j); return v; }
+  function juuPairs(d) {
+    var n = d.n, p = [], A = d.a, S = d.S || 10, dg = d.dg;
+    for (var i = 0; i < n * n; i++) {
+      var r = Math.floor(i / n), c = i % n;
+      if (c < n - 1 && A[i] + A[i + 1] === S) p.push([i, i + 1]);
+      if (r < n - 1 && A[i] + A[i + n] === S) p.push([i, i + n]);
+      if (dg && r < n - 1 && c < n - 1 && A[i] + A[i + n + 1] === S) p.push([i, i + n + 1]);
+      if (dg && r < n - 1 && c > 0 && A[i] + A[i + n - 1] === S) p.push([i, i + n - 1]);
+    }
+    return p;
   }
-  function juuPairs(d) { var n = d.n, p = []; for (var i = 0; i < n * n; i++) { var r = Math.floor(i / n), c = i % n; if (c < n - 1 && d.a[i] + d.a[i + 1] === 10) p.push([i, i + 1]); if (r < n - 1 && d.a[i] + d.a[i + n] === 10) p.push([i, i + n]); } return p; }
+  function juuNb(n, i, dg) { var r = Math.floor(i / n), c = i % n, o = []; [[0, 1], [1, 0], [0, -1], [-1, 0]].concat(dg ? [[1, 1], [1, -1], [-1, 1], [-1, -1]] : []).forEach(function (d) { var rr = r + d[0], cc = c + d[1]; if (rr >= 0 && cc >= 0 && rr < n && cc < n) o.push(rr * n + cc); }); return o; }
+  function genJuu(lv, R, o) {
+    var n = { "1": 6, "2": 8, "3": 10 }[lv], S = +((o && o.sum) || 10), dg = (o && o.dir) === "all", V = juuVals(S);
+    var lo = { 6: 4, 8: 8, 10: 12 }[n], hi = { 6: 8, 8: 14, 10: 20 }[n], d = { n: n, S: S, dg: dg, a: [] };
+    for (var i = 0; i < n * n; i++) d.a.push(R.pick(V));
+    for (var g = 0; g < 400; g++) {
+      var k = juuPairs(d).length; if (k >= lo && k <= hi) break;
+      if (k < lo) { var x = R.int(0, n * n - 1), nb = R.pick(juuNb(n, x, dg)); d.a[nb] = S - d.a[x]; }
+      else { var pr = R.pick(juuPairs(d)); d.a[pr[R.int(0, 1)]] = R.pick(V); }
+    }
+    return d;
+  }
   function drawJuu(x, d, ans) {
-    var n = d.n, S = Math.min(1150, 1250), cs = S / n, ox = (W - S) / 2, oy = 430;
+    var n = d.n, S = 1100, cs = S / n, ox = (W - S) / 2, oy = 470, P = juuPairs(d);
+    x.fillStyle = "#111"; x.font = "700 40px " + FONT; x.textBaseline = "middle"; x.textAlign = "center";
+    x.fillText("足して" + (d.S || 10) + "になる組が、全部で " + P.length + "組 あります。", W / 2, 410);
     if (ans) {
       x.strokeStyle = RED; x.lineWidth = 5;
-      juuPairs(d).forEach(function (p) {
-        var r1 = Math.floor(p[0] / n), c1 = p[0] % n, r2 = Math.floor(p[1] / n), c2 = p[1] % n;
-        var X = ox + c1 * cs + cs * .12, Y = oy + r1 * cs + cs * .12, w = (c2 - c1 + 1) * cs - cs * .24, h = (r2 - r1 + 1) * cs - cs * .24, rr = Math.min(w, h) / 2;
-        x.beginPath(); x.moveTo(X + rr, Y); x.arcTo(X + w, Y, X + w, Y + h, rr); x.arcTo(X + w, Y + h, X, Y + h, rr); x.arcTo(X, Y + h, X, Y, rr); x.arcTo(X, Y, X + w, Y, rr); x.closePath(); x.stroke();
+      P.forEach(function (p) {
+        var x1 = ox + (p[0] % n + .5) * cs, y1 = oy + (Math.floor(p[0] / n) + .5) * cs, x2 = ox + (p[1] % n + .5) * cs, y2 = oy + (Math.floor(p[1] / n) + .5) * cs;
+        var len = Math.hypot(x2 - x1, y2 - y1); x.beginPath(); x.ellipse((x1 + x2) / 2, (y1 + y2) / 2, len / 2 + cs * .4, cs * .36, Math.atan2(y2 - y1, x2 - x1), 0, Math.PI * 2); x.stroke();
       });
     }
-    x.fillStyle = "#111"; x.textAlign = "center"; x.textBaseline = "middle"; x.font = "700 " + Math.round(cs * .5) + "px " + FONT;
+    x.fillStyle = "#111"; var big = d.a.some(function (v) { return v >= 10; }); x.font = "700 " + Math.round(cs * (big ? .42 : .5)) + "px " + FONT;
     d.a.forEach(function (v, i) { x.fillText(String(v), ox + (i % n + .5) * cs, oy + (Math.floor(i / n) + .5) * cs + 2); });
     x.textAlign = "left";
-    var y = oy + S + 110; x.font = "700 42px " + FONT; x.fillText("見つけた組の数", 300, y + 2);
-    ansBox(x, 680, y, 220, 100, ans ? juuPairs(d).length + "組" : null, 46);
   }
 
   /* ---------- 違う文字さがし ---------- */
-  var PAIRS = { "1": [["大", "犬"], ["木", "本"], ["日", "目"], ["王", "玉"], ["ぬ", "め"]], "2": [["わ", "れ"], ["は", "ほ"], ["田", "由"], ["末", "未"], ["土", "士"], ["る", "ろ"]], "3": [["シ", "ツ"], ["ソ", "ン"], ["ぬ", "ね"], ["人", "入"], ["干", "千"], ["ク", "タ"]] };
-  function genChigau(lv, R) {
-    var c = { "1": [8, 6], "2": [10, 8], "3": [12, 10] }[lv], ps = R.shuffle(PAIRS[lv].slice()).slice(0, 2), out = [];
-    ps.forEach(function (p) { var sw = R() < .5; out.push({ m: sw ? p[1] : p[0], o: sw ? p[0] : p[1], at: R.int(0, c[0] * c[1] - 1) }); });
+  // [ふつうの文字, 違う文字, 見分けにくさ1〜3]
+  var CH = {
+    hira: [["あ", "お", 1], ["い", "こ", 1], ["う", "ら", 1], ["く", "へ", 1], ["こ", "て", 1], ["し", "つ", 1], ["す", "む", 1], ["た", "な", 1], ["の", "め", 1], ["ま", "も", 2], ["け", "は", 2], ["き", "さ", 2], ["さ", "ち", 2], ["ぬ", "め", 2], ["ね", "れ", 2], ["は", "ほ", 2], ["る", "ろ", 2], ["わ", "れ", 3], ["ぬ", "ね", 3], ["ね", "わ", 3], ["い", "り", 3], ["ば", "ぱ", 3], ["ぎ", "き", 3]],
+    kata: [["ア", "マ", 1], ["コ", "ユ", 1], ["ナ", "メ", 1], ["カ", "力", 3], ["ウ", "ワ", 2], ["ク", "タ", 2], ["ケ", "ク", 2], ["ス", "ヌ", 2], ["セ", "ヤ", 2], ["チ", "テ", 2], ["フ", "ワ", 2], ["ノ", "メ", 1], ["ヒ", "ビ", 3], ["ハ", "パ", 3], ["シ", "ツ", 3], ["ソ", "ン", 3], ["ン", "ソ", 3], ["ツ", "シ", 3], ["ホ", "ボ", 3]],
+    kan: [["大", "犬", 1], ["木", "本", 1], ["日", "目", 1], ["王", "玉", 1], ["人", "入", 2], ["田", "由", 1], ["白", "百", 1], ["右", "石", 2], ["天", "夫", 2], ["刀", "力", 2], ["牛", "午", 2], ["土", "士", 2], ["末", "未", 2], ["干", "千", 2], ["矢", "失", 2], ["貝", "見", 2], ["休", "体", 2], ["自", "白", 1], ["問", "間", 2], ["待", "持", 2], ["住", "往", 3], ["鳥", "烏", 3], ["札", "礼", 3], ["輪", "輸", 3], ["綱", "網", 3], ["栗", "粟", 3], ["侍", "待", 3], ["幸", "辛", 3], ["己", "巳", 3]],
+    num: [["3", "8", 1], ["1", "7", 1], ["6", "9", 1], ["5", "6", 2], ["0", "8", 2], ["6", "8", 2], ["E", "F", 2], ["O", "Q", 2], ["b", "d", 3], ["p", "q", 3], ["m", "n", 2], ["C", "G", 3]]
+  };
+  var CHK = [{ id: "mix", name: "まぜる" }, { id: "hira", name: "ひらがな" }, { id: "kata", name: "カタカナ" }, { id: "kan", name: "漢字" }, { id: "num", name: "数字・英字" }];
+  var CHALL = ""; Object.keys(CH).forEach(function (k) { CH[k].forEach(function (p) { CHALL += p[0] + p[1]; }); });
+  function genChigau(lv, R, o) {
+    var c = { "1": [8, 6], "2": [10, 8], "3": [12, 10] }[lv], k = (o && o.ch) || "mix", L = +lv, pool = [];
+    (k === "mix" ? Object.keys(CH) : [k]).forEach(function (kk) { (CH[kk] || CH.kan).forEach(function (p) { if (p[2] === L || (L === 1 && p[2] === 1) || (p[2] < L && R() < .35)) pool.push(p); }); });
+    if (pool.length < 3) (CH[k] || CH.kan).forEach(function (p) { if (p[2] <= L) pool.push(p); });
+    var ps = R.shuffle(pool).slice(0, 2), out = [];
+    ps.forEach(function (p) { var sw = R() < .3; out.push({ m: sw ? p[1] : p[0], o: sw ? p[0] : p[1], at: R.int(0, c[0] * c[1] - 1) }); });
     return { cols: c[0], rows: c[1], ps: out };
   }
   function drawChigau(x, d, ans) {
-    var areaH = 700, cs = Math.min(1180 / d.cols, (areaH - 20) / d.rows), gw = cs * d.cols, gh = cs * d.rows;
+    var areaH = 700, cs = Math.min(1180 / d.cols, (areaH - 20) / d.rows), gw = cs * d.cols;
     d.ps.forEach(function (p, k) {
       var ox = (W - gw) / 2 + 20, oy = 420 + k * (areaH + 70);
       numCircle(x, ox - 50, oy + 20, k + 1, 28);
@@ -406,8 +437,8 @@
     { id: "meiro", name: "迷路", fresh: 1, lv: LV3, gen: genMeiro, draw: drawMeiro, ins: "▶スタートからゴールまで、線でたどりましょう。" },
     { id: "sudoku", name: "ミニ数独", fresh: 1, lv: [{ id: "1", name: "4×4" }, { id: "2", name: "6×6" }, { id: "3", name: "6×6 上級" }], gen: genSudoku, draw: drawSudoku, ins: ["▶たて・よこ・太線の囲みの中に、同じ数字が入らないように", "　空いているマスに数字を入れましょう。"], tt: function (l) { return "ミニ数独 " + l.name; } },
     { id: "kigou", name: "記号かぞえ", fresh: 1, lv: LV3, gen: genKigou, draw: drawKigou, ins: "▶それぞれの記号がいくつあるか数えて、枠に書きましょう。" },
-    { id: "juu", name: "足して10さがし", fresh: 1, lv: LV3, gen: genJuu, draw: drawJuu, ins: ["▶となり合う2つの数（たて・よこ）で、足して10になる組を", "　○で囲みましょう。"] },
-    { id: "chigau", name: "違う文字さがし", fresh: 1, lv: LV3, gen: genChigau, draw: drawChigau, ins: "▶1つだけ違う文字があります。見つけて○で囲みましょう。" },
+    { id: "juu", name: "足した数さがし", fresh: 1, lv: [{ id: "1", name: "6×6" }, { id: "2", name: "8×8" }, { id: "3", name: "10×10" }], opts: [{ id: "sum", name: "足して", items: SUMS }, { id: "dir", name: "となりの向き", items: DIRS }], gen: genJuu, draw: drawJuu, ins: function (o) { return ["▶となり合う2つの数（" + ((o && o.dir) === "all" ? "たて・よこ・ななめ" : "たて・よこ") + "）で、足して" + ((o && o.sum) || 10) + "になる組を", "　○で囲みましょう。"]; }, tt: function (l, o) { return "足した数さがし（足して" + ((o && o.sum) || 10) + "）"; } },
+    { id: "chigau", name: "違う文字さがし", fresh: 1, lv: LV3, opts: [{ id: "ch", name: "文字の種類", items: CHK }], gen: genChigau, draw: drawChigau, ins: "▶1つだけ違う文字があります。見つけて○で囲みましょう。" },
     { id: "tokei", name: "時計クイズ", lv: LV3, gen: genTokei, draw: drawTokei, ins: "▶何時何分か、時計の下に書きましょう。" },
     { id: "okaimono", name: "お買い物計算", lv: LV3, gen: genOkaimono, draw: function (x, d, a) { textRows(x, d.r, a, 230); }, ins: "▶いくらになるか、右の枠に書きましょう。" },
     { id: "jikan", name: "時間の計算", lv: LV3, gen: genJikan, draw: function (x, d, a) { textRows(x, d.r, a, 260); }, ins: "▶何時何分になるか、右の枠に書きましょう。" },
@@ -418,22 +449,28 @@
   ];
   function type(id) { return TYPES.find(function (t) { return t.id === id; }) || TYPES[0]; }
   function lvOf(t, id) { return t.lv.find(function (l) { return l.id === id; }) || t.lv[0]; }
-  function title(tid, lid) { var t = type(tid), l = lvOf(t, lid); return t.tt ? t.tt(l) : t.name + "（" + l.name + "）"; }
-  function make(tid, lid, seed) { var t = type(tid); return t.gen(lvOf(t, lid).id, rng(seed)); }
+  function opt(t, os) {
+    var o = {}, parts = String(os || "").split("-");
+    (t.opts || []).forEach(function (g, i) { var v = parts[i]; o[g.id] = g.items.some(function (it) { return it.id === v; }) ? v : g.items[0].id; });
+    return o;
+  }
+  function optStr(t, o) { return (t.opts || []).map(function (g) { return (o && o[g.id]) || g.items[0].id; }).join("-"); }
+  function title(tid, lid, os) { var t = type(tid), l = lvOf(t, lid); return t.tt ? t.tt(l, opt(t, os)) : t.name + "（" + l.name + "）"; }
+  function make(tid, lid, seed, os) { var t = type(tid); return t.gen(lvOf(t, lid).id, rng(seed), opt(t, os)); }
   function draw(cv, o) {
     var SC = o.scale || 2, t = type(o.t); cv.width = Math.round(W * SC); cv.height = Math.round(H * SC);
     var x = cv.getContext("2d"); x.setTransform(SC, 0, 0, SC, 0, 0);
-    var d = o.data || make(o.t, o.lv, o.seed);
-    header(x, title(o.t, o.lv), o.ans, t.ins); t.draw(x, d, o.ans); foot(x);
+    var d = o.data || make(o.t, o.lv, o.seed, o.o);
+    header(x, title(o.t, o.lv, o.o), o.ans, typeof t.ins === "function" ? t.ins(opt(t, o.o)) : t.ins); t.draw(x, d, o.ans); foot(x);
   }
   var jp = null;
   function loadPdf() { return jp || (jp = new Promise(function (res, rej) { var s = document.createElement("script"); s.src = "https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"; s.onload = function () { res(window.jspdf.jsPDF); }; s.onerror = rej; document.head.appendChild(s); })); }
   function pdf(o) {
     return ready().then(loadPdf).then(function (P) {
-      var d = new P({ orientation: "p", unit: "mm", format: "a4" }), data = make(o.t, o.lv, o.seed);
-      (type(o.t).noAns ? [false] : [false, true]).forEach(function (a, i) { var c = document.createElement("canvas"); draw(c, { t: o.t, lv: o.lv, seed: o.seed, data: data, ans: a }); if (i) d.addPage("a4", "p"); d.addImage(c.toDataURL("image/jpeg", .92), "JPEG", 0, 0, 210, 297); });
+      var d = new P({ orientation: "p", unit: "mm", format: "a4" }), data = make(o.t, o.lv, o.seed, o.o);
+      (type(o.t).noAns ? [false] : [false, true]).forEach(function (a, i) { var c = document.createElement("canvas"); draw(c, { t: o.t, lv: o.lv, seed: o.seed, o: o.o, data: data, ans: a }); if (i) d.addPage("a4", "p"); d.addImage(c.toDataURL("image/jpeg", .92), "JPEG", 0, 0, 210, 297); });
       return d;
     });
   }
-  window.NG = { TYPES: TYPES, type: type, title: title, make: make, draw: draw, pdf: pdf, ready: ready, rng: rng, _: { sdkSolve: sdkSolve, mazePath: mazePath, juuPairs: juuPairs } };
+  window.NG = { TYPES: TYPES, type: type, title: title, make: make, opt: opt, optStr: optStr, draw: draw, pdf: pdf, ready: ready, rng: rng, _: { sdkSolve: sdkSolve, mazePath: mazePath, juuPairs: juuPairs } };
 })();
