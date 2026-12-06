@@ -2121,4 +2121,8 @@ window.NURIE_LIST = [
   { kind: "脳トレ", season: "通年", genre: "クイズ", title: "童謡・唱歌 歌詞穴埋め その28", file: "kashi_anaume28.png", answer: "kashi_anaume28_ans.png", added: "2026-12", date: "2026-12-09", pre: 1, open: "2026-12-09", v: "1796522274455" },
   { kind: "脳トレ", season: "通年", genre: "クイズ", title: "童謡・唱歌 歌詞穴埋め その29", file: "kashi_anaume29.png", answer: "kashi_anaume29_ans.png", added: "2026-12", date: "2026-12-09", pre: 1, open: "2026-12-09", v: "1796522274455" },
   { kind: "脳トレ", season: "通年", genre: "クイズ", title: "童謡・唱歌 歌詞穴埋め その30", file: "kashi_anaume30.png", answer: "kashi_anaume30_ans.png", added: "2026-12", date: "2026-12-09", pre: 1, open: "2026-12-09", v: "1796522274455" },
+  { season: "冬", genre: "風物詩", title: "初売りの商店街", diff: "上級", file: "hatsuuri_jo.png", sample: "hatsuuri_jo_sample.jpg", added: "2026-12", date: "2026-12-17", desc: "鈴を鳴らす店員さんと、福袋を手にした人々でにぎわう昭和の初売り。", pre: 1, open: "2026-12-17", v: "1796524678188" },
+  { season: "冬", genre: "行事", title: "お屠蘇と祝い箸", diff: "初級", file: "otoso_sho.png", sample: "otoso_sho_sample.jpg", added: "2026-12", date: "2026-12-17", desc: "朱塗りの銚子と三つ重ねの盃、水引の祝い箸。元日の朝のお屠蘇。", pre: 1, open: "2026-12-17", v: "1796524678189" },
+  { season: "冬", genre: "行事", title: "どんど焼き", diff: "上級", file: "dondoyaki_jo.png", sample: "dondoyaki_jo_sample.jpg", added: "2026-12", date: "2026-12-17", desc: "正月飾りを燃やす小正月の火祭り。竹の先に餅をさして焼く村の人たち。", pre: 1, open: "2026-12-17", v: "1796524678190" },
+  { season: "冬", genre: "行事", title: "繭玉飾り", diff: "中級", file: "mayudama_chu.png", sample: "mayudama_chu_sample.jpg", added: "2026-12", date: "2026-12-17", desc: "柳の枝に紅白の繭玉と鯛や打ち出の小づち。小正月の飾り。", pre: 1, open: "2026-12-17", v: "1796524678191" },
 ];
