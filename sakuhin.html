@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=3">
 <script src="/analytics.js" defer></script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="/rk.css?v=1795441045">
+<link rel="stylesheet" href="/rk.css?v=1796575191">
 <style>
 .kw{max-width:1180px;margin:0 auto;padding:0 24px 40px}
 .ph1{padding:32px 0 6px}.ph1 .ey{font-size:13px;letter-spacing:.25em;color:var(--btn);font-weight:700}
@@ -35,6 +35,8 @@
 .priv{font-size:13px;color:var(--mute);margin-top:10px}.hint{font-size:13.5px;color:#fff;opacity:.85;margin:8px 4px 0}
 .drop{border:2px dashed var(--line);border-radius:14px;background:#fff;padding:60px 20px;text-align:center;color:var(--sub)}.drop b{display:block;font-size:18px;color:#3A2A21;margin-bottom:6px}
 .ed{border-top:1px solid var(--line2);margin-top:14px;padding-top:12px}.edh{font-weight:700;font-size:15px;margin-bottom:8px;color:#3A2A21}.row3{display:flex;gap:6px}.row3 .btn{height:40px;font-size:14px;padding:0 6px;flex:1}#tedit{background:var(--tint);border-radius:10px;padding:10px;margin-top:10px}#tedit input[type=text]{font:inherit;font-size:16px;width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:8px}.edr{display:flex;align-items:center;gap:10px;margin:8px 0;font-size:14px}.edr span{width:42px;flex:none}.edr.adj span{width:70px}.lnk{border:0;background:none;color:var(--btn);font:inherit;font-size:13.5px;cursor:pointer;padding:0;text-decoration:underline}.edr input[type=range]{flex:1;accent-color:var(--btn)}.cols{display:flex;gap:6px}.cols button{width:28px;height:28px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px var(--line);cursor:pointer}.cols button[aria-pressed="true"]{box-shadow:0 0 0 2px var(--btn)}#tdel{height:38px;font-size:14px}.note2{font-size:13px;color:var(--mute);margin:8px 0 0}.chips2{display:flex;gap:6px}.chips2 button{font:inherit;font-size:14.5px;padding:6px 14px;border:1px solid var(--line);border-radius:999px;background:#fff;cursor:pointer}.chips2 button[aria-pressed="true"]{background:var(--btn);border-color:var(--btn);color:#fff}#oc{cursor:default;touch-action:none}.busy{position:relative}.busy::after{content:"仕上げています…";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.75);font-weight:700;color:#3A2A21}
+.pickbox{border:2px solid var(--acc);background:#FFF8F1;border-radius:12px;padding:14px;margin:14px 0 10px}.pbh{display:flex;align-items:center;gap:8px;margin-bottom:6px}.pbh b{font-size:16.5px;color:#3A2A21}.pbt{font-size:11.5px;font-weight:700;color:#fff;background:var(--btn);border-radius:4px;padding:1px 7px}.pbd{font-size:13.5px!important;margin:0 0 6px!important;line-height:1.7!important}.pbn{font-size:12.5px!important;color:var(--mute)!important;margin:8px 0 0!important}.pickbox .f{margin-top:6px}.pickbox .picked{background:#fff;border:1px solid var(--line)}.pickbox .picked .ok{display:block;font-size:12px;color:#3C8A4E;font-weight:700}
+.ptabs{display:flex;gap:4px;flex-wrap:wrap;margin:8px 0 6px}.ptabs button{font:inherit;font-size:13px;padding:5px 10px;border:1px solid var(--line);border-radius:999px;background:#fff;cursor:pointer;color:#4A423A}.ptabs button[aria-pressed="true"]{background:#3A2A21;border-color:#3A2A21;color:#fff}.pst{font-size:13px!important;color:var(--mute)!important;margin:4px 0!important}.lsel{display:flex;gap:6px;margin-bottom:6px}.lsel select{font:inherit;font-size:14px;flex:1;min-width:0;padding:6px;border:1px solid var(--line);border-radius:8px;background:#fff}.res .sc{display:block;font-size:10.5px;color:#3C8A4E;font-weight:700}
 @media (max-width:900px){.sg{grid-template-columns:1fr}}@media (max-width:640px){.kw{padding:0 16px 32px}.ph1 h1{font-size:27px}}
 </style>
 </head>
@@ -50,21 +52,31 @@
 <p>紙全体が写るように、なるべく真上から撮った写真を選んでください。斜めでも直せます。</p>
 <input type="file" id="file" accept="image/*" hidden>
 <button class="btn p" id="pick" type="button">写真をえらぶ・撮る</button>
-<label class="f" for="q">どの塗り絵ですか？（えらぶと線がくっきりします）</label>
-<input type="text" id="q" placeholder="例：コスモス、ひな祭り" autocomplete="off">
-<div class="res" id="res"></div>
+<div id="slot1"><div class="pickbox" id="pickbox">
+<div class="pbh"><span class="pbt">おすすめ</span><b>レクプリの塗り絵ですか？</b></div>
+<p class="pbd">どの塗り絵かをえらぶと、写真のぼやけた線やテカった線を消して、元のくっきりした線で仕上げます。</p>
 <div id="pk"></div>
+<div id="pq">
+<div class="ptabs" role="tablist"><button type="button" data-pt="sim" aria-pressed="true">似ている</button><button type="button" data-pt="hist" aria-pressed="false">保存した塗り絵</button><button type="button" data-pt="list" aria-pressed="false">一覧から</button><button type="button" data-pt="name" aria-pressed="false">名前で</button></div>
+<div class="ppan" data-pp="sim"><p class="pst" id="simst">写真をえらぶと、似ている塗り絵がここに出ます。</p><div class="res" id="simres"></div></div>
+<div class="ppan" data-pp="hist" hidden><p class="pst" id="histst"></p><div class="res" id="histres"></div><button type="button" class="lnk" id="histmore" hidden>もっと見る</button></div>
+<div class="ppan" data-pp="list" hidden><div class="lsel"><select id="lse" aria-label="季節"><option value="">すべての季節</option><option>春</option><option>夏</option><option>秋</option><option>冬</option><option>通年</option></select><select id="lge" aria-label="ジャンル"><option value="">すべてのジャンル</option></select></div><div class="res" id="listres"></div><button type="button" class="lnk" id="listmore" hidden>もっと見る</button></div>
+<div class="ppan" data-pp="name" hidden><input type="text" id="q" placeholder="例：着物、コスモス、ひな祭り" autocomplete="off" aria-label="塗り絵の名前"><div class="res" id="res"></div></div>
+<p class="pbn">レクプリ以外の塗り絵は、えらばなくても使えます。</p></div>
+</div></div>
 <p class="priv">写真はこの端末の中だけで処理され、どこにも送られません。</p>
 </div>
 <div id="p2" hidden>
 <h2>四隅を合わせる</h2>
+<div id="slot2"></div>
 <p id="p2t">写真の上の4つの点を、紙の四隅にドラッグして合わせてください。</p>
 <button class="btn p" id="go" type="button">これで仕上げる</button>
 <div class="row2" style="margin-top:8px"><button class="btn" id="back1" type="button">写真をえらび直す</button></div>
 </div>
 <div id="p3" hidden>
 <h2>仕上げて保存</h2>
-<label class="sopt"><input type="checkbox" id="oLine" checked>線をくっきりさせる</label>
+<div id="slot3"></div>
+<label class="sopt" id="oLineW"><input type="checkbox" id="oLine" checked>線をくっきりさせる</label>
 <div class="ed"><div class="edh">光の加減</div>
 <div class="edr adj"><span>明るさ</span><input type="range" id="aB" min="-30" max="30" step="1" aria-label="明るさ"></div>
 <div class="edr adj"><span>影を消す</span><input type="range" id="aS" min="0" max="100" step="5" aria-label="影を消す強さ"></div>
@@ -99,8 +111,8 @@
 </main>
 <div id="ft"></div>
 <script src="/data.js"></script>
-<script src="/rk.js?v=1796573732"></script>
+<script src="/rk.js?v=1796575191"></script>
 <script src="/frame.js?v=19"></script>
-<script src="/sakuhin.js?v=5"></script>
+<script src="/sakuhin.js?v=8"></script>
 </body>
 </html>

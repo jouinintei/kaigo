@@ -9,6 +9,7 @@ on:
       - ".github/workflows/r2-sync.yml"
       - ".github/scripts/make_thumbs.py"
       - ".github/scripts/make_sim.py"
+      - ".github/scripts/make_shape.py"
   schedule:
     - cron: "23 * * * *"
   workflow_dispatch:
@@ -79,6 +80,11 @@ jobs:
             code=$?
           fi
           [ $code -eq 0 ] || { echo "::error::sim $(tail -c 500 serr.log | tr '\n' ' ')"; exit 1; }
+      - name: Make shape list for artwork photos
+        continue-on-error: true
+        run: |
+          .venv/bin/pip install -q numpy >> pip2.log 2>&1
+          .venv/bin/python .github/scripts/make_shape.py 2> sherr.log || { echo "::error::shape $(tail -c 500 sherr.log | tr '\n' ' ')"; exit 1; }
       - name: Count objects
         run: |
           echo "::notice::local $(ls images | wc -l) / r2 $(aws s3 ls "s3://$R2_BUCKET/images/" --endpoint-url "$R2_ENDPOINT" | wc -l)"

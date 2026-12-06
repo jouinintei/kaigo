@@ -121,7 +121,7 @@
   function header(cur) {
     const nav = [["塗り絵", L("nurie"), "nurie"], ["脳トレ", L("noutore"), "noutore"], ["カレンダー", L("cal"), "cal"]];
     return `${PROD ? "" : '<div class="pvnote">新デザインの確認用ページです <a href="../index.html">今のサイトへ</a></div>'}
-<header class="hd${cur === "" ? " top" : ""}"><div class="wrap">${cur === "" ? "" : `<div class="hl"><a class="logo" href="${PROD ? "/" : "index.html"}" aria-label="介護のレクプリ トップへ"><span class="ls">高齢者向けレク素材</span><img class="lmimg" src="/brand/logo.webp?v=3" alt="" width="900" height="283"></a><button type="button" class="rqbtn" data-req="" data-reqk="${rqKind(cur)}" title="線の太さ・構図・難しさなどを選んでリクエストできます">${ico("pen", 17)}<span>${innerWidth <= 640 ? "リクエスト" : "ほしい素材をリクエスト"}</span></button></div>`}
+<header class="hd${cur === "" ? " top" : ""}"><div class="wrap">${cur === "" ? "" : `<div class="hl"><a class="logo" href="${PROD ? "/" : "index.html"}" aria-label="介護のレクプリ トップへ"><span class="ls">高齢者向けレク素材</span><img class="lmimg" src="/brand/logo.webp?v=3" alt="" width="900" height="283"></a><button type="button" class="rqbtn" data-req="" data-reqk="${rqKind(cur)}" title="線の太さ・構図・難しさなどを選んでリクエストできます">${ico("pen", 17)}<span>${innerWidth <= 640 ? "リクエスト" : "ほしい素材をリクエスト"}</span></button><a class="rqbtn artbtn" href="/sakuhin.html" title="塗った作品の写真を、きれいな画像にします"><span class="trytag">お試し</span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><span>${innerWidth <= 640 ? "作品写真" : "作品写真をデジタルに"}</span></a></div>`}
 
 ${cur === "" ? "" : `<a class="favbtn" href="${ROOT}contact.html">${ico("mail", 18)}お問い合わせ</a>`}</div></header>`;
   }
