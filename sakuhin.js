@@ -454,8 +454,12 @@
       var c = lv[L], u = lv[L + 1];
       for (var y2 = 0; y2 < c.h; y2++) for (var x2 = 0; x2 < c.w; x2++) {
         var k = y2 * c.w + x2; if (c.a[k] >= 1) continue;
-        var kk = (y2 >> 1) * u.w + (x2 >> 1), m = 1 - c.a[k];
-        c.r[k] += u.r[kk] * m; c.g[k] += u.g[kk] * m; c.b[k] += u.b[kk] * m; c.a[k] = 1;
+        // 一段粗い層から、なめらかに（双線形で）色をもらう。最近傍だとブロック状になる
+        var sx = Math.max(0, Math.min(u.w - 1, (x2 + .5) / 2 - .5)), sy = Math.max(0, Math.min(u.h - 1, (y2 + .5) / 2 - .5)), ax = Math.floor(sx), ay = Math.floor(sy), bx2 = Math.min(u.w - 1, ax + 1), by2 = Math.min(u.h - 1, ay + 1), tx = sx - ax, ty = sy - ay;
+        var q00 = ay * u.w + ax, q10 = ay * u.w + bx2, q01 = by2 * u.w + ax, q11 = by2 * u.w + bx2, w00 = (1 - tx) * (1 - ty), w10 = tx * (1 - ty), w01 = (1 - tx) * ty, w11 = tx * ty, m = 1 - c.a[k];
+        c.r[k] += (u.r[q00] * w00 + u.r[q10] * w10 + u.r[q01] * w01 + u.r[q11] * w11) * m;
+        c.g[k] += (u.g[q00] * w00 + u.g[q10] * w10 + u.g[q01] * w01 + u.g[q11] * w11) * m;
+        c.b[k] += (u.b[q00] * w00 + u.b[q10] * w10 + u.b[q01] * w01 + u.b[q11] * w11) * m; c.a[k] = 1;
       }
     }
     var z = lv[0];
@@ -466,9 +470,9 @@
   var ptsUsed = null;
   function build() {
     var p = st.pts, wTop = Math.hypot(p[1][0] - p[0][0], p[1][1] - p[0][1]), hL = Math.hypot(p[3][0] - p[0][0], p[3][1] - p[0][1]);
-    var W, H, R = st.lineRect, useLine = st.line && R;
+    var R = st.lineRect, useLine = st.line && R, fk = JSON.stringify(p) + (useLine ? st.pick.file : "");
+    // 写真の傾き・位置は利用者が決めた四隅のまま。線画のほうを写真に合わせて動かす
     if (useLine) {
-      var fk = JSON.stringify(p) + st.pick.file;
       if (!ptsUsed || ptsUsed.key !== fk) ptsUsed = { key: fk, pts: refine(p), fit: st.fit };
       st.lineBad = ptsUsed.fit < .7;
       if (st.lineBad) {
@@ -477,40 +481,146 @@
       }
     } else st.lineBad = false;
     var lw = $("oLineW"); if (lw) lw.classList.toggle("bad", !!st.lineBad);
-    if (useLine) { var k = 1800 / Math.max(R.w, R.h); W = Math.round(R.w * k); H = Math.round(R.h * k); }
-    else {
-      var wB = Math.hypot(p[2][0] - p[3][0], p[2][1] - p[3][1]), hR = Math.hypot(p[2][0] - p[1][0], p[2][1] - p[1][1]);
-      var aw = (wTop + wB) / 2, ah = (hL + hR) / 2;
-      if (st.shape === "a4") { if (aw > ah) { aw = 1.414; ah = 1; } else { aw = 1; ah = 1.414; } }
-      var srcLong = Math.max((wTop + wB) / 2, (hL + hR) / 2) * (st.img.srcScale || 1), long = Math.round(Math.max(600, Math.min(1800, srcLong * 1.5)));
-      if (aw >= ah) { W = long; H = Math.round(long * ah / aw); } else { H = long; W = Math.round(long * aw / ah); }
-    }
-    var key = JSON.stringify(p) + (useLine ? st.pick.file : "");
-    if (!ptsUsed || ptsUsed.key !== key) ptsUsed = { key: key, pts: useLine ? refine(p) : p, fit: st.fit };
-    var wkey = ptsUsed.key + "|" + JSON.stringify(ptsUsed.pts) + "|" + W + "x" + H, img;
+    var wB = Math.hypot(p[2][0] - p[3][0], p[2][1] - p[3][1]), hR = Math.hypot(p[2][0] - p[1][0], p[2][1] - p[1][1]);
+    var aw = (wTop + wB) / 2, ah = (hL + hR) / 2, W, H;
+    if (st.shape === "a4" && !st.pick) { if (aw > ah) { aw = 1.414; ah = 1; } else { aw = 1; ah = 1.414; } }
+    var srcLong = Math.max(aw, ah) * (st.img.srcScale || 1), long = useLine ? 1800 : Math.round(Math.max(600, Math.min(1800, srcLong * 1.5)));
+    if (st.shape === "a4" && !st.pick) srcLong = 0;
+    if (aw >= ah) { W = long; H = Math.round(long * ah / aw); } else { H = long; W = Math.round(long * aw / ah); }
+    var wkey = JSON.stringify(p) + "|" + W + "x" + H, img;
     if (st.wc && st.wc.key === wkey) img = new ImageData(new Uint8ClampedArray(st.wc.data.data), W, H);
-    else { img = warp(st.img, ptsUsed.pts, W, H); st.wc = { key: wkey, data: new ImageData(new Uint8ClampedArray(img.data), W, H) }; }
-    var A = st.adj;
+    else { img = warp(st.img, p, W, H); st.wc = { key: wkey, data: new ImageData(new Uint8ClampedArray(img.data), W, H) }; }
+    var A = st.adj, ld = null, lineMask = new Uint8Array(W * H), i;
+    if (useLine) {
+      ld = placeLine(ptsUsed.pts, p, W, H); if (!st.noMesh) ld = meshAlign(ld, img, W, H);
+      for (i = 0; i < W * H; i++) lineMask[i] = ld.data[i * 4] < 170 ? 1 : 0;
+    }
     if (!useLine) cleanEdges(img);
     shade(img, A.s / 100);
     deglare(img, A.g / 100);
     despeckle(img, A.g / 100);
+    if (!useLine) { var d0 = img.data; for (i = 0; i < W * H; i++) { var j = i * 4, mx = Math.max(d0[j], d0[j + 1], d0[j + 2]), mn = Math.min(d0[j], d0[j + 1], d0[j + 2]); lineMask[i] = mx < 125 && mx - mn < 75 ? 1 : 0; } lineMask = dilate(lineMask, W, H, 1); }
+    glareFill(img, lineMask, A.g / 100);
     bright(img, A.b);
     vivid(img, A.c / 100, A.s / 100);
     var c = document.createElement("canvas"); c.width = W; c.height = H; var x = c.getContext("2d");
     if (useLine && $("oLine").checked) {
-      var lm = lineMap(W, H, 0), hole = new Uint8Array(W * H), rad = Math.max(2, Math.round(W / 420));
-      var dark = new Uint8Array(W * H); for (var i = 0; i < W * H; i++) dark[i] = lm[i * 4] < 170 ? 1 : 0;
-      for (var yy = 0; yy < H; yy++) for (var xx = 0; xx < W; xx++) {
-        if (!dark[yy * W + xx]) continue;
-        for (var dy = -rad; dy <= rad; dy++) { var Y = yy + dy; if (Y < 0 || Y >= H) continue; for (var dx = -rad; dx <= rad; dx++) { var X = xx + dx; if (X >= 0 && X < W) hole[Y * W + X] = 1; } }
-      }
+      var hole = dilate(lineMask, W, H, Math.max(2, Math.round(W / 420)));
       fillHoles(img.data, hole, W, H);
       x.putImageData(img, 0, 0);
-      x.globalCompositeOperation = "multiply"; x.imageSmoothingQuality = "high";
-      x.drawImage(st.line, R.x, R.y, R.w, R.h, 0, 0, W, H); x.globalCompositeOperation = "source-over";
+      var lc = document.createElement("canvas"); lc.width = W; lc.height = H; lc.getContext("2d").putImageData(ld, 0, 0);
+      x.globalCompositeOperation = "multiply"; x.drawImage(lc, 0, 0); x.globalCompositeOperation = "source-over";
     } else x.putImageData(img, 0, 0);
     st.base = c; compose();
+  }
+  function dilate(m, W, H, r) {
+    var t = new Uint8Array(W * H), o = new Uint8Array(W * H), x, y, k;
+    for (y = 0; y < H; y++) { var run = -1e9; for (x = 0; x < W; x++) { if (m[y * W + x]) run = x; if (x - run <= r) t[y * W + x] = 1; } run = 1e9; for (x = W - 1; x >= 0; x--) { if (m[y * W + x]) run = x; if (run - x <= r) t[y * W + x] = 1; } }
+    for (x = 0; x < W; x++) { var rn = -1e9; for (y = 0; y < H; y++) { if (t[y * W + x]) rn = y; if (y - rn <= r) o[y * W + x] = 1; } rn = 1e9; for (y = H - 1; y >= 0; y--) { if (t[y * W + x]) rn = y; if (rn - y <= r) o[y * W + x] = 1; } }
+    return o;
+  }
+  // 線画を小さな区画ごとに少しずつずらして、写真の線にぴったり重ねる（紙のたわみ・レンズのゆがみ対策）
+  function meshAlign(ld, photo, W, H) {
+    var f = 4, w = Math.ceil(W / f), h = Math.ceil(H / f), Lm = new Float32Array(w * h), Dm = new Float32Array(w * h), ld0 = ld.data, pd = photo.data, x, y, i;
+    for (y = 0; y < H; y++) for (x = 0; x < W; x++) {
+      var k = (y * W + x) * 4, t = ((y / f) | 0) * w + ((x / f) | 0), r = pd[k], g = pd[k + 1], b = pd[k + 2], mx = Math.max(r, g, b), mn = Math.min(r, g, b);
+      Lm[t] += (255 - ld0[k]) / 255 / (f * f);
+      Dm[t] += Math.max(0, (150 - (r + g + b) / 3) / 150) * Math.max(0, 1 - (mx - mn) / 80) / (f * f);
+    }
+    var gx = 20, gy = Math.max(6, Math.round(gx * h / w)), S = Math.max(4, Math.round(w / 70)), win = Math.round(Math.max(w / gx, h / gy) * 1.1);
+    var ox = new Float32Array((gx + 1) * (gy + 1)), oy = new Float32Array(ox.length), cf = new Float32Array(ox.length);
+    for (var j = 0; j <= gy; j++) for (var a = 0; a <= gx; a++) {
+      var cx = Math.round(a * (w - 1) / gx), cy = Math.round(j * (h - 1) / gy), x0 = Math.max(S, cx - win), x1 = Math.min(w - S - 1, cx + win), y0 = Math.max(S, cy - win), y1 = Math.min(h - S - 1, cy + win);
+      var best = -1, bx = 0, by = 0, sum0 = 0, ink = 0, sc = {};
+      for (y = y0; y <= y1; y++) for (x = x0; x <= x1; x++) ink += Lm[y * w + x];
+      if (ink < win * .6) continue;
+      for (var dy = -S; dy <= S; dy++) for (var dx = -S; dx <= S; dx++) {
+        var s1 = 0;
+        for (y = y0; y <= y1; y++) { var ro = y * w, rd = (y + dy) * w + dx; for (x = x0; x <= x1; x++) { var l = Lm[ro + x]; if (l > .05) s1 += l * Dm[rd + x]; } }
+        sc[dx + "," + dy] = s1; sum0 += s1;
+        if (s1 > best) { best = s1; bx = dx; by = dy; }
+      }
+      var mean = sum0 / ((2 * S + 1) * (2 * S + 1)); if (best <= mean * 1.15) continue;
+      // 小数点以下まで（放物線で頂点を推定）
+      var sub = function (m, c, p) { var dn = m - 2 * c + p; return dn < 0 ? .5 * (m - p) / dn : 0; };
+      var ex = Math.abs(bx) < S ? sub(sc[(bx - 1) + "," + by], best, sc[(bx + 1) + "," + by]) : 0, ey = Math.abs(by) < S ? sub(sc[bx + "," + (by - 1)], best, sc[bx + "," + (by + 1)]) : 0;
+      var n = j * (gx + 1) + a; ox[n] = (bx + ex) * f; oy[n] = (by + ey) * f; cf[n] = Math.min(1, (best / mean - 1.15) * 2) * Math.min(1, ink / (win * 3));
+    }
+    // 自信のない点は周りから補い、なめらかにする
+    for (var it = 0; it < 12; it++) {
+      var nx = new Float32Array(ox.length), ny = new Float32Array(ox.length);
+      for (j = 0; j <= gy; j++) for (a = 0; a <= gx; a++) {
+        n = j * (gx + 1) + a; var sw = cf[n] * 4, sx = ox[n] * sw, sy = oy[n] * sw;
+        [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(function (d) { var A = a + d[0], J = j + d[1]; if (A < 0 || J < 0 || A > gx || J > gy) return; var m = J * (gx + 1) + A; sx += ox[m]; sy += oy[m]; sw += 1; });
+        nx[n] = sx / sw; ny[n] = sy / sw;
+      }
+      ox = nx; oy = ny;
+    }
+    var out = new ImageData(W, H), o = out.data;
+    for (y = 0; y < H; y++) {
+      var fy = y / (H - 1) * gy, j0 = Math.min(gy - 1, fy | 0), ty = fy - j0;
+      for (x = 0; x < W; x++) {
+        var fx = x / (W - 1) * gx, a0 = Math.min(gx - 1, fx | 0), tx = fx - a0, n0 = j0 * (gx + 1) + a0, n1 = n0 + gx + 1;
+        var dxv = (ox[n0] * (1 - tx) + ox[n0 + 1] * tx) * (1 - ty) + (ox[n1] * (1 - tx) + ox[n1 + 1] * tx) * ty;
+        var dyv = (oy[n0] * (1 - tx) + oy[n0 + 1] * tx) * (1 - ty) + (oy[n1] * (1 - tx) + oy[n1 + 1] * tx) * ty;
+        var X = x - dxv, Y = y - dyv, X0 = Math.floor(X), Y0 = Math.floor(Y), u = X - X0, v = Y - Y0, di = (y * W + x) * 4; o[di + 3] = 255;
+        if (X0 < 0 || Y0 < 0 || X0 >= W - 1 || Y0 >= H - 1) { o[di] = o[di + 1] = o[di + 2] = 255; continue; }
+        var i0 = (Y0 * W + X0) * 4, i1 = i0 + W * 4;
+        for (var ch = 0; ch < 3; ch++) o[di + ch] = (ld0[i0 + ch] * (1 - u) + ld0[i0 + 4 + ch] * u) * (1 - v) + (ld0[i1 + ch] * (1 - u) + ld0[i1 + 4 + ch] * u) * v;
+      }
+    }
+    st.mesh = { ox: ox, oy: oy };
+    return out;
+  }
+  // 線画の四隅が写真のどこに来るか(Q)を、仕上がり画像の座標に直して線画を置く
+  function placeLine(Q, p, W, H) {
+    var R = st.lineRect, toOut = homography(p, [[0, 0], [W, 0], [W, H], [0, H]]);
+    var q = Q.map(function (a) { var z = toOut[6] * a[0] + toOut[7] * a[1] + 1; return [(toOut[0] * a[0] + toOut[1] * a[1] + toOut[2]) / z, (toOut[3] * a[0] + toOut[4] * a[1] + toOut[5]) / z]; });
+    if (!st.lineSrc || st.lineSrc.key !== st.pick.file) {
+      var k = Math.min(1, 2400 / Math.max(R.w, R.h)), lc = document.createElement("canvas"); lc.width = Math.round(R.w * k); lc.height = Math.round(R.h * k);
+      var lx = lc.getContext("2d"); lx.fillStyle = "#fff"; lx.fillRect(0, 0, lc.width, lc.height); lx.drawImage(st.line, R.x, R.y, R.w, R.h, 0, 0, lc.width, lc.height);
+      st.lineSrc = { key: st.pick.file, c: lc };
+    }
+    var c = st.lineSrc.c, lw = c.width, lh = c.height, sd = c.getContext("2d").getImageData(0, 0, lw, lh).data;
+    var h = homography(q, [[0, 0], [lw, 0], [lw, lh], [0, lh]]), out = new ImageData(W, H), o = out.data;
+    for (var v = 0; v < H; v++) for (var u = 0; u < W; u++) {
+      var z = h[6] * u + h[7] * v + 1, X = (h[0] * u + h[1] * v + h[2]) / z, Y = (h[3] * u + h[4] * v + h[5]) / z, di = (v * W + u) * 4;
+      var x0 = Math.floor(X), y0 = Math.floor(Y), fx = X - x0, fy = Y - y0; o[di + 3] = 255;
+      if (x0 < 0 || y0 < 0 || x0 >= lw - 1 || y0 >= lh - 1) { o[di] = o[di + 1] = o[di + 2] = 255; continue; }
+      var i00 = (y0 * lw + x0) * 4, i01 = i00 + lw * 4;
+      for (var ch = 0; ch < 3; ch++) o[di + ch] = (sd[i00 + ch] * (1 - fx) + sd[i00 + 4 + ch] * fx) * (1 - fy) + (sd[i01 + ch] * (1 - fx) + sd[i01 + 4 + ch] * fx) * fy;
+    }
+    return out;
+  }
+  // 線で囲まれた一つ一つの場所ごとに、ほとんどが塗られているのに白っぽく光っている所を、その場所の色で埋める
+  function glareFill(img, lineMask, strength) {
+    if (strength <= 0) return;
+    var W = img.width, H = img.height, N = W * H, d = img.data, wall = dilate(lineMask, W, H, 1), lab = new Int32Array(N).fill(-1), stack = new Int32Array(N), nreg = 0, i;
+    var L = new Uint8Array(N), S = new Uint8Array(N);
+    for (i = 0; i < N; i++) { var j = i * 4, mx = Math.max(d[j], d[j + 1], d[j + 2]), mn = Math.min(d[j], d[j + 1], d[j + 2]); L[i] = (mx + mn) >> 1; S[i] = mx - mn; }
+    var hole = new Uint8Array(N), any = false;
+    for (var s0 = 0; s0 < N; s0++) {
+      if (wall[s0] || lab[s0] >= 0) continue;
+      var sp = 0, members = []; stack[sp++] = s0; lab[s0] = nreg;
+      while (sp) { var q = stack[--sp]; members.push(q); var qx = q % W;
+        if (qx > 0 && !wall[q - 1] && lab[q - 1] < 0) { lab[q - 1] = nreg; stack[sp++] = q - 1; }
+        if (qx < W - 1 && !wall[q + 1] && lab[q + 1] < 0) { lab[q + 1] = nreg; stack[sp++] = q + 1; }
+        if (q >= W && !wall[q - W] && lab[q - W] < 0) { lab[q - W] = nreg; stack[sp++] = q - W; }
+        if (q < N - W && !wall[q + W] && lab[q + W] < 0) { lab[q + W] = nreg; stack[sp++] = q + W; } }
+      nreg++;
+      var n = members.length; if (n < 150 || n > N * .25) continue;
+      var col = 0, sl = [], ss = [];
+      for (var m = 0; m < n; m += 3) { var t = members[m]; if (S[t] > 45) { col++; sl.push(L[t]); ss.push(S[t]); } }
+      if (col < n / 3 * .55) continue; // 半分以上しっかり塗られている場所だけ
+      sl.sort(function (a, b) { return a - b; }); ss.sort(function (a, b) { return a - b; });
+      var ml = sl[sl.length >> 1], ms = ss[ss.length >> 1], dl = 22 + 30 * (1 - strength), ks = .45 + .3 * (1 - strength);
+      for (m = 0; m < n; m++) { t = members[m]; if (L[t] > ml + dl && S[t] < ms * ks) { hole[t] = 1; any = true; } }
+    }
+    if (!any) return;
+    hole = dilate(hole, W, H, 1);
+    var fill = new Uint8ClampedArray(d), fh = new Uint8Array(N); for (i = 0; i < N; i++) fh[i] = hole[i] || wall[i] ? 1 : 0;
+    fillHoles(fill, fh, W, H);
+    for (i = 0; i < N; i++) if (hole[i] && !wall[i]) { var k = i * 4, g = (Math.random() - .5) * 10; d[k] = fill[k] + g; d[k + 1] = fill[k + 1] + g; d[k + 2] = fill[k + 2] + g; }
   }
 
   /* ---------- 文字と枠 ---------- */
@@ -621,7 +731,7 @@
 
   /* ---------- 画面の切り替え ---------- */
   var curStep = 1;
-  function onPickChange() {
+  function onPickChange() { if ($("pickbox").classList.contains("closed")) pbSet(false);
     $("shpw").hidden = !!st.pick; $("oLineW").hidden = !st.pick;
     if (curStep === 3 && st.img && (!st.pick || st.line)) busy(function () { build(); show(true); });
     if (curStep === 2) drawEdit();
@@ -641,5 +751,13 @@
   $("again").onclick = function () { st.img = null; st.out = null; st.base = null; st.pick = null; st.line = null; st.texts = []; select(-1); $("pk").innerHTML = ""; $("pq").hidden = false; step(1); $("v1").hidden = false; $("v3").hidden = true; };
   var qp = new URLSearchParams(location.search).get("f");
   if (qp) { var n0 = LIST.find(function (n) { return n.file === qp; }); if (n0) choose(n0); }
-  window.SAKUHIN = { fitOf: function(){ return st.fit; }, st: st, build: build, frameRect: frameRect, step: step, refine: refine, compose: compose, show: show };
+  /* 「レクプリの塗り絵ですか？」の開け閉め */
+  function pbSet(open) {
+    $("pickbox").classList.toggle("closed", !open); $("pbtog").textContent = open ? "閉じる ▲" : "開く ▼"; $("pbtog").setAttribute("aria-expanded", open);
+    $("pbsum").textContent = !open && st.pick ? "✓ " + st.pick.title + (st.pick.diff ? "（" + st.pick.diff + "）" : "") : "";
+    try { localStorage.setItem("sakuhin_pb_closed", open ? "" : "1"); } catch (e) {}
+  }
+  $("pbtog").onclick = function () { pbSet($("pickbox").classList.contains("closed")); };
+  try { if (localStorage.getItem("sakuhin_pb_closed")) pbSet(false); } catch (e) {}
+  window.SAKUHIN = { meshOf: function(){ return st.mesh; }, fitOf: function(){ return st.fit; }, st: st, build: build, frameRect: frameRect, step: step, refine: refine, compose: compose, show: show };
 })();

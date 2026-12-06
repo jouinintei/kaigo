@@ -39,6 +39,7 @@
 .ptabs{display:flex;gap:4px;flex-wrap:wrap;margin:8px 0 6px}.ptabs button{font:inherit;font-size:13px;padding:5px 10px;border:1px solid var(--line);border-radius:999px;background:#fff;cursor:pointer;color:#4A423A}.ptabs button[aria-pressed="true"]{background:#3A2A21;border-color:#3A2A21;color:#fff}.pst{font-size:13px!important;color:var(--mute)!important;margin:4px 0!important}.lsel{display:flex;gap:6px;margin-bottom:6px}.lsel select{font:inherit;font-size:14px;flex:1;min-width:0;padding:6px;border:1px solid var(--line);border-radius:8px;background:#fff}.res .sc{display:block;font-size:10.5px;color:#3C8A4E;font-weight:700}
 @media (max-width:900px){.sg{grid-template-columns:1fr}}@media (max-width:640px){.kw{padding:0 16px 32px}.ph1 h1{font-size:27px}}
 #oLineW.bad{color:#999}#oLineW.bad::after{content:"（選んだ塗り絵と線が合わないので使っていません）";color:#c0392b;font-size:.85em;margin-left:4px}
+.pbtog{margin-left:auto;border:1px solid #d9c3ae;background:#fff;border-radius:999px;padding:4px 12px;font-size:13px;color:#6b4f3a;cursor:pointer;flex:none}.pbh{flex-wrap:wrap}.pbh b{white-space:nowrap}.pbsum{order:3;flex-basis:100%;font-size:13px;color:#2e7d32;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}.pbsum:empty{display:none}.pickbox.closed .pbt{display:none}.pickbox.closed{padding:10px 14px}.pickbox.closed .pbh{margin-bottom:0}.pickbox.closed #pbbody{display:none}
 </style>
 </head>
 <body>
@@ -54,7 +55,8 @@
 <input type="file" id="file" accept="image/*" hidden>
 <button class="btn p" id="pick" type="button">写真をえらぶ・撮る</button>
 <div id="slot1"><div class="pickbox" id="pickbox">
-<div class="pbh"><span class="pbt">おすすめ</span><b>レクプリの塗り絵ですか？</b></div>
+<div class="pbh"><span class="pbt">おすすめ</span><b>レクプリの塗り絵ですか？</b><span id="pbsum" class="pbsum"></span><button type="button" id="pbtog" class="pbtog" aria-expanded="true">閉じる ▲</button></div>
+<div id="pbbody">
 <p class="pbd">どの塗り絵かをえらぶと、写真のぼやけた線やテカった線を消して、元のくっきりした線で仕上げます。</p>
 <div id="pk"></div>
 <div id="pq">
@@ -64,7 +66,7 @@
 <div class="ppan" data-pp="list" hidden><div class="lsel"><select id="lse" aria-label="季節"><option value="">すべての季節</option><option>春</option><option>夏</option><option>秋</option><option>冬</option><option>通年</option></select><select id="lge" aria-label="ジャンル"><option value="">すべてのジャンル</option></select></div><div class="res" id="listres"></div><button type="button" class="lnk" id="listmore" hidden>もっと見る</button></div>
 <div class="ppan" data-pp="name" hidden><input type="text" id="q" placeholder="例：着物、コスモス、ひな祭り" autocomplete="off" aria-label="塗り絵の名前"><div class="res" id="res"></div></div>
 <p class="pbn">レクプリ以外の塗り絵は、えらばなくても使えます。</p></div>
-</div></div>
+</div></div></div>
 <p class="priv">写真はこの端末の中だけで処理され、どこにも送られません。</p>
 </div>
 <div id="p2" hidden>
@@ -114,6 +116,6 @@
 <script src="/data.js"></script>
 <script src="/rk.js?v=1796575191"></script>
 <script src="/frame.js?v=19"></script>
-<script src="/sakuhin.js?v=10"></script>
+<script src="/sakuhin.js?v=11"></script>
 </body>
 </html>
