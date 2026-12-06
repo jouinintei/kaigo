@@ -432,7 +432,21 @@
       }
       return dd ? s1 / Math.sqrt(dd * ll) : 0;
     }
-    var P = pts.map(function (q) { return [q[0] * k, q[1] * k]; }), P0 = P.map(function (q) { return q.slice(); }), best = score(P), lim = Math.max(sw, sh) * .04;
+    // 四隅は紙のふち。印刷された線画（枠）は紙の内側にあり、プリンターの余白で少し縮むこともある。
+    // 紙全体→写真の対応から、縮み具合をいくつか試して、写真の線にいちばん合う位置から始める
+    var cw = st.line.width, chh = st.line.height, pg = homography([[0, 0], [cw, 0], [cw, chh], [0, chh]], pts.map(function (q) { return [q[0] * k, q[1] * k]; }));
+    var mapPg = function (x, y) { var z = pg[6] * x + pg[7] * y + 1; return [(pg[0] * x + pg[1] * y + pg[2]) / z, (pg[3] * x + pg[4] * y + pg[5]) / z]; };
+    var cands = [pts.map(function (q) { return [q[0] * k, q[1] * k]; })];
+    for (var sc0 = .86; sc0 <= 1.001; sc0 += .02) {
+      var cx0 = cw / 2, cy0 = chh / 2, f0 = function (x, y) { return mapPg(cx0 + (x - cx0) * sc0, cy0 + (y - cy0) * sc0); };
+      cands.push([f0(R.x, R.y), f0(R.x + R.w, R.y), f0(R.x + R.w, R.y + R.h), f0(R.x, R.y + R.h)]);
+    }
+    var P = cands[0], best = -1;
+    cands.forEach(function (c0) { var v0 = score(c0); if (v0 > best) { best = v0; P = c0; } });
+    // 位置の細かいずれ（上下左右）も粗く探す
+    var stp0 = Math.max(sw, sh) * .01;
+    for (var ty0 = -3; ty0 <= 3; ty0++) for (var tx0 = -3; tx0 <= 3; tx0++) { if (!tx0 && !ty0) continue; var c1 = P.map(function (q) { return [q[0] + tx0 * stp0, q[1] + ty0 * stp0]; }), v1 = score(c1); if (v1 > best) { best = v1; P = c1; } }
+    var P0 = P.map(function (q) { return q.slice(); }), lim = Math.max(sw, sh) * .04;
     var D = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]];
     [6, 3, 1.5, .75].forEach(function (stp) {
       for (var pass = 0; pass < 5; pass++) {
