@@ -296,6 +296,21 @@
     }
   }
   // テカリ（塗った面が光って白っぽく抜けた所）を、まわりの塗った色に戻す
+  // 塗った色に「囲まれている」所だけ true。塗った形のすぐ外の紙（はみ出しの外側）は、色が片側にしかないので false
+  function enclosed(img, r) {
+    var W = img.width, H = img.height, d = img.data, N = W * H, col = new Uint8Array(N), cnt = new Uint8Array(N), i, x, y, last;
+    for (i = 0; i < N; i++) { var j = i * 4, mx = Math.max(d[j], d[j + 1], d[j + 2]), mn = Math.min(d[j], d[j + 1], d[j + 2]); col[i] = mx - mn > 45 && mx > 60 ? 1 : 0; }
+    for (y = 0; y < H; y++) {
+      last = -1e9; for (x = 0; x < W; x++) { i = y * W + x; if (col[i]) last = x; if (x - last <= r) cnt[i]++; }
+      last = 1e9; for (x = W - 1; x >= 0; x--) { i = y * W + x; if (col[i]) last = x; if (last - x <= r) cnt[i]++; }
+    }
+    for (x = 0; x < W; x++) {
+      last = -1e9; for (y = 0; y < H; y++) { i = y * W + x; if (col[i]) last = y; if (y - last <= r) cnt[i]++; }
+      last = 1e9; for (y = H - 1; y >= 0; y--) { i = y * W + x; if (col[i]) last = y; if (last - y <= r) cnt[i]++; }
+    }
+    for (i = 0; i < N; i++) cnt[i] = cnt[i] >= 4 || col[i] ? 1 : 0;
+    return cnt;
+  }
   function deglare(img, strength) {
     if (strength <= 0) return;
     var W = img.width, H = img.height, d = img.data, cs = Math.max(8, Math.round(Math.max(W, H) / 70)), sw = Math.ceil(W / cs), sh = Math.ceil(H / cs);
@@ -312,11 +327,12 @@
       ref[k * 4] = md(R); ref[k * 4 + 1] = md(G); ref[k * 4 + 2] = md(B); ref[k * 4 + 3] = 255;
     }
     fillHoles(ref, hole, sw, sh);
+    var enc = enclosed(img, Math.round(Math.max(W, H) / 60));
     for (var py = 0; py < H; py++) for (var px = 0; px < W; px++) {
       var gx = Math.min(sw - 1, Math.floor(px / cs)), gy = Math.min(sh - 1, Math.floor(py / cs)), kk = gy * sw + gx;
       // まわり（3×3区画）がしっかり塗られている所だけ
       var dn = 0, nn = 0; for (var a = -1; a <= 1; a++) for (var b = -1; b <= 1; b++) { var X = gx + b, Y = gy + a; if (X >= 0 && Y >= 0 && X < sw && Y < sh) { dn += dens[Y * sw + X]; nn++; } }
-      dn /= nn; if (dn < .35) continue;
+      dn /= nn; if (dn < .35 || !enc[py * W + px]) continue;
       j = (py * W + px) * 4; var r = d[j], g = d[j + 1], bb = d[j + 2], mx2 = Math.max(r, g, bb), mn2 = Math.min(r, g, bb), sat = mx2 - mn2, lum = (r + g + bb) / 3;
       // 区画の色を、となりの区画となめらかにつなぐ（そのまま使うと四角い跡が出る）
       var fx = Math.max(0, Math.min(sw - 1, px / cs - .5)), fy = Math.max(0, Math.min(sh - 1, py / cs - .5)), ax = Math.floor(fx), ay = Math.floor(fy), bx = Math.min(sw - 1, ax + 1), by2 = Math.min(sh - 1, ay + 1), tx = fx - ax, ty = fy - ay;
@@ -342,12 +358,13 @@
         IR[k] = IR[u] + sr; IG[k] = IG[u] + sg; IB[k] = IB[u] + sb; IN[k] = IN[u] + sn; IA[k] = IA[u] + sa;
       }
     }
+    var enc = enclosed(img, Math.round(Math.max(W, H) / 60));
     var box = function (I, x0, y0, x1, y1) { return I[y1 * W1 + x1] - I[y0 * W1 + x1] - I[y1 * W1 + x0] + I[y0 * W1 + x0]; };
     for (var py = 0; py < H; py++) {
       var y0 = Math.max(0, py - r), y1 = Math.min(H, py + r + 1);
       for (var px = 0; px < W; px++) {
         var x0 = Math.max(0, px - r), x1 = Math.min(W, px + r + 1), n = box(IN, x0, y0, x1, y1), all = box(IA, x0, y0, x1, y1);
-        if (n < all * .45) continue; // まわりが塗られていない
+        if (n < all * .45 || !enc[py * W + px]) continue; // まわりが塗られていない
         var mr = box(IR, x0, y0, x1, y1) / n, mg = box(IG, x0, y0, x1, y1) / n, mb = box(IB, x0, y0, x1, y1) / n;
         var q = (py * W + px) * 4, R = d[q], G = d[q + 1], B = d[q + 2], sat = Math.max(R, G, B) - Math.min(R, G, B), msat = Math.max(mr, mg, mb) - Math.min(mr, mg, mb);
         var lum = (R + G + B) / 3, mlum = (mr + mg + mb) / 3;
