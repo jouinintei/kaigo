@@ -14,7 +14,7 @@
       document.fonts ? Promise.all([
         document.fonts.load('700 48px "Noto Sans JP"', "0123456789時分何円曜日月火水木金土答え点図形迷路数独記号文字探し並びスタートゴール見本大犬木本日目ぬめわれはほ田由末未土士シツソン人入ねパン"),
         document.fonts.load('400 30px "Noto Sans JP"', "0123456789"),
-        document.fonts.load('700 48px "Noto Sans JP"', CHALL + "○●◎△▲□■☆★◇◆「」足した数さがしとなりの向きたてよこななめ組全部あります")
+        document.fonts.load('700 48px "Noto Sans JP"', CHALL + "○●◎△▲▽▼□■☆★◇◆（）＝の数「」足した数さがしとなりの向きたてよこななめ組全部あります")
       ]).catch(function () {}) : Promise.resolve()
     ]));
   }
@@ -197,7 +197,7 @@
   }
 
   /* ---------- 記号さがし ---------- */
-  var SYM = { circle: "○", dot: "●", dbl: "◎", tri: "△", triF: "▲", square: "□", sqF: "■", star: "☆", starF: "★", dia: "◇", diaF: "◆" };
+  var SYM = { circle: "○", dot: "●", dbl: "◎", tri: "△", triF: "▲", itri: "▽", itriF: "▼", square: "□", sqF: "■", star: "☆", starF: "★", dia: "◇", diaF: "◆" };
   var SYMSET = { "1": [["circle", "tri", "square", "star"], ["circle", "square", "dia", "tri"], ["star", "circle", "tri", "dia"]],
     "2": [["circle", "dot", "dbl"], ["square", "sqF", "dia"], ["tri", "triF", "star"], ["star", "starF", "dia"]],
     "3": [["circle", "dot", "dbl", "square", "sqF"], ["star", "starF", "tri", "triF"], ["dia", "diaF", "square", "sqF", "dbl"], ["circle", "dbl", "dia", "diaF"]] };
@@ -207,6 +207,7 @@
     if (b === "circle" || b === "dot") x.arc(cx, cy, s * .44, 0, Math.PI * 2);
     else if (b === "dbl") { x.arc(cx, cy, s * .46, 0, Math.PI * 2); x.moveTo(cx + s * .24, cy); x.arc(cx, cy, s * .24, 0, Math.PI * 2); }
     else if (b === "tri") { x.moveTo(cx, cy - s * .48); x.lineTo(cx + s * .48, cy + s * .38); x.lineTo(cx - s * .48, cy + s * .38); x.closePath(); }
+    else if (b === "itri") { x.moveTo(cx, cy + s * .48); x.lineTo(cx + s * .48, cy - s * .38); x.lineTo(cx - s * .48, cy - s * .38); x.closePath(); }
     else if (b === "sq" || b === "square") x.rect(cx - s * .4, cy - s * .4, s * .8, s * .8);
     else if (b === "dia") { x.moveTo(cx, cy - s * .5); x.lineTo(cx + s * .38, cy); x.lineTo(cx, cy + s * .5); x.lineTo(cx - s * .38, cy); x.closePath(); }
     else if (b === "star") { for (var i = 0; i < 10; i++) { var a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? s * .21 : s * .5; x.lineTo(cx + Math.cos(a) * rr, cy + Math.sin(a) * rr); } x.closePath(); }
@@ -229,6 +230,48 @@
     var y = oy + gh + 90, g = SYM[d.k[d.t]];
     x.fillStyle = "#111"; x.font = "700 42px " + FONT; x.textBaseline = "middle"; x.textAlign = "right"; x.fillText("「" + g + "」の数", 820, y + 2); x.textAlign = "left";
     ansBox(x, 850, y, 280, 104, ans ? String(cnt) : null, 54); x.fillStyle = "#111"; x.font = "700 42px " + FONT; x.fillText("こ", 1150, y + 2);
+  }
+
+  /* ---------- 記号さがし 上級（数えて計算） ---------- */
+  var KJPOOL = ["dot", "star", "circle", "tri", "triF", "itri", "itriF", "dia", "diaF", "square", "sqF", "starF"];
+  var KJFAM = [["tri", "triF", "itri", "itriF", "dia", "diaF"], ["circle", "dot", "square", "sqF", "star", "starF"], ["dia", "diaF", "square", "sqF", "circle", "dot"], ["star", "starF", "tri", "triF", "itri", "itriF"]];
+  function genKigouJ(lv, R) {
+    var dim = { "1": [8, 8], "2": [10, 9], "3": [10, 10] }[lv], N = dim[0] * dim[1], nd = { "1": 0, "2": 1, "3": 2 }[lv];
+    var kinds = lv === "3" ? R.shuffle(R.pick(KJFAM).slice()) : R.shuffle(KJPOOL.slice()).slice(0, 4 + nd);
+    var T = kinds.slice(0, 4), cnt, g = 0;
+    do {
+      cnt = [0, 0, 0, 0];
+      if (lv === "1") { cnt[0] = R.int(14, 22); cnt[1] = R.int(6, cnt[0] - 3); cnt[2] = R.int(8, 16); cnt[3] = N - cnt[0] - cnt[1] - cnt[2]; }
+      else { cnt[3] = R.int(3, 8); cnt[0] = cnt[3] * R.int(2, Math.floor(30 / cnt[3])); cnt[1] = R.int(4, cnt[0] - 2); cnt[2] = R.int(4, 14); }
+    } while ((cnt[3] < 4 || cnt.reduce(function (a, b) { return a + b; }, 0) > N - nd * 4 || cnt[1] >= cnt[0]) && ++g < 500);
+    var cells = []; cnt.forEach(function (c, i) { for (var k = 0; k < c; k++) cells.push(i); });
+    while (cells.length < N) cells.push(4 + R.int(0, nd - 1));
+    R.shuffle(cells);
+    var ops = lv === "1" ? [[0, "+", 1], [0, "−", 1], [2, "+", 3], [2, "+", 1]] : [[0, "+", 1], [0, "−", 1], [2, "×", 3], [0, "÷", 3]];
+    if (lv === "1" && cnt[2] <= cnt[3]) ops[2] = [3, "−", 2]; else if (lv === "1") ops[2] = [2, "−", 3];
+    if (lv === "1" && cnt[2] === cnt[3]) ops[2] = [2, "+", 3];
+    return { cols: dim[0], rows: dim[1], k: kinds, c: cells, n: cnt, ops: ops };
+  }
+  function drawKigouJ(x, d, ans) {
+    var cs = Math.min(940 / d.cols, 880 / d.rows), gw = cs * d.cols, gh = cs * d.rows, ox = (W - gw) / 2, oy = 390;
+    x.strokeStyle = "#111"; x.lineWidth = 4; x.strokeRect(ox - 14, oy - 8, gw + 28, gh + 16);
+    x.fillStyle = "#111"; x.lineWidth = 3.5;
+    d.c.forEach(function (v, i) { shape(x, d.k[v], ox + (i % d.cols + .5) * cs, oy + (Math.floor(i / d.cols) + .5) * cs, cs * .56); });
+    var y = oy + gh + 80;
+    for (var j = 0; j < 4; j++) {
+      var gx = 130 + j * 300; x.strokeStyle = "#111"; x.fillStyle = "#111"; x.lineWidth = 3; shape(x, d.k[j], gx, y, 46);
+      ansBox(x, gx + 40, y, 150, 80, ans ? String(d.n[j]) : null, 44);
+      x.fillStyle = "#111"; x.font = "700 36px " + FONT; x.textBaseline = "middle"; x.fillText("こ", gx + 200, y + 2);
+    }
+    d.ops.forEach(function (o, i) {
+      var yy = y + 140 + i * 118; numCircle(x, 110, yy, i + 1, 28);
+      x.fillStyle = "#111"; x.font = "700 38px " + FONT; x.textBaseline = "middle"; x.textAlign = "left";
+      var term = function (k, px) { x.fillStyle = "#111"; x.fillText("（", px, yy + 2); var w1 = x.measureText("（").width; x.strokeStyle = "#111"; x.lineWidth = 3; shape(x, k, px + w1 + 20, yy, 38); x.fillStyle = "#111"; x.font = "700 38px " + FONT; x.fillText("の数）", px + w1 + 44, yy + 2); };
+      term(d.k[o[0]], 160); x.textAlign = "center"; x.fillText(o[1], 480, yy + 2); x.textAlign = "left";
+      term(d.k[o[2]], 530); x.fillText("＝", 830, yy + 2);
+      var a = d.n[o[0]], b = d.n[o[2]], r = o[1] === "+" ? a + b : o[1] === "−" ? a - b : o[1] === "×" ? a * b : a / b;
+      ansBox(x, 880, yy, 230, 90, ans ? String(r) : null, 46);
+    });
   }
 
   /* ---------- 足した数さがし ---------- */
@@ -440,6 +483,7 @@
     { id: "meiro", name: "迷路", fresh: 1, lv: LV3, gen: genMeiro, draw: drawMeiro, ins: "▶スタートからゴールまで、線でたどりましょう。" },
     { id: "sudoku", name: "ミニ数独", fresh: 1, lv: [{ id: "1", name: "4×4" }, { id: "2", name: "6×6" }, { id: "3", name: "6×6 上級" }], gen: genSudoku, draw: drawSudoku, ins: ["▶たて・よこ・太線の囲みの中に、同じ数字が入らないように", "　空いているマスに数字を入れましょう。"], tt: function (l) { return "ミニ数独 " + l.name; } },
     { id: "kigou", name: "記号さがし", lv: LV3, gen: genKigou, draw: drawKigou, ins: function () { return ""; }, insD: function (d) { var g = SYM[d.k[d.t]]; return ["▶下の中から「" + g + "」をさがして○でかこみましょう。", "　「" + g + "」はいくつありましたか？右下の枠に書きましょう。"]; } },
+    { id: "kigoujo", name: "記号さがし 上級", lv: [{ id: "1", name: "かんたん" }, { id: "2", name: "ふつう" }, { id: "3", name: "むずかしい" }], gen: genKigouJ, draw: drawKigouJ, ins: ["▶下の記号の数をかぞえて、それぞれの枠に書きましょう。", "　その数を使って、計算もしてみましょう。"] },
     { id: "juu", name: "足した数さがし", fresh: 1, lv: [{ id: "1", name: "6×6" }, { id: "2", name: "8×8" }, { id: "3", name: "10×10" }], opts: [{ id: "sum", name: "足して", items: SUMS }, { id: "dir", name: "となりの向き", items: DIRS }], gen: genJuu, draw: drawJuu, ins: function (o) { return ["▶となり合う2つの数（" + ((o && o.dir) === "all" ? "たて・よこ・ななめ" : "たて・よこ") + "）で、足して" + ((o && o.sum) || 10) + "になる組を", "　○で囲みましょう。"]; }, tt: function (l, o) { return "足した数さがし（足して" + ((o && o.sum) || 10) + "）"; } },
     { id: "chigau", name: "違う文字さがし", fresh: 1, lv: LV3, opts: [{ id: "ch", name: "文字の種類", items: CHK }], gen: genChigau, draw: drawChigau, ins: "▶1つだけ違う文字があります。見つけて○で囲みましょう。" },
     { id: "tokei", name: "時計クイズ", lv: LV3, gen: genTokei, draw: drawTokei, ins: "▶何時何分か、時計の下に書きましょう。" },

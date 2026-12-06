@@ -122,7 +122,7 @@
   function serCard(k,g){const s=serSort(g),c=s[0],fresh=g.some(n=>RK.isNew&&RK.isNew(n));
     return `<article class="card wk v ser"><div style="position:relative"><button class="ph" data-ser="${esc(k)}" aria-label="${esc(k)}のシリーズを開く"><img class="sk" loading="lazy" decoding="async" alt="" src="${RK.sthumb(c)}" onload="this.classList.remove('sk')"></button><span class="sercnt">全${g.length}枚</span>${g.some(n=>RK.isPre&&RK.isPre(n))?'<span class="new pretag">予定</span>':fresh?'<span class="new">NEW</span>':""}</div>
 <div class="tt"><b>${esc(k)}</b><span>${esc(NSER[k]?"シリーズ ・ 全"+g.length+"枚":[c.genre,"シリーズ・全"+g.length+"枚"].filter(Boolean).join(" ・ "))}</span></div>${preDays(g)}<div class="acts one"><button class="btn p" data-ser="${esc(k)}">${g.length}枚を見る →</button></div></article>`;}
-  const NGT={"時計クイズ":"tokei","お買い物計算":"okaimono","時間の計算":"jikan","カレンダー計算":"cal","数の並び 次は何?":"tsugi","数の並び 穴あき":"ana","数字探し":"suuji","記号さがし":"kigou","記号さがし 上級":"kigou"};
+  const NGT={"時計クイズ":"tokei","お買い物計算":"okaimono","時間の計算":"jikan","カレンダー計算":"cal","数の並び 次は何?":"tsugi","数の並び 穴あき":"ana","数字探し":"suuji","記号さがし":"kigou","記号さがし 上級":"kigoujo"};
   const GEN={"たし算・ひき算":{g:"calc",op:"as",th:"/keisan-thumb.jpg",t:"計算プリントをつくる",m:"みんなが作った計算プリント"},"虫食い算":{g:"mk",op:"mk",th:"/keisan-mk-thumb.jpg",t:"虫食い算をつくる",m:"みんなが作った虫食い算"}};
   Object.keys(NGT).forEach(k=>{GEN[k]={ng:NGT[k],t:k.replace(/[?？]$/,"")+"をつくる",m:"みんなが作った"+k}});
   const genURL=G=>"/gallery.html?page=noutore&make="+(G.ng?G.ng:G.op==="mk"?"mk":"keisan");
@@ -137,7 +137,7 @@
 <div class="tt"><b>脳トレをつくる</b><span>点図形・迷路・ミニ数独など13種類</span></div><div class="acts one"><a class="btn p" href="${u1}">問題をつくる →</a></div></article>
 <article class="card wk v gencard"><div style="position:relative"><a class="ph" style="cursor:pointer" href="${u2}" aria-label="計算プリントをつくる"><img loading="lazy" decoding="async" alt="" src="/keisan-thumb.jpg"></a><span class="new">NEW</span></div>
 <div class="tt"><b>計算プリントをつくる</b><span>たし算〜わり算・虫食い算</span></div><div class="acts one"><a class="btn p" href="${u2}">問題をつくる →</a></div></article>`;}
-  let ngP=null;const ngLoad=()=>ngP||(ngP=new Promise(r=>{if(window.NG)return r();const s=document.createElement("script");s.src="/nougen.js?v=6";s.onload=()=>r();s.onerror=()=>r();document.head.appendChild(s);}));
+  let ngP=null;const ngLoad=()=>ngP||(ngP=new Promise(r=>{if(window.NG)return r();const s=document.createElement("script");s.src="/nougen.js?v=7";s.onload=()=>r();s.onerror=()=>r();document.head.appendChild(s);}));
   function drawThumbs(){const cs=document.querySelectorAll("canvas.gthumb");if(!cs.length)return;ngLoad().then(()=>window.NG&&NG.ready()).then(()=>{cs.forEach(c=>{try{NG.draw(c,{t:c.dataset.ngt,lv:"1",seed:20261206,ans:false,scale:.3});}catch(e){}});});}
   let kdP=null;const kd=()=>kdP||(kdP=new Promise(r=>{if(window.RKK)return r();const s=document.createElement("script");s.src="/keisan-draw.js?v=2";s.onload=()=>r();s.onerror=()=>r();document.head.appendChild(s);}));
   function fillMinna(k){const G=GEN[k];if(!G)return;drawThumbs();const api=G.ng?"/api/nougen":"/api/keisan";fetch(api).then(r=>r.json()).then(j=>{const it=((j&&j.items)||[]).filter(x=>G.ng?x.t===G.ng:(x.op==="mk"?"mk":"calc")===G.g);const c=document.getElementById("mncard");if(!c||!it.length)return;document.getElementById("mnct").textContent="全"+it.length+"枚";document.getElementById("mnbtn").textContent=it.length+"枚を見る →";c.style.display="";
