@@ -2125,4 +2125,5 @@ window.NURIE_LIST = [
   { season: "冬", genre: "行事", title: "お屠蘇と祝い箸", diff: "初級", file: "otoso2_sho.png", sample: "otoso2_sho_sample.jpg", added: "2026-12", date: "2026-12-17", desc: "朱塗りの銚子と三つ重ねの盃、水引の祝い箸。元日の朝のお屠蘇。", pre: 1, open: "2026-12-17", v: "1796524678189" },
   { season: "冬", genre: "行事", title: "どんど焼き", diff: "上級", file: "dondoyaki_jo.png", sample: "dondoyaki_jo_sample.jpg", added: "2026-12", date: "2026-12-17", desc: "正月飾りを燃やす小正月の火祭り。竹の先に餅をさして焼く村の人たち。", pre: 1, open: "2026-12-17", v: "1796524678190" },
   { season: "冬", genre: "行事", title: "繭玉飾り", diff: "中級", file: "mayudama_chu.png", sample: "mayudama_chu_sample.jpg", added: "2026-12", date: "2026-12-17", desc: "柳の枝に紅白の繭玉と鯛や打ち出の小づち。小正月の飾り。", pre: 1, open: "2026-12-17", v: "1796524678191" },
+  { season: "冬", genre: "動物", title: "ねこのこたつ", diff: "上級", file: "neko_kotatsu_jo.png", sample: "neko_kotatsu_jo_sample.jpg", added: "2026-12", date: "2026-12-10", desc: "着物のねこたちがこたつでかるた遊び。みかんとお茶、丸窓の外は雪の松。", pre: 1, open: "2026-12-10", v: "1796534946463" },
 ];
