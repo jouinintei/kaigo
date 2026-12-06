@@ -508,7 +508,10 @@
     vivid(img, A.c / 100, A.s / 100);
     var c = document.createElement("canvas"); c.width = W; c.height = H; var x = c.getContext("2d");
     if (useLine && $("oLine").checked) {
-      var hole = dilate(lineMask, W, H, Math.max(2, Math.round(W / 420)));
+      var rad = Math.max(2, Math.round(W / 420)), hole = dilate(lineMask, W, H, rad), near = dilate(lineMask, W, H, rad * 4), pd = img.data;
+      // 線画の近くに残った写真の線（少しずれた線の切れ端）も消す。残すと点々になる
+      for (i = 0; i < W * H; i++) if (near[i] && !hole[i]) { var q = i * 4, mxq = Math.max(pd[q], pd[q + 1], pd[q + 2]), mnq = Math.min(pd[q], pd[q + 1], pd[q + 2]); if (mxq < 135 && mxq - mnq < 70) hole[i] = 1; }
+      hole = dilate(hole, W, H, 1);
       fillHoles(img.data, hole, W, H);
       x.putImageData(img, 0, 0);
       var lc = document.createElement("canvas"); lc.width = W; lc.height = H; lc.getContext("2d").putImageData(ld, 0, 0);
