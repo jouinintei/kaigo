@@ -160,54 +160,62 @@
     }
     return out;
   }
-  function shade(img) {
-    var W = img.width, H = img.height, d = img.data, G = 16, gw = G, gh = Math.max(4, Math.round(G * H / W)), cw = W / gw, chh = H / gh;
-    function grid(ch) {
-      var bg = [];
-      for (var by = 0; by < gh; by++) for (var bx = 0; bx < gw; bx++) {
-        var vals = [], tot = 0;
-        for (var yy = Math.floor(by * chh); yy < Math.floor((by + 1) * chh); yy += 2) for (var xx = Math.floor(bx * cw); xx < Math.floor((bx + 1) * cw); xx += 2) {
-          var i = (yy * W + xx) * 4, mx = Math.max(d[i], d[i + 1], d[i + 2]), mn = Math.min(d[i], d[i + 1], d[i + 2]); tot++;
-          if (mx - mn < 45) vals.push(d[i + ch]);
-        }
-        vals.sort(function (p, q) { return p - q; }); bg.push(vals.length > 8 && vals.length > tot * .2 ? vals[Math.floor(vals.length * .9)] : -1);
+  function shade(img, strength) {
+    if (strength <= 0) return;
+    var W = img.width, H = img.height, d = img.data, N = W * H;
+    // 紙らしい画素（色が薄く、暗すぎない）だけで紙の明るさを推定する
+    var lumAll = [], i, j;
+    for (i = 0; i < N; i += 7) { j = i * 4; var mx0 = Math.max(d[j], d[j + 1], d[j + 2]), mn0 = Math.min(d[j], d[j + 1], d[j + 2]); if (mx0 - mn0 < 40) lumAll.push(mx0); }
+    lumAll.sort(function (p, q) { return p - q; });
+    var paper = lumAll.length ? lumAll[Math.floor(lumAll.length * .9)] : 230, floor = paper * .5;
+    var L = 180, sc = L / Math.max(W, H), sw = Math.max(4, Math.round(W * sc)), sh = Math.max(4, Math.round(H * sc)), cw = W / sw, ch = H / sh;
+    var small = new Uint8ClampedArray(sw * sh * 4), hole = new Uint8Array(sw * sh);
+    for (var by = 0; by < sh; by++) for (var bx = 0; bx < sw; bx++) {
+      var vr = [], vg = [], vb = [], tot = 0;
+      for (var yy = Math.floor(by * ch); yy < Math.floor((by + 1) * ch); yy++) for (var xx = Math.floor(bx * cw); xx < Math.floor((bx + 1) * cw); xx++) {
+        j = (yy * W + xx) * 4; tot++; var mx = Math.max(d[j], d[j + 1], d[j + 2]), mn = Math.min(d[j], d[j + 1], d[j + 2]);
+        if (mx - mn < 40 && mx > floor) { vr.push(d[j]); vg.push(d[j + 1]); vb.push(d[j + 2]); }
       }
-      for (var it = 0; it < 4; it++) {
-        var nb = bg.slice();
-        for (var y = 0; y < gh; y++) for (var x = 0; x < gw; x++) {
-          var ne = []; for (var dy = -2; dy <= 2; dy++) for (var dx = -2; dx <= 2; dx++) { var X = x + dx, Y = y + dy; if (X >= 0 && Y >= 0 && X < gw && Y < gh && bg[Y * gw + X] > 0) ne.push(bg[Y * gw + X]); }
-          if (!ne.length) continue; ne.sort(function (p, q) { return p - q; }); var md = ne[Math.floor(ne.length * .7)];
-          if (bg[y * gw + x] < 0 || bg[y * gw + x] < md * .6) nb[y * gw + x] = md;
-        }
-        bg = nb;
-      }
-      for (var k = 0; k < bg.length; k++) if (bg[k] < 0) bg[k] = 230;
-      var sm = bg.slice();
-      for (var pass = 0; pass < 3; pass++) {
-        var src0 = sm.slice();
-        for (var y2 = 0; y2 < gh; y2++) for (var x2 = 0; x2 < gw; x2++) { var s = 0, n = 0; for (var a = -1; a <= 1; a++) for (var b2 = -1; b2 <= 1; b2++) { var X2 = x2 + b2, Y2 = y2 + a; if (X2 >= 0 && Y2 >= 0 && X2 < gw && Y2 < gh) { var wgt = (a || b2) ? 1 : 2; s += src0[Y2 * gw + X2] * wgt; n += wgt; } } sm[y2 * gw + x2] = s / n; }
-      }
-      return sm;
+      var k = by * sw + bx;
+      if (vr.length < Math.max(3, tot * .15)) { hole[k] = 1; continue; }
+      var pc = function (a) { a.sort(function (p, q) { return p - q; }); return a[Math.floor(a.length * .85)]; };
+      small[k * 4] = pc(vr); small[k * 4 + 1] = pc(vg); small[k * 4 + 2] = pc(vb); small[k * 4 + 3] = 255;
     }
-    var S = [grid(0), grid(1), grid(2)];
+    fillHoles(small, hole, sw, sh);
+    var f = new Float32Array(sw * sh * 3);
+    for (i = 0; i < sw * sh; i++) { f[i * 3] = small[i * 4]; f[i * 3 + 1] = small[i * 4 + 1]; f[i * 3 + 2] = small[i * 4 + 2]; }
+    for (var pass = 0; pass < 4; pass++) {
+      var g0 = f.slice();
+      for (var y = 0; y < sh; y++) for (var x = 0; x < sw; x++) for (var c = 0; c < 3; c++) {
+        var sum = 0, n = 0; for (var dy = -1; dy <= 1; dy++) for (var dx = -1; dx <= 1; dx++) { var X = x + dx, Y = y + dy; if (X >= 0 && Y >= 0 && X < sw && Y < sh) { var w = (dx || dy) ? 1 : 2; sum += g0[(Y * sw + X) * 3 + c] * w; n += w; } }
+        f[(y * sw + x) * 3 + c] = sum / n;
+      }
+    }
     for (var py = 0; py < H; py++) {
-      var gy = Math.min(gh - 1.001, Math.max(0, py / chh - .5)), y0 = Math.floor(gy), fy = gy - y0;
+      var gy = Math.min(sh - 1.001, Math.max(0, py / ch - .5)), y0 = Math.floor(gy), fy = gy - y0;
       for (var px = 0; px < W; px++) {
-        var gx = Math.min(gw - 1.001, Math.max(0, px / cw - .5)), x0 = Math.floor(gx), fx = gx - x0, j = (py * W + px) * 4;
-        for (var c = 0; c < 3; c++) {
-          var sm2 = S[c], v = (sm2[y0 * gw + x0] * (1 - fx) + sm2[y0 * gw + x0 + 1] * fx) * (1 - fy) + (sm2[(y0 + 1) * gw + x0] * (1 - fx) + sm2[(y0 + 1) * gw + x0 + 1] * fx) * fy;
-          d[j + c] = Math.min(255, d[j + c] * Math.min(2.2, 248 / Math.max(60, v)));
+        var gx = Math.min(sw - 1.001, Math.max(0, px / cw - .5)), x0 = Math.floor(gx), fx = gx - x0, q = (py * W + px) * 4;
+        var a00 = (y0 * sw + x0) * 3, a10 = a00 + 3, a01 = a00 + sw * 3, a11 = a01 + 3;
+        for (var cc = 0; cc < 3; cc++) {
+          var v = (f[a00 + cc] * (1 - fx) + f[a10 + cc] * fx) * (1 - fy) + (f[a01 + cc] * (1 - fx) + f[a11 + cc] * fx) * fy;
+          var gain = Math.min(2.6, 250 / Math.max(50, v)); gain = 1 + (gain - 1) * strength;
+          d[q + cc] = Math.min(255, d[q + cc] * gain);
         }
       }
     }
   }
-  function vivid(img, k) {
+  function bright(img, b) {
+    if (!b) return; var gm = Math.pow(2, -b / 40), lut = new Uint8ClampedArray(256);
+    for (var i = 0; i < 256; i++) lut[i] = 255 * Math.pow(i / 255, gm);
+    var d = img.data; for (var j = 0; j < d.length; j += 4) { d[j] = lut[d[j]]; d[j + 1] = lut[d[j + 1]]; d[j + 2] = lut[d[j + 2]]; }
+  }
+  function vivid(img, k, wh) {
     var d = img.data;
     for (var i = 0; i < d.length; i += 4) {
       var r = d[i], g = d[i + 1], b = d[i + 2], l = .299 * r + .587 * g + .114 * b, sat = Math.max(r, g, b) - Math.min(r, g, b);
       var kk = 1 + (k - 1) * Math.min(1, Math.max(0, (sat - 12) / 30));
       r = l + (r - l) * kk; g = l + (g - l) * kk; b = l + (b - l) * kk;
-      if (sat < 30 && l > 205) { var t = Math.min(1, (l - 205) / 35); t = t * t * (3 - 2 * t) * (1 - sat / 30); r += (255 - r) * t; g += (255 - g) * t; b += (255 - b) * t; }
+      if (wh > 0 && sat < 30 && l > 205) { var t = Math.min(1, (l - 205) / 35); t = t * t * (3 - 2 * t) * (1 - sat / 30) * wh; r += (255 - r) * t; g += (255 - g) * t; b += (255 - b) * t; }
       d[i] = Math.max(0, Math.min(255, r)); d[i + 1] = Math.max(0, Math.min(255, g)); d[i + 2] = Math.max(0, Math.min(255, b));
     }
   }
@@ -286,9 +294,13 @@
     }
     var key = JSON.stringify(p) + (useLine ? st.pick.file : "");
     if (!ptsUsed || ptsUsed.key !== key) ptsUsed = { key: key, pts: useLine ? refine(p) : p };
-    var img = warp(st.img, ptsUsed.pts, W, H);
-    if ($("oShade").checked) shade(img);
-    if ($("oVivid").checked) vivid(img, 1.18);
+    var wkey = ptsUsed.key + "|" + JSON.stringify(ptsUsed.pts) + "|" + W + "x" + H, img;
+    if (st.wc && st.wc.key === wkey) img = new ImageData(new Uint8ClampedArray(st.wc.data.data), W, H);
+    else { img = warp(st.img, ptsUsed.pts, W, H); st.wc = { key: wkey, data: new ImageData(new Uint8ClampedArray(img.data), W, H) }; }
+    var A = st.adj;
+    shade(img, A.s / 100);
+    bright(img, A.b);
+    vivid(img, A.c / 100, A.s / 100);
     var c = document.createElement("canvas"); c.width = W; c.height = H; var x = c.getContext("2d");
     if (useLine && $("oLine").checked) {
       var lm = lineMap(W, H, 0), hole = new Uint8Array(W * H), rad = Math.max(2, Math.round(W / 420));
@@ -306,7 +318,7 @@
   }
 
   /* ---------- 文字と枠 ---------- */
-  st.texts = []; st.sel = -1; st.frame = "none"; st.shape = "photo";
+  st.texts = []; st.sel = -1; st.frame = "none"; st.shape = "photo"; st.adj = { b: 0, s: 100, c: 118 };
   var TFONT = '"Hiragino Maru Gothic ProN","Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,sans-serif';
   var COLS = ["#222222", "#5A3A22", "#C8612A", "#D7262E", "#2F6FB5", "#3C8A4E", "#FFFFFF"];
   function frameM(W) { return st.frame === "gaku" ? Math.round(W * .075) : st.frame === "thin" ? Math.round(W * .035) : 0; }
@@ -347,7 +359,10 @@
   }
   function redraw() { if (viewAfter) show(true); }
   $("tA").onclick = function () { show(true); }; $("tB").onclick = function () { show(false); };
-  ["oLine", "oShade", "oVivid"].forEach(function (id) { $(id).onchange = function () { busy(function () { build(); show(true); }); }; });
+  $("oLine").onchange = function () { busy(function () { build(); show(true); }); };
+  var adjT = null;
+  [["aB", "b"], ["aS", "s"], ["aC", "c"]].forEach(function (z) { $(z[0]).value = st.adj[z[1]]; $(z[0]).oninput = function () { st.adj[z[1]] = +this.value; clearTimeout(adjT); adjT = setTimeout(function () { build(); show(true); }, 120); }; });
+  $("aR").onclick = function () { st.adj = { b: 0, s: 100, c: 118 }; $("aB").value = 0; $("aS").value = 100; $("aC").value = 118; busy(function () { build(); show(true); }); };
   function busy(fn) { $("outw").classList.add("busy"); setTimeout(function () { try { fn(); } finally { $("outw").classList.remove("busy"); } }, 40); }
   function today() { var d = new Date(); return d.getFullYear() + "年" + (d.getMonth() + 1) + "月" + d.getDate() + "日"; }
   document.querySelectorAll("[data-add]").forEach(function (b) {
