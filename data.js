@@ -2108,4 +2108,5 @@ window.NURIE_LIST = [
   { season: "夏", genre: "人物", title: "雨の日の少女とカエル", diff: "中級", file: "shojo_kasa_chu.png", sample: "shojo_kasa_chu_sample.jpg", added: "2026-12", date: "2026-12-14", desc: "雨合羽に長靴の少女が、傘をさしてカエルをのぞきこむ。あじさいも。", pre: 1, open: "2026-12-14", v: "1796398460412" },
   { season: "夏", genre: "人物", title: "さくらんぼの少女", diff: "中級", file: "shojo_sakuranbo_chu.png", sample: "shojo_sakuranbo_chu_sample.jpg", added: "2026-12", date: "2026-12-14", desc: "エプロンドレスの少女が、さくらんぼのかごを抱えてひと房を見せる。", pre: 1, open: "2026-12-14", v: "1796398460413" },
   { season: "秋", genre: "人物", title: "お月見の少女", diff: "中級", file: "shojo_tsuki_chu.png", sample: "shojo_tsuki_chu_sample.jpg", added: "2026-12", date: "2026-12-14", desc: "浴衣の少女が、すすきとお月見団子を運ぶ。背景なしで塗りやすい。", pre: 1, open: "2026-12-14", v: "1796398460414" },
+  { season: "通年", genre: "乗り物", title: "豪華客船の出航", diff: "上級", file: "cruise_jo.png", sample: "cruise_jo_sample.jpg", added: "2026-12", date: "2026-12-08", desc: "白い大型客船が港を出ていく。タグボートと灯台、カモメと街並み。", pre: 1, open: "2026-12-08", v: "1796520666802" },
 ];
