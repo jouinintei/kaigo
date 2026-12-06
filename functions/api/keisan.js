@@ -1,0 +1,121 @@
+const FILE_PATH = "data/keisan-shared.json";
+const KEEP = 40;
+const GAP_MS = 10 * 60 * 1000;
+
+const LV = {
+  as: ["1", "21", "2", "32", "3", "43", "4", "mx"],
+  a: ["1", "21", "2", "3", "4"],
+  s: ["21", "2", "3", "4"],
+  m: ["99", "21", "22"],
+  d: ["99", "21", "31"]
+};
+const PAIR = { "1": [1, 1], "21": [2, 1], "2": [2, 2], "32": [3, 2], "3": [3, 3], "43": [4, 3], "4": [4, 4] };
+const NAME = { "1": "1桁", "21": "2桁と1桁", "2": "2桁", "32": "3桁と2桁", "3": "3桁", "43": "4桁と3桁", "4": "4桁", "mx": "いろいろな桁" };
+const OPN = { as: "たし算・ひき算", a: "たし算", s: "ひき算", m: "かけ算", d: "わり算" };
+
+function title(op, lv) {
+  if (op === "m") return lv === "99" ? "九九のかけ算" : (lv === "21" ? "2桁×1桁" : "2桁×2桁") + "のかけ算";
+  if (op === "d") return lv === "99" ? "九九の範囲のわり算" : (lv === "21" ? "2桁÷1桁" : "3桁÷1桁") + "のわり算";
+  return NAME[lv] + "の" + OPN[op];
+}
+const nd = n => String(n).length;
+const inR = (n, lo, hi) => n >= lo && n <= hi;
+
+function okQ(op, lv, t) {
+  const m = /^([1-9]\d{0,3}) ([+−×÷]) ([1-9]\d{0,3}) =$/.exec(t);
+  if (!m) return false;
+  const a = +m[1], o = m[2], b = +m[3];
+  if (op === "as" || op === "a" || op === "s") {
+    if (op === "a" && o !== "+") return false;
+    if (op === "s" && o !== "−") return false;
+    if (o !== "+" && o !== "−") return false;
+    if (o === "−" && a - b <= 0) return false;
+    if (lv === "mx") return nd(a) <= 4 && nd(b) <= 4;
+    const p = PAIR[lv];
+    if (o === "−") return nd(a) === Math.max(p[0], p[1]) && nd(b) === Math.min(p[0], p[1]);
+    return [nd(a), nd(b)].sort().join() === [p[0], p[1]].sort().join();
+  }
+  if (op === "m") {
+    if (o !== "×") return false;
+    if (lv === "99") return inR(a, 2, 9) && inR(b, 2, 9);
+    if (lv === "21") return inR(a, 11, 99) && inR(b, 2, 9);
+    return inR(a, 11, 99) && inR(b, 11, 99);
+  }
+  if (op === "d") {
+    if (o !== "÷" || !inR(b, 2, 9) || a % b) return false;
+    const q = a / b;
+    if (q < 2) return false;
+    if (lv === "99") return q <= 9;
+    if (lv === "21") return inR(a, 10, 99);
+    return inR(a, 100, 999);
+  }
+  return false;
+}
+
+const cleanRepo = r => String(r || "").replace(/^https?:\/\/github\.com\//, "").replace(/\.git$/, "").replace(/^\/+|\/+$/g, "");
+const ghHeaders = env => ({
+  "Authorization": "Bearer " + String(env.GITHUB_TOKEN || "").trim(),
+  "Accept": "application/vnd.github+json",
+  "User-Agent": "rekupuri-keisan-fn",
+  "X-GitHub-Api-Version": "2022-11-28"
+});
+function b64enc(str) { let bin = ""; new TextEncoder().encode(str).forEach(b => { bin += String.fromCharCode(b); }); return btoa(bin); }
+function b64dec(b64) { const bin = atob(String(b64).replace(/\n/g, "")); const a = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) a[i] = bin.charCodeAt(i); return new TextDecoder().decode(a); }
+async function ghRead(env) {
+  const r = await fetch("https://api.github.com/repos/" + cleanRepo(env.MEMBER_REPO) + "/contents/" + FILE_PATH, { headers: ghHeaders(env) });
+  if (r.status === 404) return { sha: null, items: [] };
+  if (!r.ok) throw new Error("gh_get_" + r.status);
+  const j = await r.json();
+  let items = [];
+  try { items = JSON.parse(b64dec(j.content || "")); } catch (e) {}
+  return { sha: j.sha, items: Array.isArray(items) ? items : [] };
+}
+function ghWrite(env, sha, items) {
+  const body = { message: "計算プリント投稿", content: b64enc(JSON.stringify(items)) };
+  if (sha) body.sha = sha;
+  return fetch("https://api.github.com/repos/" + cleanRepo(env.MEMBER_REPO) + "/contents/" + FILE_PATH, {
+    method: "PUT", headers: Object.assign(ghHeaders(env), { "Content-Type": "application/json" }), body: JSON.stringify(body)
+  });
+}
+const json = (obj, status, cache) => new Response(JSON.stringify(obj), {
+  status: status || 200,
+  headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": cache || "no-store", "X-Robots-Tag": "noindex" }
+});
+const pub = it => ({ id: it.id, t: it.t, op: it.op, lv: it.lv, ct: it.ct, ti: it.ti, qs: it.qs });
+
+export async function onRequest({ request, env }) {
+  if (!env || !env.GITHUB_TOKEN || !env.MEMBER_REPO) return json({ ok: false, error: "config" }, 500);
+  if (request.method === "GET") {
+    try {
+      const items = (await ghRead(env)).items.slice().reverse().map(pub);
+      return json({ ok: true, items }, 200, "public, max-age=60");
+    } catch (e) { return json({ ok: false, items: [] }, 200, "no-store"); }
+  }
+  if (request.method !== "POST") return json({ ok: false, error: "method" }, 405);
+
+  let b = null;
+  try { b = await request.json(); } catch (e) {}
+  if (!b) return json({ ok: false }, 400);
+  const op = String(b.op || ""), lv = String(b.lv || ""), ct = +b.ct;
+  if (!LV[op] || !LV[op].includes(lv) || (ct !== 10 && ct !== 20)) return json({ ok: false, error: "kind" }, 400);
+  if (!Array.isArray(b.qs) || b.qs.length !== ct) return json({ ok: false, error: "count" }, 400);
+  const qs = b.qs.map(x => String(x).slice(0, 20));
+  if (new Set(qs).size !== qs.length || !qs.every(t => okQ(op, lv, t))) return json({ ok: false, error: "q" }, 400);
+  const did = String(b.did || "").replace(/[^a-z0-9]/gi, "").slice(0, 16) || "unknown";
+  const now = Date.now();
+
+  for (let i = 0; i < 3; i++) {
+    try {
+      const cur = await ghRead(env);
+      const key = qs.join("|");
+      if (cur.items.some(x => x.qs && x.qs.join("|") === key)) return json({ ok: true, added: false });
+      if (did !== "unknown" && cur.items.some(x => x.d === did && now - Date.parse(x.t) < GAP_MS)) return json({ ok: true, added: false });
+      cur.items.push({ id: now.toString(36) + Math.random().toString(36).slice(2, 5), t: new Date(now).toISOString(), op, lv, ct, ti: title(op, lv), qs, d: did });
+      if (cur.items.length > KEEP) cur.items.splice(0, cur.items.length - KEEP);
+      const r = await ghWrite(env, cur.sha, cur.items);
+      if (r.ok) return json({ ok: true, added: true });
+      if (r.status !== 409 && r.status !== 422) break;
+    } catch (e) { break; }
+  }
+  return json({ ok: false }, 500);
+}
