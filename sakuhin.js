@@ -318,7 +318,10 @@
       var dn = 0, nn = 0; for (var a = -1; a <= 1; a++) for (var b = -1; b <= 1; b++) { var X = gx + b, Y = gy + a; if (X >= 0 && Y >= 0 && X < sw && Y < sh) { dn += dens[Y * sw + X]; nn++; } }
       dn /= nn; if (dn < .35) continue;
       j = (py * W + px) * 4; var r = d[j], g = d[j + 1], bb = d[j + 2], mx2 = Math.max(r, g, bb), mn2 = Math.min(r, g, bb), sat = mx2 - mn2, lum = (r + g + bb) / 3;
-      var rr = ref[kk * 4], rg = ref[kk * 4 + 1], rb = ref[kk * 4 + 2], rsat = Math.max(rr, rg, rb) - Math.min(rr, rg, rb), rlum = (rr + rg + rb) / 3;
+      // 区画の色を、となりの区画となめらかにつなぐ（そのまま使うと四角い跡が出る）
+      var fx = Math.max(0, Math.min(sw - 1, px / cs - .5)), fy = Math.max(0, Math.min(sh - 1, py / cs - .5)), ax = Math.floor(fx), ay = Math.floor(fy), bx = Math.min(sw - 1, ax + 1), by2 = Math.min(sh - 1, ay + 1), tx = fx - ax, ty = fy - ay;
+      var q0 = (ay * sw + ax) * 4, q1 = (ay * sw + bx) * 4, q2 = (by2 * sw + ax) * 4, q3 = (by2 * sw + bx) * 4, w0 = (1 - tx) * (1 - ty), w1 = tx * (1 - ty), w2 = (1 - tx) * ty, w3 = tx * ty;
+      var rr = ref[q0] * w0 + ref[q1] * w1 + ref[q2] * w2 + ref[q3] * w3, rg = ref[q0 + 1] * w0 + ref[q1 + 1] * w1 + ref[q2 + 1] * w2 + ref[q3 + 1] * w3, rb = ref[q0 + 2] * w0 + ref[q1 + 2] * w1 + ref[q2 + 2] * w2 + ref[q3 + 2] * w3, rsat = Math.max(rr, rg, rb) - Math.min(rr, rg, rb), rlum = (rr + rg + rb) / 3;
       if (rsat < 50 || lum < rlum + 6 || sat > rsat * .85) continue;
       if (sat < 6 && lum > 245 && dn < .6) continue; // 塗り残しの白はそのまま
       var t = Math.min(1, (rsat * .85 - sat) / (rsat * .55)) * Math.min(1, (lum - rlum) / 40) * Math.min(1, (dn - .35) / .25) * strength;
@@ -495,10 +498,10 @@
       ld = placeLine(ptsUsed.pts, p, W, H); if (!st.noMesh) ld = meshAlign(ld, img, W, H);
       for (i = 0; i < W * H; i++) lineMask[i] = ld.data[i * 4] < 170 ? 1 : 0;
     }
-    if (!useLine) cleanEdges(img);
+    cleanEdges(img);
     shade(img, A.s / 100);
-    deglare(img, A.g / 100);
-    despeckle(img, A.g / 100);
+    // 線画があるときは、線で囲まれた場所ごとに埋める glareFill だけで十分（区画ごとの処理は色が隣にはみ出す）
+    if (!useLine) { deglare(img, A.g / 100); despeckle(img, A.g / 100); }
     if (!useLine) { var d0 = img.data; for (i = 0; i < W * H; i++) { var j = i * 4, mx = Math.max(d0[j], d0[j + 1], d0[j + 2]), mn = Math.min(d0[j], d0[j + 1], d0[j + 2]); lineMask[i] = mx < 125 && mx - mn < 75 ? 1 : 0; } lineMask = dilate(lineMask, W, H, 1); }
     glareFill(img, lineMask, A.g / 100);
     bright(img, A.b);
@@ -579,6 +582,8 @@
     if (!st.lineSrc || st.lineSrc.key !== st.pick.file) {
       var k = Math.min(1, 2400 / Math.max(R.w, R.h)), lc = document.createElement("canvas"); lc.width = Math.round(R.w * k); lc.height = Math.round(R.h * k);
       var lx = lc.getContext("2d"); lx.fillStyle = "#fff"; lx.fillRect(0, 0, lc.width, lc.height); lx.drawImage(st.line, R.x, R.y, R.w, R.h, 0, 0, lc.width, lc.height);
+      // 塗り絵の外枠の線は消す（写真に合わせてずらすと、ふちに枠の線が出てしまうため）
+      var bm = Math.round(Math.max(lc.width, lc.height) * .018); lx.fillRect(0, 0, lc.width, bm); lx.fillRect(0, lc.height - bm, lc.width, bm); lx.fillRect(0, 0, bm, lc.height); lx.fillRect(lc.width - bm, 0, bm, lc.height);
       st.lineSrc = { key: st.pick.file, c: lc };
     }
     var c = st.lineSrc.c, lw = c.width, lh = c.height, sd = c.getContext("2d").getImageData(0, 0, lw, lh).data;
