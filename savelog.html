@@ -479,6 +479,7 @@
 </div>
 
 <script>document.write('<script src="data.js?t=' + Date.now() + '"><\/script>');</script>
+<script src="/nougen.js?v=6"></script>
 <script>
 (function(){
   "use strict";
@@ -523,7 +524,29 @@
     });
   })();
 
-  function info(file){ return INFO[file] || null; }
+  var KS_OP = { as: "たし算・ひき算", a: "たし算", s: "ひき算", m: "かけ算", d: "わり算", mk: "虫食い算" };
+  var KS_LV = { "1": "1桁", "21": "2桁と1桁", "2": "2桁", "32": "3桁と2桁", "3": "3桁", "43": "4桁と3桁", "4": "4桁", "mx": "いろいろな桁" };
+  function genInfo(f){
+    var p = f.split(":");
+    if (p[1] === "ng") {
+      var o = p[4] === "-" ? "" : p[4], t = "脳トレ";
+      try { if (window.NG) t = NG.describe(p[2], p[3], o); } catch(e){}
+      return { file: f, gen: "ng", t: p[2], lv: p[3], o: o, title: "【つくる】" + t, kind: "脳トレ", genre: "自動作成" };
+    }
+    var op = p[2], lv = p[3], lvn = op === "mk" ? ({ "1": "初級", "2": "中級", "3": "上級" })[lv] : op === "m" ? ({ "99": "九九", "21": "2桁×1桁", "22": "2桁×2桁" })[lv] : op === "d" ? ({ "99": "九九の範囲", "21": "2桁÷1桁", "31": "3桁÷1桁" })[lv] : KS_LV[lv];
+    return { file: f, gen: "ks", op: op, title: "【つくる】" + (KS_OP[op] || "計算") + "（" + (lvn || lv) + "・" + p[4] + "問）", kind: "脳トレ", genre: "自動作成" };
+  }
+  function info(file){ if (typeof file === "string" && file.indexOf("gen:") === 0) return INFO[file] || (INFO[file] = genInfo(file)); return INFO[file] || null; }
+  function genThumb(f, sd){
+    var it = info(f);
+    if (it.gen === "ks") return '<img class="thumb" src="/' + (it.op === "mk" ? "keisan-mk-thumb.jpg" : "keisan-thumb.jpg") + '" alt="" loading="lazy">';
+    return '<canvas class="thumb gth" data-t="' + esc(it.t) + '" data-lv="' + esc(it.lv) + '" data-o="' + esc(it.o) + '" data-sd="' + esc(sd || "20261206") + '"></canvas>';
+  }
+  function drawGenThumbs(){
+    var cs = document.querySelectorAll("canvas.gth:not([data-done])"); if (!cs.length || !window.NG) return;
+    NG.ready().then(function(){ cs.forEach(function(c){ try { c.setAttribute("data-done", "1"); NG.draw(c, { t: c.dataset.t, lv: c.dataset.lv, o: c.dataset.o, seed: +c.dataset.sd || 1, ans: false, scale: .08 }); } catch(e){} }); });
+  }
+  setInterval(drawGenThumbs, 1500);
   function kindOf(it){ return (it && it.kind) ? it.kind : "塗り絵"; }
 
   /* ---------- 画像フォルダの自動判定 ---------- */
@@ -1108,7 +1131,7 @@
       if (it && it.genre)  tags.push('<span class="tag">' + it.genre + '</span>');
       if (it && it.diff)   tags.push('<span class="tag">' + it.diff + '</span>');
       var pos = i === 0 ? "g" : i === 1 ? "s" : i === 2 ? "b" : "";
-      var thumb = (imgDir === null)
+      var thumb = String(f).indexOf("gen:") === 0 ? genThumb(f) : (imgDir === null)
         ? '<div class="thumb none">🖼</div>'
         : '<img class="thumb" src="' + imgDir + encodeURIComponent(f) + vq(f) + '" alt="" loading="lazy" onerror="this.style.visibility=\'hidden\'">';
       var dev = rankPeriod === 0 ? "" : '<span>' + devN(f) + '台</span>';
@@ -1125,6 +1148,10 @@
   }
   function howFound(e){
     var s = e.s;
+    if (String(e.f).indexOf("gen:") === 0) {
+      var w = e.c && e.c.lp === "minna" ? "「みんなが作った」から" : "つくる画面で作って";
+      return w + (s === "print" ? "印刷" : "保存") + (e.c && e.c.sd ? "（問題番号 " + e.c.sd + "）" : "");
+    }
     if (!s) return "経緯の記録なし（記録を始める前の保存）";
     if (s === "osusume") return "おすすめ塗り絵から開いて保存";
     if (s === "nita") return "似た塗り絵から開いて保存";
@@ -1192,7 +1219,7 @@
   var SORT_JA = { "new": "新着順", pop: "人気順", rand: "ランダム" };
   function srcLabel(s, o){ var b = SRC_SHORT[s] || s; return (o && SORT_JA[o]) ? b + "（" + SORT_JA[o] + "）" : b; }
   var SRC_SHORT = {
-    top: "トップから", lp: "特集ページから", list: "一覧から", osusume: "おすすめから", nita: "似た塗り絵から", rank: "ランキングから",
+    gen: "つくる画面", top: "トップから", lp: "特集ページから", list: "一覧から", osusume: "おすすめから", nita: "似た塗り絵から", rank: "ランキングから",
     fav: "お気に入りから", bulk: "まとめて保存", noutore: "脳トレ一覧から", calendar: "カレンダーから", wall: "壁紙作りから", hame: "カレンダーにはめ込み"
   };
   document.getElementById("rankSeg").addEventListener("click", function(e){
@@ -1359,7 +1386,7 @@
       var ttl = it ? it.title : x.f;
       var sub = [kindOf(it)];
       if (it && it.diff) sub.push(it.diff);
-      var thumb = (imgDir === null)
+      var thumb = String(x.f).indexOf("gen:") === 0 ? genThumb(x.f) : (imgDir === null)
         ? '<div class="thumb none">🖼</div>'
         : '<img class="thumb" src="' + imgDir + encodeURIComponent(x.f) + vq(x.f) + '" alt="" loading="lazy" onerror="this.style.visibility=\'hidden\'">';
       var when = x.t ? fmtMD(dayKey(x.t)) : "";
@@ -1562,7 +1589,7 @@
         var pv = lv ? prevVisit(e.d, k) : null;
         if (pv) tags.push('<span class="tag prev">前回 ' + fmtMD(pv.day) + (pv.gap === 1 ? "（昨日）" : "（" + pv.gap + "日ぶり）") + '</span>');
       }
-      var thumb = (imgDir === null)
+      var thumb = String(e.f).indexOf("gen:") === 0 ? genThumb(e.f, e.c && e.c.sd) : (imgDir === null)
         ? '<div class="thumb none">🖼</div>'
         : '<img class="thumb" src="'+imgDir+encodeURIComponent(e.f)+vq(e.f)+'" alt="" loading="lazy" onerror="this.style.visibility=\'hidden\'">';
       if (e.c && e.c.hm){

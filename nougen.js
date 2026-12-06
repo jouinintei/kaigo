@@ -458,6 +458,11 @@
     return o;
   }
   function optStr(t, o) { return (t.opts || []).map(function (g) { return (o && o[g.id]) || g.items[0].id; }).join("-"); }
+  function describe(tid, lid, os) {
+    var t = type(tid), l = lvOf(t, lid), o = opt(t, os), parts = [(tid === "juu" ? "マス" : "難しさ") + "：" + l.name];
+    (t.opts || []).forEach(function (g) { var it = g.items.find(function (i) { return i.id === o[g.id]; }); parts.push(g.name + "：" + (it ? it.name : "")); });
+    return t.name + "（" + parts.join("・") + "）";
+  }
   function title(tid, lid, os) { var t = type(tid), l = lvOf(t, lid); return t.tt ? t.tt(l, opt(t, os)) : t.name + "（" + l.name + "）"; }
   function make(tid, lid, seed, os) { var t = type(tid); return t.gen(lvOf(t, lid).id, rng(seed), opt(t, os)); }
   function draw(cv, o) {
@@ -475,5 +480,5 @@
       return d;
     });
   }
-  window.NG = { TYPES: TYPES, type: type, title: title, make: make, opt: opt, optStr: optStr, draw: draw, pdf: pdf, ready: ready, rng: rng, _: { sdkSolve: sdkSolve, mazePath: mazePath, juuPairs: juuPairs } };
+  window.NG = { TYPES: TYPES, type: type, title: title, describe: describe, make: make, opt: opt, optStr: optStr, draw: draw, pdf: pdf, ready: ready, rng: rng, _: { sdkSolve: sdkSolve, mazePath: mazePath, juuPairs: juuPairs } };
 })();

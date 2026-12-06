@@ -148,7 +148,7 @@ function gen(){if(curOp().id==="mk"){st.ct=10;var ops=[],L=MKOPS[st.lv]||MKOPS["
  var f=curLv().f,seen={},qs=[],g=0;while(qs.length<st.ct&&g<2000){g++;var q=f();if(seen[q.t])continue;seen[q.t]=1;qs.push(q);}st.qs=qs;}
 
 var cv=document.getElementById("cv");
-function cur(){return{title:title(),ct:st.ct,qs:st.qs.map(function(q){return q.t;}),ans:st.ans};}
+function cur(){return{op:st.op,lv:st.lv,title:title(),ct:st.ct,qs:st.qs.map(function(q){return q.t;}),ans:st.ans};}
 function render(){RKK.draw(cv,cur());}
 function chips(el,items,cur0,on){el.innerHTML="";items.forEach(function(it){var b=document.createElement("button");b.type="button";b.setAttribute("aria-pressed",String(it.id===cur0));b.innerHTML=it.name+(it.d||it.s?"<small>"+(it.d||it.s)+"</small>":"");b.onclick=function(){on(it.id);};el.appendChild(b);});}
 function ui(){
@@ -170,8 +170,9 @@ var posted={};
 function share(){if(!PROD||st.view)return;var o=cur(),k=o.qs.join("|");if(posted[k])return;posted[k]=1;
  try{fetch("/api/keisan",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({op:st.op,lv:st.lv,ct:st.ct,qs:o.qs,did:did()}),keepalive:true}).then(function(r){return r.json();}).then(function(j){if(j&&j.added)setTimeout(loadMinna,1500);}).catch(function(){});}catch(e){}}
 function fname(o){return "計算プリント_"+o.title+".pdf";}
-function savePdf(o,own){RKK.pdf(o).then(function(d){d.save(fname(o));toast("問題と答えをPDFで保存しました");if(own)share();}).catch(function(){toast("PDFを作れませんでした。時間をおいて試してください");});}
-function printPdf(o,own){var w=window.open("","_blank");if(w)w.document.write('<p style="font:16px sans-serif;padding:24px">印刷用のPDFを作成しています…</p>');RKK.pdf(o).then(function(d){d.autoPrint();var u=d.output("bloburl");if(w)w.location.href=u;else location.href=u;if(own)share();}).catch(function(){if(w)w.close();toast("印刷用のPDFを作れませんでした");});}
+function glog(o,pr){try{if(window.RK&&RK.logSave&&o.op)RK.logSave("gen:ks:"+o.op+":"+o.lv+":"+o.ct,pr?"print":"gen",{lp:o.minna?"minna":"make"});}catch(e){}}
+function savePdf(o,own){RKK.pdf(o).then(function(d){d.save(fname(o));glog(o,false);toast("問題と答えをPDFで保存しました");if(own)share();}).catch(function(){toast("PDFを作れませんでした。時間をおいて試してください");});}
+function printPdf(o,own){var w=window.open("","_blank");if(w)w.document.write('<p style="font:16px sans-serif;padding:24px">印刷用のPDFを作成しています…</p>');RKK.pdf(o).then(function(d){d.autoPrint();var u=d.output("bloburl");if(w)w.location.href=u;else location.href=u;glog(o,true);if(own)share();}).catch(function(){if(w)w.close();toast("印刷用のPDFを作れませんでした");});}
 document.getElementById("save").onclick=function(){savePdf(cur(),true);};
 document.getElementById("prt").onclick=function(){printPdf(cur(),true);};
 
@@ -184,7 +185,7 @@ function showMinna(){LG=grp0();var g=document.getElementById("mgrid"),c=document
  g.innerHTML="";RKK.ready().then(function(){L.forEach(function(it,i){var a=document.createElement("article");a.className="mc";
   a.innerHTML='<button type="button" class="mth" aria-label="'+it.ti+'を表示"><canvas></canvas></button><div class="mtt"><b>'+it.ti+'</b><span>'+it.ct+'問 ・ '+ago(it.t)+'</span></div><div class="mac"><button type="button" class="btn p" data-s>保存する</button><button type="button" class="btn" data-p>印刷する</button></div>';
   var o={title:it.ti,ct:it.ct,qs:it.qs,ans:false,scale:.22};RKK.draw(a.querySelector("canvas"),o);
-  var full={title:it.ti,ct:it.ct,qs:it.qs};
+  var full={op:it.op,lv:it.lv,title:it.ti,ct:it.ct,qs:it.qs,minna:1};
   a.querySelector(".mth").onclick=function(){st.view=full;tab(false);RKK.draw(cv,{title:it.ti,ct:it.ct,qs:it.qs,ans:false});window.scrollTo({top:document.querySelector(".kg").offsetTop-80,behavior:"smooth"});};
   a.querySelector("[data-s]").onclick=function(){savePdf(full,false);};
   a.querySelector("[data-p]").onclick=function(){printPdf(full,false);};

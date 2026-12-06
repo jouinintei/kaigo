@@ -75,7 +75,7 @@
 </main>
 <div id="ft"></div>
 <script src="/rk.js?v=1795521490"></script>
-<script src="/nougen.js?v=5"></script>
+<script src="/nougen.js?v=6"></script>
 <script>
 (function(){
 if(!window.RK_EMBED)try{document.getElementById("hd").innerHTML=RK.header("noutore");document.getElementById("ft").innerHTML=RK.footer("noutore");}catch(e){}
@@ -105,8 +105,9 @@ function did(){var id="";try{id=localStorage.getItem("rekupuri_did")||"";}catch(
 var posted={};
 function share(o){if(!PROD)return;var k=o.t+o.lv+(o.o||"")+o.seed;if(posted[k])return;posted[k]=1;try{fetch("/api/nougen",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({t:o.t,lv:o.lv,o:o.o||"",s:o.seed,did:did()}),keepalive:true}).then(function(r){return r.json();}).then(function(j){if(j&&j.added)setTimeout(loadMinna,1500);}).catch(function(){});}catch(e){}}
 function fname(o){return NG.title(o.t,o.lv,o.o)+".pdf";}
-function savePdf(o,own){NG.pdf(o).then(function(d){d.save(fname(o));toast(NG.type(o.t).noAns?"PDFで保存しました":"問題と答えをPDFで保存しました");if(own)share(o);}).catch(function(){toast("PDFを作れませんでした。時間をおいて試してください");});}
-function printPdf(o,own){var w=window.open("","_blank");if(w)w.document.write('<p style="font:16px sans-serif;padding:24px">印刷用のPDFを作成しています…</p>');NG.pdf(o).then(function(d){d.autoPrint();var u=d.output("bloburl");if(w)w.location.href=u;else location.href=u;if(own)share(o);}).catch(function(){if(w)w.close();toast("印刷用のPDFを作れませんでした");});}
+function glog(o,pr){try{if(window.RK&&RK.logSave)RK.logSave("gen:ng:"+o.t+":"+o.lv+":"+(o.o||"-"),pr?"print":"gen",{sd:String(o.seed),lp:o.minna?"minna":"make"});}catch(e){}}
+function savePdf(o,own){NG.pdf(o).then(function(d){d.save(fname(o));glog(o,false);toast(NG.type(o.t).noAns?"PDFで保存しました":"問題と答えをPDFで保存しました");if(own)share(o);}).catch(function(){toast("PDFを作れませんでした。時間をおいて試してください");});}
+function printPdf(o,own){var w=window.open("","_blank");if(w)w.document.write('<p style="font:16px sans-serif;padding:24px">印刷用のPDFを作成しています…</p>');NG.pdf(o).then(function(d){d.autoPrint();var u=d.output("bloburl");if(w)w.location.href=u;else location.href=u;glog(o,true);if(own)share(o);}).catch(function(){if(w)w.close();toast("印刷用のPDFを作れませんでした");});}
 document.getElementById("save").onclick=function(){savePdf(cur(),!st.view);};
 document.getElementById("prt").onclick=function(){printPdf(cur(),!st.view);};
 var MN=[];
@@ -117,7 +118,7 @@ function showMinna(){LT=st.t;var g=document.getElementById("mgrid"),c=document.g
  g.innerHTML="";NG.ready().then(function(){L.forEach(function(it){var a=document.createElement("article");a.className="mc";var ti=NG.title(it.t,it.lv,it.o);
   a.innerHTML='<button type="button" class="mth"><canvas></canvas></button><div class="mtt"><b></b><span>'+ago(it.t2)+'</span></div><div class="mac"><button type="button" class="btn p" data-s>保存する</button><button type="button" class="btn" data-p>印刷する</button></div>';
   a.querySelector(".mtt b").textContent=ti;a.querySelector(".mth").setAttribute("aria-label",ti+"を表示");
-  var o={t:it.t,lv:it.lv,o:it.o||"",seed:it.s};NG.draw(a.querySelector("canvas"),{t:o.t,lv:o.lv,o:o.o,seed:o.seed,ans:false,scale:.22});
+  var o={t:it.t,lv:it.lv,o:it.o||"",seed:it.s,minna:1};NG.draw(a.querySelector("canvas"),{t:o.t,lv:o.lv,o:o.o,seed:o.seed,ans:false,scale:.22});
   a.querySelector(".mth").onclick=function(){st.view=o;tab(false);window.scrollTo({top:document.querySelector(".kg").offsetTop-80,behavior:"smooth"});};
   a.querySelector("[data-s]").onclick=function(){savePdf(o,false);};a.querySelector("[data-p]").onclick=function(){printPdf(o,false);};
   g.appendChild(a);});});}
