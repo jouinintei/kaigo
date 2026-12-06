@@ -929,7 +929,7 @@ window.NURIE_LIST = [
   { season: "冬", genre: "風物詩", title: "囲炉裏と子供達", diff: "中級", file: "up_1793105430562_24.png", sample: "up_1793105430562_24_sample.jpg", added: "2026-10", date: "2026-10-27", v: "1793105406562" },
   { season: "冬", genre: "風景", title: "雪の里山と村", diff: "上級", file: "up_1793105431562_25.png", sample: "up_1793105431562_25_sample.jpg", added: "2026-10", date: "2026-10-27", v: "1793105406562" },
   { season: "冬", genre: "風物詩", title: "冬のソファ", diff: "中級", file: "up_1793105432562_26.png", sample: "up_1793105432562_26_sample.jpg", added: "2026-10", date: "2026-10-27", v: "1793105406562" },
-  { season: "通年", genre: "動物", title: "フクロウと三日月", diff: "初級", file: "up_1793105433562_27.png", sample: "up_1793105433562_27_sample.jpg", added: "2026-10", date: "2026-10-27", v: "1793105406562" },
+  { season: "通年", genre: "動物", title: "フクロウと三日月", diff: "初級", file: "up_1793105433562_27.png", sample: "up_1793105433562_27_sample.jpg", added: "2026-10", date: "2026-10-27", v: "1796563231997" },
   { season: "冬", genre: "花", title: "花瓶に椿", diff: "中級", file: "up_1793105434562_28.png", sample: "up_1793105434562_28_sample.jpg", added: "2026-10", date: "2026-10-27", v: "1793105406562" },
   { season: "秋", genre: "風景", title: "夕暮れ", diff: "中級", file: "up_1793105435562_29.png", sample: "up_1793105435562_29_sample.jpg", added: "2026-10", date: "2026-10-27", v: "1793105406562" },
   { season: "秋", genre: "行事", title: "酉の市の熊手", diff: "中級", file: "up_1793123177233_1.png", sample: "up_1793123177233_1_sample.jpg", added: "2026-10", date: "2026-10-28", v: "1793130214645" },
