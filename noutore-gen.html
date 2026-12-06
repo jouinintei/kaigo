@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <script src="/entry.js"></script>
+<script src="/embed.js?v=1"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex">
 <title>脳トレをつくる|介護のレクプリ</title>
@@ -74,10 +75,10 @@
 </main>
 <div id="ft"></div>
 <script src="/rk.js?v=1795521490"></script>
-<script src="/nougen.js?v=4"></script>
+<script src="/nougen.js?v=5"></script>
 <script>
 (function(){
-try{document.getElementById("hd").innerHTML=RK.header("noutore");document.getElementById("ft").innerHTML=RK.footer("noutore");}catch(e){}
+if(!window.RK_EMBED)try{document.getElementById("hd").innerHTML=RK.header("noutore");document.getElementById("ft").innerHTML=RK.footer("noutore");}catch(e){}
 var T=NG.TYPES,qp=new URLSearchParams(location.search);
 var newSeed=function(){return 1+Math.floor(Math.random()*2147483000);};
 var st={t:"tenzu",lv:"1",o:"",seed:newSeed(),ans:false,view:null};
@@ -98,7 +99,7 @@ function tab(a){st.ans=a;document.getElementById("tq").setAttribute("aria-presse
 document.getElementById("tq").onclick=function(){tab(false);};
 document.getElementById("ta").onclick=function(){tab(true);};
 document.getElementById("regen").onclick=function(){st.view=null;st.seed=newSeed();render();};
-function toast(m){try{if(window.RK&&RK.toast){RK.toast(m);return;}}catch(e){}alert(m);}
+function toast(m){if(window.RK_TOAST){RK_TOAST(m);return;}try{if(window.RK&&RK.toast){RK.toast(m);return;}}catch(e){}}
 var PROD=/(^|\.)rekupuri\.com$/.test(location.hostname);
 function did(){var id="";try{id=localStorage.getItem("rekupuri_did")||"";}catch(e){}return id;}
 var posted={};

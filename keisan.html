@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <script src="/entry.js"></script>
+<script src="/embed.js?v=1"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex">
 <title>計算プリントをつくる|介護のレクプリ</title>
@@ -77,7 +78,7 @@
 <script src="/keisan-draw.js?v=2"></script>
 <script>
 (function(){
-try{document.getElementById("hd").innerHTML=RK.header("noutore");document.getElementById("ft").innerHTML=RK.footer("noutore");}catch(e){}
+if(!window.RK_EMBED)try{document.getElementById("hd").innerHTML=RK.header("noutore");document.getElementById("ft").innerHTML=RK.footer("noutore");}catch(e){}
 var W=1414,H=2000,SC=2,FONT='"Noto Sans JP","Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,sans-serif';
 var R=function(a,b){return a+Math.floor(Math.random()*(b-a+1));};
 var dg=function(n){return n===1?R(2,9):R(Math.pow(10,n-1),Math.pow(10,n)-1);};
@@ -162,7 +163,7 @@ function tab(a){st.ans=a;document.getElementById("tq").setAttribute("aria-presse
 document.getElementById("tq").onclick=function(){tab(false);};
 document.getElementById("ta").onclick=function(){tab(true);};
 document.getElementById("regen").onclick=function(){st.view=null;gen();render();};
-function toast(m){try{if(window.RK&&RK.toast){RK.toast(m);return;}}catch(e){}var t=document.createElement("div");t.textContent=m;t.style.cssText="position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:#3A2A21;color:#fff;padding:12px 20px;border-radius:10px;font-size:15px;z-index:99";document.body.appendChild(t);setTimeout(function(){t.remove();},3200);}
+function toast(m){if(window.RK_TOAST){RK_TOAST(m);return;}try{if(window.RK&&RK.toast){RK.toast(m);return;}}catch(e){}var t=document.createElement("div");t.textContent=m;t.style.cssText="position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:#3A2A21;color:#fff;padding:12px 20px;border-radius:10px;font-size:15px;z-index:99";document.body.appendChild(t);setTimeout(function(){t.remove();},3200);}
 var PROD=/(^|\.)rekupuri\.com$/.test(location.hostname);
 function did(){var id="";try{id=localStorage.getItem("rekupuri_did")||"";}catch(e){}return id;}
 var posted={};

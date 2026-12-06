@@ -14,7 +14,7 @@
       document.fonts ? Promise.all([
         document.fonts.load('700 48px "Noto Sans JP"', "0123456789時分何円曜日月火水木金土答え点図形迷路数独記号文字探し並びスタートゴール見本大犬木本日目ぬめわれはほ田由末未土士シツソン人入ねパン"),
         document.fonts.load('400 30px "Noto Sans JP"', "0123456789"),
-        document.fonts.load('700 48px "Noto Sans JP"', CHALL + "足した数さがしとなりの向きたてよこななめ組全部あります")
+        document.fonts.load('700 48px "Noto Sans JP"', CHALL + "○●◎△▲□■☆★◇◆「」足した数さがしとなりの向きたてよこななめ組全部あります")
       ]).catch(function () {}) : Promise.resolve()
     ]));
   }
@@ -196,36 +196,39 @@
     });
   }
 
-  /* ---------- 記号かぞえ ---------- */
-  var SHAPES = ["circle", "tri", "square", "star", "dia", "heart"];
-  var SHNAME = { circle: "まる", tri: "さんかく", square: "しかく", star: "ほし", dia: "ひし形", heart: "ハート" };
+  /* ---------- 記号さがし ---------- */
+  var SYM = { circle: "○", dot: "●", dbl: "◎", tri: "△", triF: "▲", square: "□", sqF: "■", star: "☆", starF: "★", dia: "◇", diaF: "◆" };
+  var SYMSET = { "1": [["circle", "tri", "square", "star"], ["circle", "square", "dia", "tri"], ["star", "circle", "tri", "dia"]],
+    "2": [["circle", "dot", "dbl"], ["square", "sqF", "dia"], ["tri", "triF", "star"], ["star", "starF", "dia"]],
+    "3": [["circle", "dot", "dbl", "square", "sqF"], ["star", "starF", "tri", "triF"], ["dia", "diaF", "square", "sqF", "dbl"], ["circle", "dbl", "dia", "diaF"]] };
   function shape(x, k, cx, cy, s) {
+    var fill = /F$|^dot$/.test(k), b = k.replace(/F$/, "");
     x.beginPath();
-    if (k === "circle") x.arc(cx, cy, s * .46, 0, Math.PI * 2);
-    else if (k === "tri") { x.moveTo(cx, cy - s * .5); x.lineTo(cx + s * .5, cy + s * .4); x.lineTo(cx - s * .5, cy + s * .4); x.closePath(); }
-    else if (k === "square") x.rect(cx - s * .42, cy - s * .42, s * .84, s * .84);
-    else if (k === "dia") { x.moveTo(cx, cy - s * .52); x.lineTo(cx + s * .4, cy); x.lineTo(cx, cy + s * .52); x.lineTo(cx - s * .4, cy); x.closePath(); }
-    else if (k === "star") { for (var i = 0; i < 10; i++) { var a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? s * .22 : s * .52; x.lineTo(cx + Math.cos(a) * rr, cy + Math.sin(a) * rr); } x.closePath(); }
-    else if (k === "heart") { var t = s * .5; x.moveTo(cx, cy + t * .85); x.bezierCurveTo(cx - t * 1.3, cy - t * .1, cx - t * .55, cy - t * 1.05, cx, cy - t * .35); x.bezierCurveTo(cx + t * .55, cy - t * 1.05, cx + t * 1.3, cy - t * .1, cx, cy + t * .85); x.closePath(); }
-    x.stroke();
+    if (b === "circle" || b === "dot") x.arc(cx, cy, s * .44, 0, Math.PI * 2);
+    else if (b === "dbl") { x.arc(cx, cy, s * .46, 0, Math.PI * 2); x.moveTo(cx + s * .24, cy); x.arc(cx, cy, s * .24, 0, Math.PI * 2); }
+    else if (b === "tri") { x.moveTo(cx, cy - s * .48); x.lineTo(cx + s * .48, cy + s * .38); x.lineTo(cx - s * .48, cy + s * .38); x.closePath(); }
+    else if (b === "sq" || b === "square") x.rect(cx - s * .4, cy - s * .4, s * .8, s * .8);
+    else if (b === "dia") { x.moveTo(cx, cy - s * .5); x.lineTo(cx + s * .38, cy); x.lineTo(cx, cy + s * .5); x.lineTo(cx - s * .38, cy); x.closePath(); }
+    else if (b === "star") { for (var i = 0; i < 10; i++) { var a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? s * .21 : s * .5; x.lineTo(cx + Math.cos(a) * rr, cy + Math.sin(a) * rr); } x.closePath(); }
+    if (fill) x.fill(); else x.stroke();
   }
   function genKigou(lv, R) {
-    var c = { "1": [6, 6, 3], "2": [8, 8, 4], "3": [10, 9, 5] }[lv], kinds = R.shuffle(SHAPES.slice()).slice(0, c[2]), cells = [];
-    for (var i = 0; i < c[0] * c[1]; i++) cells.push(R.int(0, c[2] - 1));
-    return { cols: c[0], rows: c[1], k: kinds, c: cells };
+    var c = { "1": [8, 10], "2": [10, 12], "3": [10, 13] }[lv], set = R.pick(SYMSET[lv]), tg = R.int(0, set.length - 1), n = c[0] * c[1], cells = [];
+    var want = Math.round(n * (lv === "1" ? .15 : .14));
+    for (var i = 0; i < n; i++) { var v; do { v = R.int(0, set.length - 1); } while (v === tg); cells.push(v); }
+    R.shuffle(Array.from({ length: n }, function (_, i) { return i; })).slice(0, want + R.int(-3, 3)).forEach(function (i) { cells[i] = tg; });
+    return { cols: c[0], rows: c[1], k: set, t: tg, c: cells };
   }
   function drawKigou(x, d, ans) {
-    var areaW = 1200, areaH = 1020, cs = Math.min(areaW / d.cols, areaH / d.rows), ox = (W - cs * d.cols) / 2, oy = 400;
-    x.strokeStyle = "#111"; x.lineWidth = cs > 120 ? 6 : 5;
+    var bw = 1100, cs = Math.min(bw / d.cols, 1380 / d.rows), gw = cs * d.cols, gh = cs * d.rows, ox = (W - gw) / 2, oy = 380;
+    x.strokeStyle = "#111"; x.lineWidth = 4; x.strokeRect(ox - 20, oy - 10, gw + 40, gh + 20);
+    x.fillStyle = "#111"; x.lineWidth = 5;
     d.c.forEach(function (v, i) { shape(x, d.k[v], ox + (i % d.cols + .5) * cs, oy + (Math.floor(i / d.cols) + .5) * cs, cs * .62); });
-    var y0 = oy + cs * d.rows + 90, colW = (W - 200) / 2;
-    d.k.forEach(function (k, j) {
-      var col = j % 2, row = Math.floor(j / 2), X = 100 + col * colW, Y = y0 + row * 130;
-      x.strokeStyle = "#111"; x.lineWidth = 5; shape(x, k, X + 40, Y, 64);
-      x.fillStyle = "#111"; x.font = "700 40px " + FONT; x.textBaseline = "middle"; x.fillText("はいくつ？", X + 100, Y + 2);
-      var n = d.c.filter(function (v) { return v === j; }).length;
-      ansBox(x, X + 330, Y, 170, 96, ans ? n + "こ" : null, 44);
-    });
+    var cnt = d.c.filter(function (v) { return v === d.t; }).length;
+    if (ans) { x.strokeStyle = RED; x.lineWidth = 5; d.c.forEach(function (v, i) { if (v === d.t) { x.beginPath(); x.arc(ox + (i % d.cols + .5) * cs, oy + (Math.floor(i / d.cols) + .5) * cs, cs * .45, 0, Math.PI * 2); x.stroke(); } }); }
+    var y = oy + gh + 90, g = SYM[d.k[d.t]];
+    x.fillStyle = "#111"; x.font = "700 42px " + FONT; x.textBaseline = "middle"; x.textAlign = "right"; x.fillText("「" + g + "」の数", 820, y + 2); x.textAlign = "left";
+    ansBox(x, 850, y, 280, 104, ans ? String(cnt) : null, 54); x.fillStyle = "#111"; x.font = "700 42px " + FONT; x.fillText("こ", 1150, y + 2);
   }
 
   /* ---------- 足した数さがし ---------- */
@@ -436,7 +439,7 @@
     { id: "tenzu", name: "点図形", fresh: 1, lv: LV3, gen: genTenzu, draw: drawTenzu, ins: "▶左の見本と同じ形を、右の点をつないで写しましょう。" },
     { id: "meiro", name: "迷路", fresh: 1, lv: LV3, gen: genMeiro, draw: drawMeiro, ins: "▶スタートからゴールまで、線でたどりましょう。" },
     { id: "sudoku", name: "ミニ数独", fresh: 1, lv: [{ id: "1", name: "4×4" }, { id: "2", name: "6×6" }, { id: "3", name: "6×6 上級" }], gen: genSudoku, draw: drawSudoku, ins: ["▶たて・よこ・太線の囲みの中に、同じ数字が入らないように", "　空いているマスに数字を入れましょう。"], tt: function (l) { return "ミニ数独 " + l.name; } },
-    { id: "kigou", name: "記号かぞえ", fresh: 1, lv: LV3, gen: genKigou, draw: drawKigou, ins: "▶それぞれの記号がいくつあるか数えて、枠に書きましょう。" },
+    { id: "kigou", name: "記号さがし", lv: LV3, gen: genKigou, draw: drawKigou, ins: function () { return ""; }, insD: function (d) { var g = SYM[d.k[d.t]]; return ["▶下の中から「" + g + "」をさがして○でかこみましょう。", "　「" + g + "」はいくつありましたか？右下の枠に書きましょう。"]; } },
     { id: "juu", name: "足した数さがし", fresh: 1, lv: [{ id: "1", name: "6×6" }, { id: "2", name: "8×8" }, { id: "3", name: "10×10" }], opts: [{ id: "sum", name: "足して", items: SUMS }, { id: "dir", name: "となりの向き", items: DIRS }], gen: genJuu, draw: drawJuu, ins: function (o) { return ["▶となり合う2つの数（" + ((o && o.dir) === "all" ? "たて・よこ・ななめ" : "たて・よこ") + "）で、足して" + ((o && o.sum) || 10) + "になる組を", "　○で囲みましょう。"]; }, tt: function (l, o) { return "足した数さがし（足して" + ((o && o.sum) || 10) + "）"; } },
     { id: "chigau", name: "違う文字さがし", fresh: 1, lv: LV3, opts: [{ id: "ch", name: "文字の種類", items: CHK }], gen: genChigau, draw: drawChigau, ins: "▶1つだけ違う文字があります。見つけて○で囲みましょう。" },
     { id: "tokei", name: "時計クイズ", lv: LV3, gen: genTokei, draw: drawTokei, ins: "▶何時何分か、時計の下に書きましょう。" },
@@ -461,7 +464,7 @@
     var SC = o.scale || 2, t = type(o.t); cv.width = Math.round(W * SC); cv.height = Math.round(H * SC);
     var x = cv.getContext("2d"); x.setTransform(SC, 0, 0, SC, 0, 0);
     var d = o.data || make(o.t, o.lv, o.seed, o.o);
-    header(x, title(o.t, o.lv, o.o), o.ans, typeof t.ins === "function" ? t.ins(opt(t, o.o)) : t.ins); t.draw(x, d, o.ans); foot(x);
+    header(x, title(o.t, o.lv, o.o), o.ans, t.insD ? t.insD(d) : typeof t.ins === "function" ? t.ins(opt(t, o.o)) : t.ins); t.draw(x, d, o.ans); foot(x);
   }
   var jp = null;
   function loadPdf() { return jp || (jp = new Promise(function (res, rej) { var s = document.createElement("script"); s.src = "https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"; s.onload = function () { res(window.jspdf.jsPDF); }; s.onerror = rej; document.head.appendChild(s); })); }

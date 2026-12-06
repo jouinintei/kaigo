@@ -58,7 +58,8 @@
 .wabout{margin:18px 0 6px;padding:18px 22px;border:1px solid #EBD3C2;border-radius:12px;background:#FBF3EC}.wabout h3{margin:0 0 6px;font-size:18px;color:var(--btn)}.wabout p{margin:0;font-size:15px;line-height:1.8;color:var(--ink)}.wabout p+p{margin-top:4px}.wabout .wtry{margin-top:10px;padding-top:10px;border-top:1px dashed #EBD3C2;color:var(--ink)}.wabout .wtry a{color:#fff;background:var(--btn);font-weight:700;text-decoration:none;padding:2px 10px;border-radius:999px;margin:0 2px;white-space:nowrap}.wabout .wtry a:hover{opacity:.85}
 .hreset{margin:40px 0 24px;padding:20px;border:1px solid var(--line);border-radius:12px;background:#fff}.hreset h3{margin:0 0 6px;font-size:17px}.hreset p{margin:0 0 14px;color:var(--sub);font-size:14px;line-height:1.7}.hr2{display:flex;gap:10px;flex-wrap:wrap}.hr2 .btn{height:44px;font-size:15px}
 </style>
-<style>.arcb{justify-content:center}.arcb .arci{display:flex;justify-content:center;color:var(--mute,#8a7b70);margin:10px 0}.archrow{margin:-12px 0 24px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}.archrow>span{font-weight:700;color:var(--sub,#6b5a4e)}.archrow p{width:100%;margin:4px 0 0;font-size:13px;color:var(--mute,#8a7b70)}</style></head>
+<style>.arcb{justify-content:center}.arcb .arci{display:flex;justify-content:center;color:var(--mute,#8a7b70);margin:10px 0}.archrow{margin:-12px 0 24px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}.archrow>span{font-weight:700;color:var(--sub,#6b5a4e)}.archrow p{width:100%;margin:4px 0 0;font-size:13px;color:var(--mute,#8a7b70)}</style><style>.chip.mkchip{display:inline-flex;align-items:center;gap:6px;border-color:var(--btn);color:var(--btn);font-weight:700}.chip.mkchip[aria-pressed="true"]{color:#fff}.mknew{font-size:10px;font-weight:700;background:var(--acc);color:#fff;border-radius:4px;padding:0 4px;line-height:1.5}.chip.mkchip[aria-pressed="true"] .mknew{background:#fff;color:var(--btn)}.mkbar{margin:14px 0 6px;color:var(--sub);font-size:14.5px}</style>
+</head>
 <body>
 <div id="hd"></div>
 <div id="tb"></div>
@@ -89,7 +90,7 @@
   document.getElementById("ft").innerHTML=RK.footer(K);
   RK.updFavCount();
   const main=document.getElementById("main");
-  const st={sub:qs.get("sub")||"",season:qs.get("s")||qs.get("season")||"すべて",genre:qs.get("genre")||"",diff:"",q:qs.get("q")||"",sort:["new","pop","rand","yotei"].includes(qs.get("sort"))?qs.get("sort"):"new",page:1,month:null,sel:new Set(),unused:false,ser:qs.get("ser")||"",req:qs.get("req")==="1"?"1":""};try{st.unused=localStorage.getItem("rk_unused")==="1";}catch(e){}
+  const st={make:qs.get("make")||"",sub:qs.get("sub")||"",season:qs.get("s")||qs.get("season")||"すべて",genre:qs.get("genre")||"",diff:"",q:qs.get("q")||"",sort:["new","pop","rand","yotei"].includes(qs.get("sort"))?qs.get("sort"):"new",page:1,month:null,sel:new Set(),unused:false,ser:qs.get("ser")||"",req:qs.get("req")==="1"?"1":""};try{st.unused=localStorage.getItem("rk_unused")==="1";}catch(e){}
   let pop=[],seed=Math.random()*1e9|0;
   fetch((location.pathname.indexOf("/preview/")<0?"/":"../")+"api/popular",{cache:"no-store"}).then(r=>r.json()).then(j=>{pop=(j&&j.files)||[];if(st.sort==="pop")render();}).catch(()=>{});
   const rk=f=>{let h=seed;for(let i=0;i<f.length;i++)h=Math.imul(h^f.charCodeAt(i),2654435761);return (h>>>0);};
@@ -121,27 +122,35 @@
   function serCard(k,g){const s=serSort(g),c=s[0],fresh=g.some(n=>RK.isNew&&RK.isNew(n));
     return `<article class="card wk v ser"><div style="position:relative"><button class="ph" data-ser="${esc(k)}" aria-label="${esc(k)}のシリーズを開く"><img class="sk" loading="lazy" decoding="async" alt="" src="${RK.sthumb(c)}" onload="this.classList.remove('sk')"></button><span class="sercnt">全${g.length}枚</span>${g.some(n=>RK.isPre&&RK.isPre(n))?'<span class="new pretag">予定</span>':fresh?'<span class="new">NEW</span>':""}</div>
 <div class="tt"><b>${esc(k)}</b><span>${esc(NSER[k]?"シリーズ ・ 全"+g.length+"枚":[c.genre,"シリーズ・全"+g.length+"枚"].filter(Boolean).join(" ・ "))}</span></div>${preDays(g)}<div class="acts one"><button class="btn p" data-ser="${esc(k)}">${g.length}枚を見る →</button></div></article>`;}
-  const NGT={"時計クイズ":"tokei","お買い物計算":"okaimono","時間の計算":"jikan","カレンダー計算":"cal","数の並び 次は何?":"tsugi","数の並び 穴あき":"ana","数字探し":"suuji"};
+  const NGT={"時計クイズ":"tokei","お買い物計算":"okaimono","時間の計算":"jikan","カレンダー計算":"cal","数の並び 次は何?":"tsugi","数の並び 穴あき":"ana","数字探し":"suuji","記号さがし":"kigou","記号さがし 上級":"kigou"};
   const GEN={"たし算・ひき算":{g:"calc",op:"as",th:"/keisan-thumb.jpg",t:"計算プリントをつくる",m:"みんなが作った計算プリント"},"虫食い算":{g:"mk",op:"mk",th:"/keisan-mk-thumb.jpg",t:"虫食い算をつくる",m:"みんなが作った虫食い算"}};
   Object.keys(NGT).forEach(k=>{GEN[k]={ng:NGT[k],t:k.replace(/[?？]$/,"")+"をつくる",m:"みんなが作った"+k}});
-  const genURL=G=>G.ng?"/noutore-gen.html?t="+G.ng:"/keisan.html?op="+G.op;
+  const genURL=G=>"/gallery.html?page=noutore&make="+(G.ng?G.ng:G.op==="mk"?"mk":"keisan");
   function genCard(k){const G=GEN[k];if(!G)return"";const u=genURL(G);
     const ph=G.ng?`<canvas class="gthumb" data-ngt="${G.ng}" style="height:100%;width:auto;max-width:100%;display:block"></canvas>`:`<img loading="lazy" decoding="async" alt="" src="${G.th}">`;
     return `<article class="card wk v gencard"><div style="position:relative"><a class="ph" style="cursor:pointer${G.ng?";display:flex;align-items:center;justify-content:center;aspect-ratio:1.414;background:#fff":""}" href="${u}" aria-label="${G.t}">${ph}</a><span class="new">NEW</span></div>
 <div class="tt"><b>${G.t}</b><span>押すたびに新しい問題・答えつき</span></div><div class="acts one"><a class="btn p" href="${u}">問題をつくる →</a></div></article>
-<article class="card wk v ser" id="mncard" style="display:none"><div style="position:relative"><a class="ph" style="cursor:pointer;display:flex;align-items:center;justify-content:center;aspect-ratio:1.414;background:#fff" href="${u}#minna" aria-label="${G.m}を見る"><canvas id="mncv" style="height:100%;width:auto;max-width:100%;display:block"></canvas></a><span class="sercnt" id="mnct"></span></div>
-<div class="tt"><b>${G.m}</b><span>このサイトで作られたもの</span></div><div class="acts one"><a class="btn p" href="${u}#minna" id="mnbtn">見る →</a></div></article>`;}
-  function makeCards(){const u1="/noutore-gen.html",u2="/keisan.html";
+<article class="card wk v ser" id="mncard" style="display:none"><div style="position:relative"><a class="ph" style="cursor:pointer;display:flex;align-items:center;justify-content:center;aspect-ratio:1.414;background:#fff" href="${u.replace(/make=/,"make=m-")}" aria-label="${G.m}を見る"><canvas id="mncv" style="height:100%;width:auto;max-width:100%;display:block"></canvas></a><span class="sercnt" id="mnct"></span></div>
+<div class="tt"><b>${G.m}</b><span>このサイトで作られたもの</span></div><div class="acts one"><a class="btn p" href="${u.replace(/make=/,"make=m-")}" id="mnbtn">見る →</a></div></article>`;}
+  function makeCards(){const u1="/gallery.html?page=noutore&make=1",u2="/gallery.html?page=noutore&make=keisan";
     return `<article class="card wk v gencard"><div style="position:relative"><a class="ph" style="cursor:pointer;display:flex;align-items:center;justify-content:center;aspect-ratio:1.414;background:#fff" href="${u1}" aria-label="脳トレをつくる"><canvas class="gthumb" data-ngt="tenzu" style="height:100%;width:auto;max-width:100%;display:block"></canvas></a><span class="new">NEW</span></div>
 <div class="tt"><b>脳トレをつくる</b><span>点図形・迷路・ミニ数独など13種類</span></div><div class="acts one"><a class="btn p" href="${u1}">問題をつくる →</a></div></article>
 <article class="card wk v gencard"><div style="position:relative"><a class="ph" style="cursor:pointer" href="${u2}" aria-label="計算プリントをつくる"><img loading="lazy" decoding="async" alt="" src="/keisan-thumb.jpg"></a><span class="new">NEW</span></div>
 <div class="tt"><b>計算プリントをつくる</b><span>たし算〜わり算・虫食い算</span></div><div class="acts one"><a class="btn p" href="${u2}">問題をつくる →</a></div></article>`;}
-  let ngP=null;const ngLoad=()=>ngP||(ngP=new Promise(r=>{if(window.NG)return r();const s=document.createElement("script");s.src="/nougen.js?v=4";s.onload=()=>r();s.onerror=()=>r();document.head.appendChild(s);}));
+  let ngP=null;const ngLoad=()=>ngP||(ngP=new Promise(r=>{if(window.NG)return r();const s=document.createElement("script");s.src="/nougen.js?v=5";s.onload=()=>r();s.onerror=()=>r();document.head.appendChild(s);}));
   function drawThumbs(){const cs=document.querySelectorAll("canvas.gthumb");if(!cs.length)return;ngLoad().then(()=>window.NG&&NG.ready()).then(()=>{cs.forEach(c=>{try{NG.draw(c,{t:c.dataset.ngt,lv:"1",seed:20261206,ans:false,scale:.3});}catch(e){}});});}
   let kdP=null;const kd=()=>kdP||(kdP=new Promise(r=>{if(window.RKK)return r();const s=document.createElement("script");s.src="/keisan-draw.js?v=2";s.onload=()=>r();s.onerror=()=>r();document.head.appendChild(s);}));
   function fillMinna(k){const G=GEN[k];if(!G)return;drawThumbs();const api=G.ng?"/api/nougen":"/api/keisan";fetch(api).then(r=>r.json()).then(j=>{const it=((j&&j.items)||[]).filter(x=>G.ng?x.t===G.ng:(x.op==="mk"?"mk":"calc")===G.g);const c=document.getElementById("mncard");if(!c||!it.length)return;document.getElementById("mnct").textContent="全"+it.length+"枚";document.getElementById("mnbtn").textContent=it.length+"枚を見る →";c.style.display="";
     if(G.ng)return ngLoad().then(()=>window.NG&&NG.ready()).then(()=>{const cv=document.getElementById("mncv");if(cv&&window.NG)NG.draw(cv,{t:it[0].t,lv:it[0].lv,o:it[0].o||"",seed:it[0].s,ans:false,scale:.3});});
     return kd().then(()=>window.RKK&&RKK.ready()).then(()=>{const cv=document.getElementById("mncv");if(cv&&window.RKK)RKK.draw(cv,{title:it[0].ti,ct:it[0].ct,qs:it[0].qs,ans:false,scale:.3});});}).catch(()=>{});}
+  function makeSrc(m){const h=/^m-/.test(m);m=m.replace(/^m-/,"");const u=m==="keisan"?"/keisan.html?embed=1":m==="mk"?"/keisan.html?embed=1&op=mk":"/noutore-gen.html?embed=1"+(m&&m!=="1"?"&t="+encodeURIComponent(m):"");return u+(h?"#minna":"");}
+  function setMake(m,silent){st.make=m||"";st.ser="";try{const u=new URL(location.href);if(st.make)u.searchParams.set("make",st.make);else u.searchParams.delete("make");u.searchParams.delete("ser");history.pushState({make:st.make},"",u);}catch(e){}if(!silent){render();const f=main.querySelector(".fl");if(f&&st.make){const hd=document.querySelector(".hd");scrollTo({top:f.getBoundingClientRect().top+scrollY-(hd?hd.offsetHeight:0)-12});}}}
+  function renderMake(){
+    main.innerHTML=head()+filters()+`<div class="mkwrap"><div class="mkbar"><span>押すたびに新しい問題ができます。一覧にもどるときは、上の「すべて」などを押してください。</span></div><iframe id="mkfr" title="脳トレをつくる" src="${makeSrc(st.make)}" style="width:100%;border:0;height:1600px;display:block;background:transparent" scrolling="no"></iframe></div>`;
+  }
+  window.addEventListener("message",e=>{if(e.origin!==location.origin||!e.data)return;const f=document.getElementById("mkfr");if(!f||e.source!==f.contentWindow)return;
+    if(e.data.rkH){f.style.height=(e.data.rkH+20)+"px";if(/^m-/.test(st.make)&&e.data.rkMinna&&!f.dataset.sc){f.dataset.sc=1;setTimeout(()=>{const hd=document.querySelector(".hd");scrollTo({top:f.getBoundingClientRect().top+scrollY+e.data.rkMinna-(hd?hd.offsetHeight:0)-10});},200);}}
+    if(e.data.rkToast&&RK.toast)RK.toast(e.data.rkToast);});
   function renderSer(){
     let g=serSort(filtered().filter(n=>serKey(n)===st.ser));if(!NSER[st.ser]){const nw=g.filter(n=>RK.isNew&&RK.isNew(n)).sort((a,b)=>String(b.date||b.added||"").localeCompare(String(a.date||a.added||""))||serNo(b)-serNo(a));g=nw.concat(g.filter(n=>!nw.includes(n)));}
     if(!g.length){st.ser="";return render0();}
@@ -157,7 +166,7 @@
   function openSer(k,push){if(k)lastSer=k;st.ser=k;st.pref="";if(push){try{const u=new URL(location.href);if(k)u.searchParams.set("ser",k);else u.searchParams.delete("ser");history.pushState({ser:k},"",u);}catch(e){}}render();if(k)scrollTo({top:0});else backToSer();}
   let lastSer="";
   const backToSer=()=>{if(st.ser||!lastSer)return;const b=main.querySelector(`.ser [data-ser="${CSS.escape(lastSer)}"]`);if(b){const a=b.closest("article");const hd=document.querySelector(".hd");const off=(hd&&getComputedStyle(hd).position==="sticky"?hd.offsetHeight:0)+16;scrollTo({top:a.getBoundingClientRect().top+scrollY-off});}};
-  window.addEventListener("popstate",e=>{const pp=+(new URL(location.href).searchParams.get("p"))||1;if(pp!==st.page){st.page=pp;if(K!=="noutore"&&K!=="nurie"){render();return;}}if(K!=="noutore"&&K!=="nurie")return;st.ser=(e.state&&e.state.ser)||new URL(location.href).searchParams.get("ser")||"";render();backToSer();});
+  window.addEventListener("popstate",e=>{if(K==="noutore"){const mk=new URL(location.href).searchParams.get("make")||"";if(mk!==st.make){st.make=mk;render();return;}}const pp=+(new URL(location.href).searchParams.get("p"))||1;if(pp!==st.page){st.page=pp;if(K!=="noutore"&&K!=="nurie"){render();return;}}if(K!=="noutore"&&K!=="nurie")return;st.ser=(e.state&&e.state.ser)||new URL(location.href).searchParams.get("ser")||"";render();backToSer();});
   let YOMI={},YK=[],AUTO_T={};
   fetch("https://img.rekupuri.com/search/yomi.json",{mode:"cors"}).then(r=>r.ok?r.json():null).then(j=>{if(!j)return;AUTO_T=j.t||{};YOMI=j.w||{};YK=Object.keys(YOMI).sort((a,b)=>b.length-a.length);if(st.q)render();}).catch(()=>{});
   const withYomi=t=>{let a="";YK.forEach(k=>{if(t.indexOf(k)>=0)a+=YOMI[k];});return t+a;};
@@ -197,7 +206,7 @@
 <label><span class="sr">ジャンル</span><select class="sel" id="genre"><option value="">ジャンル：すべて</option>${genres().map(g=>`<option value="${g}"${st.genre===g?" selected":""}>ジャンル：${g}</option>`).join("")}</select></label>
 <label><span class="sr">難しさ</span><select class="sel" id="diff"><option value="">難しさ：すべて</option>${["初級","中級","上級"].map(g=>`<option value="${g}"${st.diff===g?" selected":""}>難しさ：${g}</option>`).join("")}</select></label><button class="uchk" data-unused aria-pressed="${st.unused}"><span class="bx">${st.unused?ico("check",15):""}</span>まだ使っていないものだけ</button></div>${subRow()}</div>`;
     if(K==="wall")return `<div class="fl"><div class="chr">${SEASONS.map(s=>`<button class="chip" data-season="${s}" aria-pressed="${st.season===s}">${s}</button>`).join("")}</div></div>`;
-    if(K==="noutore")return `<div class="fl"><div class="chr"><button class="chip" data-genre="" aria-pressed="${!st.genre}">すべて</button>${genres().map(g=>`<button class="chip" data-genre="${g}" aria-pressed="${st.genre===g}">${g}</button>`).join("")}</div><span class="sp"></span><div class="slr"><button class="uchk" data-unused aria-pressed="${st.unused}"><span class="bx">${st.unused?ico("check",15):""}</span>まだ使っていないものだけ</button></div></div>`;
+    if(K==="noutore")return `<div class="fl"><div class="chr"><button class="chip mkchip" data-make="1" aria-pressed="${!!st.make}">${ico("pen",16)}つくる<span class="mknew">NEW</span></button><button class="chip" data-genre="" aria-pressed="${!st.genre&&!st.make}">すべて</button>${genres().map(g=>`<button class="chip" data-genre="${g}" aria-pressed="${st.genre===g&&!st.make}">${g}</button>`).join("")}</div><span class="sp"></span><div class="slr"${st.make?' style="display:none"':""}><button class="uchk" data-unused aria-pressed="${st.unused}"><span class="bx">${st.unused?ico("check",15):""}</span>まだ使っていないものだけ</button></div></div>`;
     return "";
   }
   function subRow(){
@@ -242,6 +251,7 @@
   function render0(){
     if(K==="fav")return renderFav();
     if(K==="cal")return renderCal();
+    if(K==="noutore"&&st.make)return renderMake();
     if((K==="noutore"||K==="nurie")&&st.ser)return renderSer();
     const a=filtered(),tot=a.length;
     let units=K==="noutore"?groupSeries(a).sort((x,y)=>(y[0]==="絵の間違い探し")-(x[0]==="絵の間違い探し")):(K==="nurie"&&!st.q)?groupNurie(a):a.map(n=>[null,[n]]);if(K==="nurie")units=units.filter(u=>u[0]&&NSER[u[0]]).concat(units.filter(u=>!(u[0]&&NSER[u[0]])));
@@ -274,7 +284,8 @@ ${arc.includes(st.month)?`<div class="archrow"><span>過去のカレンダー：
     else if(t.dataset.ftg!==undefined){fopen=!fopen;render();}
     else if(t.dataset.season){if(st.season!==t.dataset.season)st.sub="";st.season=t.dataset.season;st.page=1;render();}
     else if(t.dataset.sub!==undefined&&K==="nurie"){st.sub=t.dataset.sub;st.page=1;render();}
-    else if(t.dataset.genre!==undefined&&K==="noutore"){st.genre=t.dataset.genre;st.page=1;st.ser="";render();}
+    else if(t.dataset.make!==undefined&&K==="noutore"){setMake(t.dataset.make);}
+    else if(t.dataset.genre!==undefined&&K==="noutore"){st.genre=t.dataset.genre;st.page=1;st.ser="";if(st.make)setMake("",true);render();}
     else if(t.dataset.pg){const np=+t.dataset.pg;if(np!==st.page){try{const u=new URL(location.href);if(np>1)u.searchParams.set("p",np);else u.searchParams.delete("p");history.pushState(Object.assign({},history.state||{},{pg:np}),"",u);}catch(e){}}st.page=np;render();const el=main.querySelector(".bar")||main.querySelector(".fl")||main;const hd=document.querySelector(".hd");const off=(hd&&getComputedStyle(hd).position==="sticky"?hd.offsetHeight:0)+12;scrollTo({top:el.getBoundingClientRect().top+scrollY-off,behavior:"smooth"});}
     else if(t.dataset.reset!==undefined){Object.assign(st,{season:"すべて",sub:"",genre:"",diff:"",q:"",page:1,unused:false,req:""});dropReq();try{localStorage.setItem("rk_unused","0");}catch(e){}render();}
     else if(t.dataset.sort){if(t.dataset.sort==="rand"&&st.sort==="rand")seed=Math.random()*1e9|0;st.sort=t.dataset.sort;st.page=1;render();}
