@@ -203,50 +203,183 @@
       d[i] = Math.max(0, Math.min(255, l + (r - l) * k)); d[i + 1] = Math.max(0, Math.min(255, l + (g - l) * k)); d[i + 2] = Math.max(0, Math.min(255, l + (b - l) * k));
     }
   }
+  /* ---------- 位置合わせ（写真の線と線画を重ねる） ---------- */
+  function lineMap(W, H, blur) {
+    var R = st.lineRect, c = document.createElement("canvas"); c.width = W; c.height = H; var x = c.getContext("2d");
+    x.fillStyle = "#fff"; x.fillRect(0, 0, W, H); if (blur) x.filter = "blur(" + blur + "px)";
+    x.drawImage(st.line, R.x, R.y, R.w, R.h, 0, 0, W, H); x.filter = "none";
+    return x.getImageData(0, 0, W, H).data;
+  }
+  function refine(pts) {
+    var R = st.lineRect, Ws = 300, Hs = Math.round(Ws * R.h / R.w), k = Math.min(1, 900 / Math.max(st.img.width, st.img.height));
+    var sc = document.createElement("canvas"); sc.width = Math.round(st.img.width * k); sc.height = Math.round(st.img.height * k);
+    sc.getContext("2d").drawImage(st.img, 0, 0, sc.width, sc.height);
+    var sw = sc.width, sh = sc.height, sd = sc.getContext("2d").getImageData(0, 0, sw, sh).data, dk = new Float32Array(sw * sh);
+    for (var i = 0; i < sw * sh; i++) { var r = sd[i * 4], g = sd[i * 4 + 1], b = sd[i * 4 + 2], gy = (r + g + b) / 3, sat = Math.max(r, g, b) - Math.min(r, g, b); dk[i] = Math.max(0, (150 - gy) / 150) * Math.max(0, 1 - sat / 70); }
+    var lm = lineMap(Ws, Hs, 1.2), L = new Float32Array(Ws * Hs), ll = 0;
+    for (var j = 0; j < Ws * Hs; j++) { L[j] = 1 - lm[j * 4] / 255; ll += L[j] * L[j]; }
+    function score(P) {
+      var h = homography([[0, 0], [Ws, 0], [Ws, Hs], [0, Hs]], P), s1 = 0, dd = 0;
+      for (var v = 0; v < Hs; v += 1) for (var u = 0; u < Ws; u += 1) {
+        var z = h[6] * u + h[7] * v + 1, X = Math.round((h[0] * u + h[1] * v + h[2]) / z), Y = Math.round((h[3] * u + h[4] * v + h[5]) / z);
+        if (X < 0 || Y < 0 || X >= sw || Y >= sh) continue; var dv = dk[Y * sw + X]; s1 += dv * L[v * Ws + u]; dd += dv * dv;
+      }
+      return dd ? s1 / Math.sqrt(dd * ll) : 0;
+    }
+    var P = pts.map(function (q) { return [q[0] * k, q[1] * k]; }), P0 = P.map(function (q) { return q.slice(); }), best = score(P), lim = Math.max(sw, sh) * .04;
+    var D = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]];
+    [6, 3, 1.5, .75].forEach(function (stp) {
+      for (var pass = 0; pass < 5; pass++) {
+        var moved = false;
+        for (var c = 0; c < 4; c++) D.forEach(function (dv) {
+          var t = P.map(function (q) { return q.slice(); }); t[c][0] += dv[0] * stp; t[c][1] += dv[1] * stp;
+          if (Math.abs(t[c][0] - P0[c][0]) > lim || Math.abs(t[c][1] - P0[c][1]) > lim) return;
+          var sv = score(t); if (sv > best + 1e-5) { best = sv; P = t; moved = true; }
+        });
+        if (!moved) break;
+      }
+    });
+    return P.map(function (q) { return [q[0] / k, q[1] / k]; });
+  }
+  /* ---------- 線の下のにじみを周りの色で埋める ---------- */
+  function fillHoles(d, hole, W, H) {
+    var lv = [{ w: W, h: H, r: new Float32Array(W * H), g: new Float32Array(W * H), b: new Float32Array(W * H), a: new Float32Array(W * H) }];
+    for (var i = 0; i < W * H; i++) { var on = hole[i] ? 0 : 1; lv[0].a[i] = on; lv[0].r[i] = d[i * 4] * on; lv[0].g[i] = d[i * 4 + 1] * on; lv[0].b[i] = d[i * 4 + 2] * on; }
+    while (lv[lv.length - 1].w > 2 && lv[lv.length - 1].h > 2) {
+      var p = lv[lv.length - 1], w2 = Math.ceil(p.w / 2), h2 = Math.ceil(p.h / 2), n = { w: w2, h: h2, r: new Float32Array(w2 * h2), g: new Float32Array(w2 * h2), b: new Float32Array(w2 * h2), a: new Float32Array(w2 * h2) };
+      for (var y = 0; y < p.h; y++) for (var x = 0; x < p.w; x++) { var s = y * p.w + x, t = (y >> 1) * w2 + (x >> 1); n.r[t] += p.r[s]; n.g[t] += p.g[s]; n.b[t] += p.b[s]; n.a[t] += p.a[s]; }
+      for (var q = 0; q < w2 * h2; q++) if (n.a[q] > 1) { var f = 1 / n.a[q]; n.r[q] *= f; n.g[q] *= f; n.b[q] *= f; n.a[q] = 1; }
+      lv.push(n);
+    }
+    for (var L = lv.length - 2; L >= 0; L--) {
+      var c = lv[L], u = lv[L + 1];
+      for (var y2 = 0; y2 < c.h; y2++) for (var x2 = 0; x2 < c.w; x2++) {
+        var k = y2 * c.w + x2; if (c.a[k] >= 1) continue;
+        var kk = (y2 >> 1) * u.w + (x2 >> 1), m = 1 - c.a[k];
+        c.r[k] += u.r[kk] * m; c.g[k] += u.g[kk] * m; c.b[k] += u.b[kk] * m; c.a[k] = 1;
+      }
+    }
+    var z = lv[0];
+    for (var j = 0; j < W * H; j++) if (hole[j]) { d[j * 4] = z.r[j]; d[j * 4 + 1] = z.g[j]; d[j * 4 + 2] = z.b[j]; }
+  }
+
+  /* ---------- 仕上げ ---------- */
+  var ptsUsed = null;
   function build() {
     var p = st.pts, wTop = Math.hypot(p[1][0] - p[0][0], p[1][1] - p[0][1]), hL = Math.hypot(p[3][0] - p[0][0], p[3][1] - p[0][1]);
-    var W, H, R = st.lineRect;
-    if (st.line && R) { var k = 1800 / Math.max(R.w, R.h); W = Math.round(R.w * k); H = Math.round(R.h * k); }
+    var W, H, R = st.lineRect, useLine = st.line && R;
+    if (useLine) { var k = 1800 / Math.max(R.w, R.h); W = Math.round(R.w * k); H = Math.round(R.h * k); }
     else if (wTop > hL) { W = 1800; H = Math.round(1800 / 1.414); } else { H = 1800; W = Math.round(1800 / 1.414); }
-    var img = warp(st.img, p, W, H);
+    var key = JSON.stringify(p) + (useLine ? st.pick.file : "");
+    if (!ptsUsed || ptsUsed.key !== key) ptsUsed = { key: key, pts: useLine ? refine(p) : p };
+    var img = warp(st.img, ptsUsed.pts, W, H);
     if ($("oShade").checked) shade(img);
     if ($("oVivid").checked) vivid(img, 1.18);
-    var c = document.createElement("canvas"); c.width = W; c.height = H; var x = c.getContext("2d"); x.putImageData(img, 0, 0);
-    if (st.line && R && $("oLine").checked) {
+    var c = document.createElement("canvas"); c.width = W; c.height = H; var x = c.getContext("2d");
+    if (useLine && $("oLine").checked) {
+      var lm = lineMap(W, H, 0), hole = new Uint8Array(W * H), rad = Math.max(2, Math.round(W / 420));
+      var dark = new Uint8Array(W * H); for (var i = 0; i < W * H; i++) dark[i] = lm[i * 4] < 170 ? 1 : 0;
+      for (var yy = 0; yy < H; yy++) for (var xx = 0; xx < W; xx++) {
+        if (!dark[yy * W + xx]) continue;
+        for (var dy = -rad; dy <= rad; dy++) { var Y = yy + dy; if (Y < 0 || Y >= H) continue; for (var dx = -rad; dx <= rad; dx++) { var X = xx + dx; if (X >= 0 && X < W) hole[Y * W + X] = 1; } }
+      }
+      fillHoles(img.data, hole, W, H);
+      x.putImageData(img, 0, 0);
       x.globalCompositeOperation = "multiply"; x.imageSmoothingQuality = "high";
       x.drawImage(st.line, R.x, R.y, R.w, R.h, 0, 0, W, H); x.globalCompositeOperation = "source-over";
-    }
-    var nm = $("nm").value.trim(), dt = $("dt").value.trim();
-    if (nm || dt) {
-      var band = Math.round(W * .085), c2 = document.createElement("canvas"); c2.width = W; c2.height = H + band; var y = c2.getContext("2d");
-      y.fillStyle = "#fff"; y.fillRect(0, 0, W, H + band); y.drawImage(c, 0, 0);
-      y.fillStyle = "#222"; y.textBaseline = "middle"; var f = Math.round(band * .42); y.font = "700 " + f + "px " + '"Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,sans-serif';
-      if (nm) { y.textAlign = "left"; y.fillText(nm, W * .04, H + band / 2); }
-      if (dt) { y.textAlign = "right"; y.font = "400 " + Math.round(f * .8) + "px " + '"Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,sans-serif'; y.fillText(dt, W * .96, H + band / 2); }
-      c = c2;
-    }
-    st.out = c; show(true);
+    } else x.putImageData(img, 0, 0);
+    st.base = c; compose();
   }
-  var oc = $("oc");
+
+  /* ---------- 文字と枠 ---------- */
+  st.texts = []; st.sel = -1; st.frame = "none";
+  var TFONT = '"Hiragino Maru Gothic ProN","Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,sans-serif';
+  var COLS = ["#222222", "#5A3A22", "#C8612A", "#D7262E", "#2F6FB5", "#3C8A4E", "#FFFFFF"];
+  function frameM(W) { return st.frame === "gaku" ? Math.round(W * .075) : st.frame === "thin" ? Math.round(W * .035) : 0; }
+  function compose(ui) {
+    var b = st.base; if (!b) return;
+    var m = frameM(b.width), W = b.width + m * 2, H = b.height + m * 2, c = document.createElement("canvas"); c.width = W; c.height = H; var x = c.getContext("2d");
+    if (st.frame === "gaku") {
+      var g = x.createLinearGradient(0, 0, W, H); g.addColorStop(0, "#8A5A34"); g.addColorStop(.5, "#B07A4A"); g.addColorStop(1, "#6E4527");
+      x.fillStyle = g; x.fillRect(0, 0, W, H);
+      x.strokeStyle = "rgba(0,0,0,.25)"; x.lineWidth = m * .12; x.strokeRect(m * .06, m * .06, W - m * .12, H - m * .12);
+      x.fillStyle = "#F3E9D6"; x.fillRect(m * .72, m * .72, W - m * 1.44, H - m * 1.44);
+      x.strokeStyle = "#C9A54A"; x.lineWidth = m * .06; x.strokeRect(m * .7, m * .7, W - m * 1.4, H - m * 1.4);
+      x.drawImage(b, m, m);
+    } else if (st.frame === "thin") {
+      x.fillStyle = "#fff"; x.fillRect(0, 0, W, H); x.drawImage(b, m, m);
+      x.strokeStyle = "#cfc6ba"; x.lineWidth = 2; x.strokeRect(m * .45, m * .45, W - m * .9, H - m * .9);
+    } else x.drawImage(b, 0, 0);
+    st.boxes = [];
+    st.texts.forEach(function (t, i) {
+      var fs = Math.round(t.size / 100 * W); x.font = "700 " + fs + "px " + TFONT; x.textAlign = "center"; x.textBaseline = "middle";
+      var tw = x.measureText(t.t || " ").width, cx = t.x * W, cy = t.y * H, pw = fs * .45, ph = fs * .3;
+      var bx = [cx - tw / 2 - pw, cy - fs / 2 - ph, tw + pw * 2, fs + ph * 2]; st.boxes[i] = bx;
+      if (t.bg) { x.fillStyle = "rgba(255,255,255,.88)"; rr(x, bx[0], bx[1], bx[2], bx[3], fs * .35); x.fill(); }
+      if (t.c === "#FFFFFF") { x.lineWidth = fs * .12; x.strokeStyle = "rgba(0,0,0,.55)"; x.lineJoin = "round"; x.strokeText(t.t, cx, cy + fs * .04); }
+      x.fillStyle = t.c; x.fillText(t.t, cx, cy + fs * .04);
+      if (ui && i === st.sel) { x.setLineDash([W * .01, W * .007]); x.lineWidth = Math.max(2, W * .003); x.strokeStyle = "#C8612A"; x.strokeRect(bx[0], bx[1], bx[2], bx[3]); x.setLineDash([]); }
+    });
+    if (!ui) st.out = c;
+    return c;
+  }
+  function rr(x, a, b, w, h, r) { x.beginPath(); x.moveTo(a + r, b); x.arcTo(a + w, b, a + w, b + h, r); x.arcTo(a + w, b + h, a, b + h, r); x.arcTo(a, b + h, a, b, r); x.arcTo(a, b, a + w, b, r); x.closePath(); }
+  var oc = $("oc"), viewAfter = true;
   function show(after) {
-    var c = after ? st.out : st.img; if (!c) return;
+    viewAfter = after; var c = after ? compose(true) : st.img; if (!c) return;
+    if (after) compose(false);
     oc.width = c.width; oc.height = c.height; oc.getContext("2d").drawImage(c, 0, 0);
     $("tA").setAttribute("aria-pressed", String(after)); $("tB").setAttribute("aria-pressed", String(!after));
   }
+  function redraw() { if (viewAfter) show(true); }
   $("tA").onclick = function () { show(true); }; $("tB").onclick = function () { show(false); };
-  ["oLine", "oShade", "oVivid"].forEach(function (id) { $(id).onchange = function () { busy(build); }; });
-  var nmT = null; ["nm", "dt"].forEach(function (id) { $(id).oninput = function () { clearTimeout(nmT); nmT = setTimeout(function () { busy(build); }, 500); }; });
-  function busy(fn) { document.body.style.cursor = "progress"; setTimeout(function () { try { fn(); } finally { document.body.style.cursor = ""; } }, 30); }
+  ["oLine", "oShade", "oVivid"].forEach(function (id) { $(id).onchange = function () { busy(function () { build(); show(true); }); }; });
+  function busy(fn) { $("outw").classList.add("busy"); setTimeout(function () { try { fn(); } finally { $("outw").classList.remove("busy"); } }, 40); }
+  function today() { var d = new Date(); return d.getFullYear() + "年" + (d.getMonth() + 1) + "月" + d.getDate() + "日"; }
+  document.querySelectorAll("[data-add]").forEach(function (b) {
+    b.onclick = function () {
+      var k = b.dataset.add, n = st.texts.length;
+      var t = k === "name" ? { t: "〇〇 さん", x: .5, y: .93, size: 5, c: "#222222", bg: true } : k === "date" ? { t: today(), x: .78, y: .06, size: 3.2, c: "#5A3A22", bg: true } : { t: "文字を入れてください", x: .5, y: .5, size: 5, c: "#C8612A", bg: true };
+      if (k === "free") t.y = .45 + (n % 3) * .05;
+      st.texts.push(t); select(st.texts.length - 1); redraw();
+      if (k !== "date") { $("tt").focus(); $("tt").select(); }
+    };
+  });
+  (function () { var cw = $("tcol"); COLS.forEach(function (c) { var b = document.createElement("button"); b.type = "button"; b.style.background = c; b.dataset.c = c; b.setAttribute("aria-label", "色"); b.onclick = function () { if (st.sel < 0) return; st.texts[st.sel].c = c; select(st.sel); redraw(); }; cw.appendChild(b); }); })();
+  function select(i) {
+    st.sel = i; var t = st.texts[i]; $("tedit").hidden = !t; if (!t) return;
+    $("tt").value = t.t; $("tsz").value = t.size; $("tbg").checked = !!t.bg;
+    $("tcol").querySelectorAll("button").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.c === t.c)); });
+  }
+  $("tt").oninput = function () { if (st.sel < 0) return; st.texts[st.sel].t = this.value; redraw(); };
+  $("tsz").oninput = function () { if (st.sel < 0) return; st.texts[st.sel].size = +this.value; redraw(); };
+  $("tbg").onchange = function () { if (st.sel < 0) return; st.texts[st.sel].bg = this.checked; redraw(); };
+  $("tdel").onclick = function () { if (st.sel < 0) return; st.texts.splice(st.sel, 1); select(-1); redraw(); };
+  $("frm").querySelectorAll("button").forEach(function (b) { b.onclick = function () { st.frame = b.dataset.f; $("frm").querySelectorAll("button").forEach(function (o) { o.setAttribute("aria-pressed", String(o === b)); }); redraw(); }; });
+  var dragT = null;
+  function opos(e) { var r = oc.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * oc.width, (e.clientY - r.top) / r.height * oc.height]; }
+  oc.addEventListener("pointerdown", function (e) {
+    if (!viewAfter || !st.boxes) return; var p = opos(e), hit = -1;
+    for (var i = st.boxes.length - 1; i >= 0; i--) { var b = st.boxes[i]; if (b && p[0] >= b[0] && p[0] <= b[0] + b[2] && p[1] >= b[1] && p[1] <= b[1] + b[3]) { hit = i; break; } }
+    select(hit); redraw(); if (hit < 0) return;
+    var t = st.texts[hit]; dragT = { i: hit, dx: t.x * oc.width - p[0], dy: t.y * oc.height - p[1] }; oc.setPointerCapture(e.pointerId); e.preventDefault(); oc.style.cursor = "grabbing";
+  });
+  oc.addEventListener("pointermove", function (e) {
+    if (!dragT) { if (viewAfter && st.boxes) { var p0 = opos(e), on = st.boxes.some(function (b) { return b && p0[0] >= b[0] && p0[0] <= b[0] + b[2] && p0[1] >= b[1] && p0[1] <= b[1] + b[3]; }); oc.style.cursor = on ? "grab" : "default"; } return; }
+    var p = opos(e), t = st.texts[dragT.i]; t.x = Math.max(.02, Math.min(.98, (p[0] + dragT.dx) / oc.width)); t.y = Math.max(.02, Math.min(.98, (p[1] + dragT.dy) / oc.height)); redraw();
+  });
+  var endT = function () { dragT = null; oc.style.cursor = "default"; };
+  oc.addEventListener("pointerup", endT); oc.addEventListener("pointercancel", endT);
 
   /* ---------- 保存・印刷 ---------- */
-  function fname() { var nm = $("nm").value.trim(); return "作品" + (st.pick ? "_" + st.pick.title : "") + (nm ? "_" + nm : "") + ".jpg"; }
+  function fname() { var nm = (st.texts.find(function (t) { return /さん$/.test(t.t); }) || {}).t || ""; return "作品" + (st.pick ? "_" + st.pick.title : "") + (nm && nm !== "〇〇 さん" ? "_" + nm : "") + ".jpg"; }
   function log(pr) { try { RK.logSave("gen:art:" + (st.pick ? st.pick.file : "-"), pr ? "print" : "gen", null); } catch (e) {} }
   $("save").onclick = function () {
-    if (!st.out) return;
+    compose(false); if (!st.out) return;
     st.out.toBlob(function (b) { var a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = fname(); document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000); toast("作品の画像を保存しました"); log(false); }, "image/jpeg", .92);
   };
   $("prt").onclick = function () {
-    if (!st.out) return; var w = window.open("", "_blank"); if (w) w.document.write('<p style="font:16px sans-serif;padding:24px">印刷用のPDFを作成しています…</p>');
+    compose(false); if (!st.out) return; var w = window.open("", "_blank"); if (w) w.document.write('<p style="font:16px sans-serif;padding:24px">印刷用のPDFを作成しています…</p>');
     RK.loadPdf().then(function (P) {
       var c = st.out, land = c.width > c.height, d = new P({ orientation: land ? "l" : "p", unit: "mm", format: "a4" }), pw = land ? 297 : 210, ph = land ? 210 : 297, m = 8;
       var k = Math.min((pw - 2 * m) / c.width, (ph - 2 * m) / c.height), iw = c.width * k, ih = c.height * k;
@@ -263,11 +396,11 @@
     if (n === 2) { hint(); requestAnimationFrame(drawEdit); }
     scrollTo({ top: Math.max(0, document.querySelector(".steps").getBoundingClientRect().top + scrollY - 90), behavior: "smooth" });
   }
-  $("go").onclick = function () { if (st.pick && !st.line) toast("塗り絵の線を読み込み中です", "少し待ってからもう一度押してください"); else { step(3); busy(build); } };
+  $("go").onclick = function () { if (st.pick && !st.line) toast("塗り絵の線を読み込み中です", "少し待ってからもう一度押してください"); else { step(3); busy(function () { build(); show(true); }); } };
   $("back1").onclick = function () { st.img = null; step(1); $("v1").hidden = false; $("v3").hidden = true; };
   $("back2").onclick = function () { step(2); };
-  $("again").onclick = function () { st.img = null; st.out = null; st.pick = null; st.line = null; $("pk").innerHTML = ""; $("nm").value = ""; $("dt").value = ""; step(1); $("v1").hidden = false; $("v3").hidden = true; };
+  $("again").onclick = function () { st.img = null; st.out = null; st.base = null; st.pick = null; st.line = null; st.texts = []; select(-1); $("pk").innerHTML = ""; step(1); $("v1").hidden = false; $("v3").hidden = true; };
   var qp = new URLSearchParams(location.search).get("f");
   if (qp) { var n0 = LIST.find(function (n) { return n.file === qp; }); if (n0) choose(n0); }
-  window.SAKUHIN = { st: st, build: build, frameRect: frameRect, step: step };
+  window.SAKUHIN = { st: st, build: build, frameRect: frameRect, step: step, refine: refine, compose: compose, show: show };
 })();
