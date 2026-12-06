@@ -425,7 +425,20 @@
         if (!moved) break;
       }
     });
+    st.fit = fitScore(P);
     return P.map(function (q) { return [q[0] / k, q[1] / k]; });
+    // 線画の線のうち、写真の同じ場所（ほぼ近く）にも線がある割合。違う版の塗り絵だと低くなる
+    function fitScore(P) {
+      var h = homography([[0, 0], [Ws, 0], [Ws, Hs], [0, Hs]], P), on = 0, hit = 0, r = Math.max(1, Math.round(sw / 300));
+      for (var v = 0; v < Hs; v++) for (var u = 0; u < Ws; u++) {
+        if (L[v * Ws + u] < .35) continue;
+        var z = h[6] * u + h[7] * v + 1, X = Math.round((h[0] * u + h[1] * v + h[2]) / z), Y = Math.round((h[3] * u + h[4] * v + h[5]) / z);
+        if (X < r || Y < r || X >= sw - r || Y >= sh - r) continue; on++;
+        var m = 0; for (var dy = -r; dy <= r; dy++) for (var dx = -r; dx <= r; dx++) m = Math.max(m, dk[(Y + dy) * sw + X + dx]);
+        if (m > .18) hit++;
+      }
+      return on ? hit / on : 0;
+    }
   }
   /* ---------- 線の下のにじみを周りの色で埋める ---------- */
   function fillHoles(d, hole, W, H) {
@@ -454,6 +467,16 @@
   function build() {
     var p = st.pts, wTop = Math.hypot(p[1][0] - p[0][0], p[1][1] - p[0][1]), hL = Math.hypot(p[3][0] - p[0][0], p[3][1] - p[0][1]);
     var W, H, R = st.lineRect, useLine = st.line && R;
+    if (useLine) {
+      var fk = JSON.stringify(p) + st.pick.file;
+      if (!ptsUsed || ptsUsed.key !== fk) ptsUsed = { key: fk, pts: refine(p), fit: st.fit };
+      st.lineBad = ptsUsed.fit < .7;
+      if (st.lineBad) {
+        useLine = false;
+        if (st.badWarned !== fk) { st.badWarned = fk; toast("選んだ塗り絵と写真の線が合いません", "同じ題名でも版が違うことがあります。線を重ねずに、写真だけで仕上げました"); }
+      }
+    } else st.lineBad = false;
+    var lw = $("oLineW"); if (lw) lw.classList.toggle("bad", !!st.lineBad);
     if (useLine) { var k = 1800 / Math.max(R.w, R.h); W = Math.round(R.w * k); H = Math.round(R.h * k); }
     else {
       var wB = Math.hypot(p[2][0] - p[3][0], p[2][1] - p[3][1]), hR = Math.hypot(p[2][0] - p[1][0], p[2][1] - p[1][1]);
@@ -463,7 +486,7 @@
       if (aw >= ah) { W = long; H = Math.round(long * ah / aw); } else { H = long; W = Math.round(long * aw / ah); }
     }
     var key = JSON.stringify(p) + (useLine ? st.pick.file : "");
-    if (!ptsUsed || ptsUsed.key !== key) ptsUsed = { key: key, pts: useLine ? refine(p) : p };
+    if (!ptsUsed || ptsUsed.key !== key) ptsUsed = { key: key, pts: useLine ? refine(p) : p, fit: st.fit };
     var wkey = ptsUsed.key + "|" + JSON.stringify(ptsUsed.pts) + "|" + W + "x" + H, img;
     if (st.wc && st.wc.key === wkey) img = new ImageData(new Uint8ClampedArray(st.wc.data.data), W, H);
     else { img = warp(st.img, ptsUsed.pts, W, H); st.wc = { key: wkey, data: new ImageData(new Uint8ClampedArray(img.data), W, H) }; }
@@ -618,5 +641,5 @@
   $("again").onclick = function () { st.img = null; st.out = null; st.base = null; st.pick = null; st.line = null; st.texts = []; select(-1); $("pk").innerHTML = ""; $("pq").hidden = false; step(1); $("v1").hidden = false; $("v3").hidden = true; };
   var qp = new URLSearchParams(location.search).get("f");
   if (qp) { var n0 = LIST.find(function (n) { return n.file === qp; }); if (n0) choose(n0); }
-  window.SAKUHIN = { st: st, build: build, frameRect: frameRect, step: step, refine: refine, compose: compose, show: show };
+  window.SAKUHIN = { fitOf: function(){ return st.fit; }, st: st, build: build, frameRect: frameRect, step: step, refine: refine, compose: compose, show: show };
 })();
