@@ -165,7 +165,7 @@
     var W = img.width, H = img.height, d = img.data, N = W * H;
     // 紙らしい画素（色が薄く、暗すぎない）だけで紙の明るさを推定する
     var lumAll = [], i, j;
-    for (i = 0; i < N; i += 7) { j = i * 4; var mx0 = Math.max(d[j], d[j + 1], d[j + 2]), mn0 = Math.min(d[j], d[j + 1], d[j + 2]); if (mx0 - mn0 < 40) lumAll.push(mx0); }
+    for (i = 0; i < N; i += 7) { j = i * 4; var mx0 = Math.max(d[j], d[j + 1], d[j + 2]), mn0 = Math.min(d[j], d[j + 1], d[j + 2]); if (mx0 - mn0 < 22) lumAll.push(mx0); }
     lumAll.sort(function (p, q) { return p - q; });
     var paper = lumAll.length ? lumAll[Math.floor(lumAll.length * .9)] : 230, floor = paper * .5;
     var L = 180, sc = L / Math.max(W, H), sw = Math.max(4, Math.round(W * sc)), sh = Math.max(4, Math.round(H * sc)), cw = W / sw, ch = H / sh;
@@ -174,12 +174,13 @@
       var vr = [], vg = [], vb = [], tot = 0;
       for (var yy = Math.floor(by * ch); yy < Math.floor((by + 1) * ch); yy++) for (var xx = Math.floor(bx * cw); xx < Math.floor((bx + 1) * cw); xx++) {
         j = (yy * W + xx) * 4; tot++; var mx = Math.max(d[j], d[j + 1], d[j + 2]), mn = Math.min(d[j], d[j + 1], d[j + 2]);
-        if (mx - mn < 40 && mx > floor) { vr.push(d[j]); vg.push(d[j + 1]); vb.push(d[j + 2]); }
+        if (mx - mn < 22 && mx > floor) { vr.push(d[j]); vg.push(d[j + 1]); vb.push(d[j + 2]); }
       }
       var k = by * sw + bx;
-      if (vr.length < Math.max(3, tot * .15)) { hole[k] = 1; continue; }
+      if (vr.length < Math.max(3, tot * .35)) { hole[k] = 1; continue; }
       var pc = function (a) { a.sort(function (p, q) { return p - q; }); return a[Math.floor(a.length * .85)]; };
       small[k * 4] = pc(vr); small[k * 4 + 1] = pc(vg); small[k * 4 + 2] = pc(vb); small[k * 4 + 3] = 255;
+      if (Math.max(small[k * 4], small[k * 4 + 1], small[k * 4 + 2]) < paper * .62) hole[k] = 1; // 紙にしては暗すぎる（塗った所）
     }
     fillHoles(small, hole, sw, sh);
     var f = new Float32Array(sw * sh * 3);
@@ -204,6 +205,66 @@
       }
     }
   }
+  // テカリ（塗った面が光って白っぽく抜けた所）を、まわりの塗った色に戻す
+  function deglare(img, strength) {
+    if (strength <= 0) return;
+    var W = img.width, H = img.height, d = img.data, cs = Math.max(8, Math.round(Math.max(W, H) / 70)), sw = Math.ceil(W / cs), sh = Math.ceil(H / cs);
+    var ref = new Uint8ClampedArray(sw * sh * 4), hole = new Uint8Array(sw * sh), dens = new Float32Array(sw * sh), i, j;
+    for (var by = 0; by < sh; by++) for (var bx = 0; bx < sw; bx++) {
+      var R = [], G = [], B = [], tot = 0;
+      for (var y = by * cs; y < Math.min(H, (by + 1) * cs); y += 2) for (var x = bx * cs; x < Math.min(W, (bx + 1) * cs); x += 2) {
+        j = (y * W + x) * 4; tot++; var mx = Math.max(d[j], d[j + 1], d[j + 2]), mn = Math.min(d[j], d[j + 1], d[j + 2]);
+        if (mx - mn > 45 && mx > 60) { R.push(d[j]); G.push(d[j + 1]); B.push(d[j + 2]); }
+      }
+      var k = by * sw + bx; dens[k] = tot ? R.length / tot : 0;
+      if (R.length < 6) { hole[k] = 1; continue; }
+      var md = function (a) { a.sort(function (p, q) { return p - q; }); return a[Math.floor(a.length * .5)]; };
+      ref[k * 4] = md(R); ref[k * 4 + 1] = md(G); ref[k * 4 + 2] = md(B); ref[k * 4 + 3] = 255;
+    }
+    fillHoles(ref, hole, sw, sh);
+    for (var py = 0; py < H; py++) for (var px = 0; px < W; px++) {
+      var gx = Math.min(sw - 1, Math.floor(px / cs)), gy = Math.min(sh - 1, Math.floor(py / cs)), kk = gy * sw + gx;
+      // まわり（3×3区画）がしっかり塗られている所だけ
+      var dn = 0, nn = 0; for (var a = -1; a <= 1; a++) for (var b = -1; b <= 1; b++) { var X = gx + b, Y = gy + a; if (X >= 0 && Y >= 0 && X < sw && Y < sh) { dn += dens[Y * sw + X]; nn++; } }
+      dn /= nn; if (dn < .35) continue;
+      j = (py * W + px) * 4; var r = d[j], g = d[j + 1], bb = d[j + 2], mx2 = Math.max(r, g, bb), mn2 = Math.min(r, g, bb), sat = mx2 - mn2, lum = (r + g + bb) / 3;
+      var rr = ref[kk * 4], rg = ref[kk * 4 + 1], rb = ref[kk * 4 + 2], rsat = Math.max(rr, rg, rb) - Math.min(rr, rg, rb), rlum = (rr + rg + rb) / 3;
+      if (rsat < 50 || lum < rlum + 6 || sat > rsat * .85) continue;
+      if (sat < 6 && lum > 245 && dn < .6) continue; // 塗り残しの白はそのまま
+      var t = Math.min(1, (rsat * .85 - sat) / (rsat * .55)) * Math.min(1, (lum - rlum) / 40) * Math.min(1, (dn - .35) / .25) * strength;
+      d[j] = r + (rr - r) * t; d[j + 1] = g + (rg - g) * t; d[j + 2] = bb + (rb - bb) * t;
+    }
+  }
+  // 細かいテカリの粒（塗った面にぽつぽつ出る白い光）を、まわりの塗った色でならす
+  function despeckle(img, strength) {
+    if (strength <= 0) return;
+    var W = img.width, H = img.height, d = img.data, r = Math.max(3, Math.round(Math.max(W, H) / 260)), W1 = W + 1;
+    var IR = new Float64Array(W1 * (H + 1)), IG = new Float64Array(W1 * (H + 1)), IB = new Float64Array(W1 * (H + 1)), IN = new Float64Array(W1 * (H + 1)), IA = new Float64Array(W1 * (H + 1));
+    for (var y = 0; y < H; y++) {
+      var sr = 0, sg = 0, sb = 0, sn = 0, sa = 0;
+      for (var x = 0; x < W; x++) {
+        var j = (y * W + x) * 4, mx = Math.max(d[j], d[j + 1], d[j + 2]), mn = Math.min(d[j], d[j + 1], d[j + 2]), c = mx - mn > 26 && mx > 90 ? 1 : 0;
+        sr += d[j] * c; sg += d[j + 1] * c; sb += d[j + 2] * c; sn += c; sa += 1;
+        var k = (y + 1) * W1 + x + 1, u = y * W1 + x + 1;
+        IR[k] = IR[u] + sr; IG[k] = IG[u] + sg; IB[k] = IB[u] + sb; IN[k] = IN[u] + sn; IA[k] = IA[u] + sa;
+      }
+    }
+    var box = function (I, x0, y0, x1, y1) { return I[y1 * W1 + x1] - I[y0 * W1 + x1] - I[y1 * W1 + x0] + I[y0 * W1 + x0]; };
+    for (var py = 0; py < H; py++) {
+      var y0 = Math.max(0, py - r), y1 = Math.min(H, py + r + 1);
+      for (var px = 0; px < W; px++) {
+        var x0 = Math.max(0, px - r), x1 = Math.min(W, px + r + 1), n = box(IN, x0, y0, x1, y1), all = box(IA, x0, y0, x1, y1);
+        if (n < all * .45) continue; // まわりが塗られていない
+        var mr = box(IR, x0, y0, x1, y1) / n, mg = box(IG, x0, y0, x1, y1) / n, mb = box(IB, x0, y0, x1, y1) / n;
+        var q = (py * W + px) * 4, R = d[q], G = d[q + 1], B = d[q + 2], sat = Math.max(R, G, B) - Math.min(R, G, B), msat = Math.max(mr, mg, mb) - Math.min(mr, mg, mb);
+        var lum = (R + G + B) / 3, mlum = (mr + mg + mb) / 3;
+        if (lum < mlum + 6 || sat > msat * .8 || msat < 32) continue;
+        if (Math.max(R, G, B) < 70) continue;
+        var t = Math.min(1, (msat * .8 - sat) / (msat * .5)) * Math.min(1, (lum - mlum) / 35) * Math.min(1, (n / all - .45) / .3) * strength;
+        d[q] = R + (mr - R) * t; d[q + 1] = G + (mg - G) * t; d[q + 2] = B + (mb - B) * t;
+      }
+    }
+  }
   function bright(img, b) {
     if (!b) return; var gm = Math.pow(2, -b / 40), lut = new Uint8ClampedArray(256);
     for (var i = 0; i < 256; i++) lut[i] = 255 * Math.pow(i / 255, gm);
@@ -215,7 +276,7 @@
       var r = d[i], g = d[i + 1], b = d[i + 2], l = .299 * r + .587 * g + .114 * b, sat = Math.max(r, g, b) - Math.min(r, g, b);
       var kk = 1 + (k - 1) * Math.min(1, Math.max(0, (sat - 12) / 30));
       r = l + (r - l) * kk; g = l + (g - l) * kk; b = l + (b - l) * kk;
-      if (wh > 0 && sat < 30 && l > 205) { var t = Math.min(1, (l - 205) / 35); t = t * t * (3 - 2 * t) * (1 - sat / 30) * wh; r += (255 - r) * t; g += (255 - g) * t; b += (255 - b) * t; }
+      if (wh > 0 && sat < 14 && l > 222) { var t = Math.min(1, (l - 222) / 25); t = t * t * (3 - 2 * t) * (1 - sat / 14) * wh; r += (255 - r) * t; g += (255 - g) * t; b += (255 - b) * t; }
       d[i] = Math.max(0, Math.min(255, r)); d[i + 1] = Math.max(0, Math.min(255, g)); d[i + 2] = Math.max(0, Math.min(255, b));
     }
   }
@@ -299,6 +360,8 @@
     else { img = warp(st.img, ptsUsed.pts, W, H); st.wc = { key: wkey, data: new ImageData(new Uint8ClampedArray(img.data), W, H) }; }
     var A = st.adj;
     shade(img, A.s / 100);
+    deglare(img, A.g / 100);
+    despeckle(img, A.g / 100);
     bright(img, A.b);
     vivid(img, A.c / 100, A.s / 100);
     var c = document.createElement("canvas"); c.width = W; c.height = H; var x = c.getContext("2d");
@@ -318,7 +381,7 @@
   }
 
   /* ---------- 文字と枠 ---------- */
-  st.texts = []; st.sel = -1; st.frame = "none"; st.shape = "photo"; st.adj = { b: 0, s: 100, c: 118 };
+  st.texts = []; st.sel = -1; st.frame = "none"; st.shape = "photo"; st.adj = { b: 0, s: 100, c: 118, g: 70 };
   var TFONT = '"Hiragino Maru Gothic ProN","Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,sans-serif';
   var COLS = ["#222222", "#5A3A22", "#C8612A", "#D7262E", "#2F6FB5", "#3C8A4E", "#FFFFFF"];
   function frameM(W) { return st.frame === "gaku" ? Math.round(W * .075) : st.frame === "thin" ? Math.round(W * .035) : 0; }
@@ -361,8 +424,8 @@
   $("tA").onclick = function () { show(true); }; $("tB").onclick = function () { show(false); };
   $("oLine").onchange = function () { busy(function () { build(); show(true); }); };
   var adjT = null;
-  [["aB", "b"], ["aS", "s"], ["aC", "c"]].forEach(function (z) { $(z[0]).value = st.adj[z[1]]; $(z[0]).oninput = function () { st.adj[z[1]] = +this.value; clearTimeout(adjT); adjT = setTimeout(function () { build(); show(true); }, 120); }; });
-  $("aR").onclick = function () { st.adj = { b: 0, s: 100, c: 118 }; $("aB").value = 0; $("aS").value = 100; $("aC").value = 118; busy(function () { build(); show(true); }); };
+  [["aB", "b"], ["aS", "s"], ["aG", "g"], ["aC", "c"]].forEach(function (z) { $(z[0]).value = st.adj[z[1]]; $(z[0]).oninput = function () { st.adj[z[1]] = +this.value; clearTimeout(adjT); adjT = setTimeout(function () { build(); show(true); }, 120); }; });
+  $("aR").onclick = function () { st.adj = { b: 0, s: 100, c: 118, g: 70 }; $("aB").value = 0; $("aS").value = 100; $("aC").value = 118; busy(function () { build(); show(true); }); };
   function busy(fn) { $("outw").classList.add("busy"); setTimeout(function () { try { fn(); } finally { $("outw").classList.remove("busy"); } }, 40); }
   function today() { var d = new Date(); return d.getFullYear() + "年" + (d.getMonth() + 1) + "月" + d.getDate() + "日"; }
   document.querySelectorAll("[data-add]").forEach(function (b) {
