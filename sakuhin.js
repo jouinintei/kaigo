@@ -841,12 +841,12 @@
     st.out.toBlob(function (b) { var a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = fname(); document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000); toast("作品の画像を保存しました"); log(false); }, "image/jpeg", .92);
   };
   $("prt").onclick = function () {
-    compose(false); if (!st.out) return; var w = window.open("", "_blank"); if (w) w.document.write('<p style="font:16px sans-serif;padding:24px">印刷用のPDFを作成しています…</p>');
+    compose(false); if (!st.out) return; log(true); try { RK.flushLogs(); } catch (e) {} var w = window.open("", "_blank"); if (w) w.document.write('<p style="font:16px sans-serif;padding:24px">印刷用のPDFを作成しています…</p>');
     RK.loadPdf().then(function (P) {
       var c = st.out, land = c.width > c.height, d = new P({ orientation: land ? "l" : "p", unit: "mm", format: "a4" }), pw = land ? 297 : 210, ph = land ? 210 : 297, m = 8;
       var k = Math.min((pw - 2 * m) / c.width, (ph - 2 * m) / c.height), iw = c.width * k, ih = c.height * k;
       d.addImage(c.toDataURL("image/jpeg", .92), "JPEG", (pw - iw) / 2, (ph - ih) / 2, iw, ih); d.autoPrint();
-      var u = d.output("bloburl"); if (w) w.location.href = u; else location.href = u; log(true);
+      var u = d.output("bloburl"); if (w) w.location.href = u; else location.href = u;
     }).catch(function () { if (w) w.close(); toast("印刷用のPDFを作れませんでした", "画像で保存してから印刷してください"); });
   };
 
