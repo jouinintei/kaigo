@@ -483,11 +483,12 @@
   var DAK = "がぎぐげござじずぜぞだぢづでどばびぶべぼぱぴぷぺぽ";
   var KFREQ = null;
   function genKotoba(l, R) {
-    var N = { 1: 12, 2: 10, 3: 8 }[l] || 10, need = { 1: 14, 2: 11, 3: 8 }[l] || 11;
+    // 3文字以上の言葉だけ数える。作れる数が多すぎず少なすぎない組み合わせを選ぶ
+    var N = { 1: 10, 2: 9, 3: 8 }[l] || 9, lo = { 1: 10, 2: 8, 3: 6 }[l] || 8, hi = { 1: 16, 2: 11, 3: 8 }[l] || 11;
     if (!KFREQ) { KFREQ = {}; KW.forEach(function (w) { for (var i = 0; i < w.length; i++) KFREQ[w[i]] = (KFREQ[w[i]] || 0) + 1; }); }
     var pool = []; Object.keys(KFREQ).forEach(function (c) { if (DAK.indexOf(c) < 0) for (var k = 0; k < KFREQ[c]; k++) pool.push(c); });
     var best = null;
-    for (var tr = 0; tr < 300; tr++) {
+    for (var tr = 0; tr < 600; tr++) {
       var set = {}, n = 0, dk = 0;
       var add = function (c) { if (set[c]) return true; if (DAK.indexOf(c) >= 0) { if (dk >= 1) return false; dk++; } set[c] = 1; n++; return true; };
       var seeds = KW.filter(function (w) { return w.length >= 3; });
@@ -499,9 +500,10 @@
         if (!ok) { set = JSON.parse(save); n = sn; dk = sd; }
       }
       var guard = 0; while (n < N && guard++ < 200) add(R.pick(pool));
-      var hit = KW.filter(function (w) { for (var i = 0; i < w.length; i++) if (!set[w[i]]) return false; return true; });
-      if (!best || hit.length > best.hit.length) best = { set: Object.keys(set), hit: hit };
-      if (hit.length >= need + 4) break;
+      var hit = KW.filter(function (w) { if (w.length < 3) return false; for (var i = 0; i < w.length; i++) if (!set[w[i]]) return false; return true; });
+      var sc = hit.length < lo ? hit.length - lo : hit.length > hi ? hi - hit.length : 1;
+      if (!best || sc > best.sc) best = { set: Object.keys(set), hit: hit, sc: sc };
+      if (sc === 1) break;
     }
     var letters = R.shuffle(best.set.slice());
     var ex = best.hit.slice().sort(function (a, b) { return b.length - a.length || (a < b ? -1 : 1); });
@@ -542,7 +544,7 @@
     { id: "kigoujo", name: "記号さがし 上級", lv: [{ id: "1", name: "かんたん" }, { id: "2", name: "ふつう" }, { id: "3", name: "むずかしい" }], gen: genKigouJ, draw: drawKigouJ, ins: ["▶下の記号の数をかぞえて、それぞれの枠に書きましょう。", "　その数を使って、計算もしてみましょう。"] },
     { id: "juu", name: "足した数さがし", fresh: 1, lv: [{ id: "1", name: "6×6" }, { id: "2", name: "8×8" }, { id: "3", name: "10×10" }], opts: [{ id: "sum", name: "足して", items: SUMS }, { id: "dir", name: "となりの向き", items: DIRS }], gen: genJuu, draw: drawJuu, ins: function (o) { return ["▶となり合う2つの数（" + ((o && o.dir) === "all" ? "たて・よこ・ななめ" : "たて・よこ") + "）で、足して" + ((o && o.sum) || 10) + "になる組を", "　○で囲みましょう。"]; }, tt: function (l, o) { return "足した数さがし（足して" + ((o && o.sum) || 10) + "）"; } },
     { id: "chigau", name: "違う文字さがし", fresh: 1, lv: LV3, opts: [{ id: "ch", name: "文字の種類", items: CHK }], gen: genChigau, draw: drawChigau, ins: "▶1つだけ違う文字があります。見つけて○で囲みましょう。" },
-    { id: "kotoba", name: "ことば作り", fresh: 1, lv: [{ id: "1", name: "初級（12文字）" }, { id: "2", name: "中級（10文字）" }, { id: "3", name: "上級（8文字）" }], gen: genKotoba, draw: drawKotoba, ins: ["▶上のひらがなを使って、言葉を6つ作りましょう。", "　1つの言葉の中で、同じ字は1回ずつしか使えません。"], tt: function (l) { return "ことば作り " + l.name.replace(/（.*/, ""); } },
+    { id: "kotoba", name: "ことば作り", fresh: 1, lv: [{ id: "1", name: "初級（10文字）" }, { id: "2", name: "中級（9文字）" }, { id: "3", name: "上級（8文字）" }], gen: genKotoba, draw: drawKotoba, ins: ["▶上のひらがなを使って、3文字以上の言葉を6つ作りましょう。", "　1つの言葉の中で、同じ字は1回ずつしか使えません。"], tt: function (l) { return "ことば作り " + l.name.replace(/（.*/, ""); } },
     { id: "tokei", name: "時計クイズ", lv: LV3, gen: genTokei, draw: drawTokei, ins: "▶何時何分か、時計の下に書きましょう。" },
     { id: "okaimono", name: "お買い物計算", lv: LV3, gen: genOkaimono, draw: function (x, d, a) { textRows(x, d.r, a, 230); }, ins: "▶いくらになるか、右の枠に書きましょう。" },
     { id: "jikan", name: "時間の計算", lv: LV3, gen: genJikan, draw: function (x, d, a) { textRows(x, d.r, a, 260); }, ins: "▶何時何分になるか、右の枠に書きましょう。" },
