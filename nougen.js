@@ -477,6 +477,62 @@
     x.textAlign = "left";
   }
 
+
+  /* ---------- ことば作り（並んだひらがなを1回ずつ使って言葉を作る） ---------- */
+  var KW = "いぬ ねこ うし うま とり さる くま しか たぬき きつね うさぎ かめ かに たこ いか えび さかな くじら いるか からす すずめ はと つる かも あひる ひつじ やぎ ぶた ねずみ りす へび かえる とんぼ せみ はち あり あめ ゆき かぜ くも そら うみ やま かわ いけ もり はな くさ いし すな つき ほし にじ なみ しま たき さか みち はし さくら うめ きく ばら ゆり つばき すみれ あさがお ひまわり すいせん りんご みかん かき なし ぶどう いちご すいか めろん れもん くり うり なす かぶ ねぎ いも まめ ごま のり こめ もち たまご にく さけ たい あじ さば いわし さんま ぶり うなぎ すし そば うどん みそ しお さとう だんご おかし せんべい かれい てんぷら おでん おにぎり ごはん みそしる なべ からあげ やきとり さしみ つけもの うめぼし たくあん とうふ いす つくえ かさ かばん くつ ぼうし めがね とけい はさみ のこぎり かなづち くし かがみ たんす ふとん まくら まど とびら かべ やね にわ いえ へや だいどころ ふろ おけ かま さら わん ゆのみ やかん ほうき ぞうきん ろうそく うちわ せんす てぬぐい たおる ふね くるま ばす ひこうき えき みせ まち むら はたけ たんぼ おてら こうえん あし くち かお あたま かた うで ゆび ひざ せなか おなか かみ ひげ あか あお しろ くろ きいろ みどり むらさき はる なつ あき ふゆ あさ ひる よる ゆうひ あさひ おや こども まご あに あね いもうと そふ そぼ ともだち うた おどり えほん てがみ はがき ほん ふで すみ えんぴつ こま まり けんだま おはじき すごろく かるた ごいし まつり はなび おみこし たいこ ふえ ぼんおどり ひなまつり こいのぼり おつきみ もちつき おせち かどまつ かいもの さんぽ ひるね おふろ たび うみべ みず おゆ こおり かさね たね のこ あい いと うそ えさ おか かね きた くに けむり こい こえ こし こな さい さと しも すき せき そと たけ たな ちず ちえ つな つの つめ てら とし なか にし ぬの ねつ のど はこ はた はら ひと ふた へそ ほね まえ みなと むね もの やど ゆめ よこ わた わな いた うら おに かい きぬ けいと こけ さお しかく すいとう たから つくし てまり なわ にもつ ぬりえ はかま ひもの ふくろ ほたる まつ めだか もみじ やなぎ ゆかた わかめ あしか いなか えのぐ おまつり かたな きのこ こたつ しめなわ すもう たけのこ ちくわ つみき てぶくろ なまこ ぬかみそ のはら ひのき ふうりん へちま まきもの みのむし むかし めいし やきいも ゆでたまご よもぎ わらび".split(" ");
+  var DAK = "がぎぐげござじずぜぞだぢづでどばびぶべぼぱぴぷぺぽ";
+  var KFREQ = null;
+  function genKotoba(l, R) {
+    var N = { 1: 12, 2: 10, 3: 8 }[l] || 10, need = { 1: 14, 2: 11, 3: 8 }[l] || 11;
+    if (!KFREQ) { KFREQ = {}; KW.forEach(function (w) { for (var i = 0; i < w.length; i++) KFREQ[w[i]] = (KFREQ[w[i]] || 0) + 1; }); }
+    var pool = []; Object.keys(KFREQ).forEach(function (c) { if (DAK.indexOf(c) < 0) for (var k = 0; k < KFREQ[c]; k++) pool.push(c); });
+    var best = null;
+    for (var tr = 0; tr < 300; tr++) {
+      var set = {}, n = 0, dk = 0;
+      var add = function (c) { if (set[c]) return true; if (DAK.indexOf(c) >= 0) { if (dk >= 1) return false; dk++; } set[c] = 1; n++; return true; };
+      var seeds = KW.filter(function (w) { return w.length >= 3; });
+      for (var s = 0; s < 3 && n < N; s++) {
+        var w = R.pick(seeds), cs = w.split("").filter(function (c) { return !set[c]; });
+        if (n + cs.length > N) continue;
+        var ok = true, save = JSON.stringify(set), sn = n, sd = dk;
+        cs.forEach(function (c) { if (!add(c)) ok = false; });
+        if (!ok) { set = JSON.parse(save); n = sn; dk = sd; }
+      }
+      var guard = 0; while (n < N && guard++ < 200) add(R.pick(pool));
+      var hit = KW.filter(function (w) { for (var i = 0; i < w.length; i++) if (!set[w[i]]) return false; return true; });
+      if (!best || hit.length > best.hit.length) best = { set: Object.keys(set), hit: hit };
+      if (hit.length >= need + 4) break;
+    }
+    var letters = R.shuffle(best.set.slice());
+    var ex = best.hit.slice().sort(function (a, b) { return b.length - a.length || (a < b ? -1 : 1); });
+    return { L: letters, ex: ex };
+  }
+  function drawKotoba(x, d, ans) {
+    var n = d.L.length, cols = Math.ceil(n / 2), tile = Math.min(150, Math.floor((W - 240) / cols) - 16), gap = 16, tw = cols * tile + (cols - 1) * gap, x0 = (W - tw) / 2;
+    x.textAlign = "center"; x.textBaseline = "middle";
+    d.L.forEach(function (c, i) {
+      var r = Math.floor(i / cols), k = i % cols, rowN = r ? n - cols : cols, ox = (W - (rowN * tile + (rowN - 1) * gap)) / 2;
+      var bx = ox + k * (tile + gap), by = 420 + r * (tile + gap);
+      x.fillStyle = "#fff8ec"; x.fillRect(bx, by, tile, tile); x.lineWidth = 4; x.strokeStyle = "#111"; x.strokeRect(bx, by, tile, tile);
+      x.fillStyle = "#111"; x.font = "700 " + Math.round(tile * .62) + "px " + FONT; x.fillText(c, bx + tile / 2, by + tile / 2 + 4);
+    });
+    x.textAlign = "left";
+    var top = 420 + 2 * (tile + gap) + 90, bw = 520, bh = 130, rowGap = (H - 260 - top) / 3;
+    for (var i = 0; i < 6; i++) {
+      var c = i % 2, r = Math.floor(i / 2), cx = c ? W / 2 + 60 : 150, cy = top + rowGap * r + rowGap / 2;
+      numCircle(x, cx, cy, i + 1); ansBox(x, cx + 50, cy, bw, bh, ans ? (d.ex[i] || "") : null, 54);
+    }
+    if (ans && d.ex.length > 6) {
+      var more = d.ex.slice(6, 30).join("・"); x.fillStyle = RED; x.textBaseline = "alphabetic";
+      var f = fitText(x, "ほかにも：" + more, W - 200, 32); x.font = "700 " + f + "px " + FONT;
+      // 長いときは2行に
+      var s = "ほかにも：" + more;
+      if (x.measureText(s).width > W - 200) { var h = Math.ceil(s.length / 2); x.fillText(s.slice(0, h), 100, H - 150); x.fillText(s.slice(h), 100, H - 105); }
+      else x.fillText(s, 100, H - 120);
+      x.fillStyle = "#111";
+    }
+  }
+
   var LV3 = [{ id: "1", name: "初級" }, { id: "2", name: "中級" }, { id: "3", name: "上級" }];
   var TYPES = [
     { id: "tenzu", name: "点図形", fresh: 1, lv: LV3, gen: genTenzu, draw: drawTenzu, ins: "▶左の見本と同じ形を、右の点をつないで写しましょう。" },
@@ -486,6 +542,7 @@
     { id: "kigoujo", name: "記号さがし 上級", lv: [{ id: "1", name: "かんたん" }, { id: "2", name: "ふつう" }, { id: "3", name: "むずかしい" }], gen: genKigouJ, draw: drawKigouJ, ins: ["▶下の記号の数をかぞえて、それぞれの枠に書きましょう。", "　その数を使って、計算もしてみましょう。"] },
     { id: "juu", name: "足した数さがし", fresh: 1, lv: [{ id: "1", name: "6×6" }, { id: "2", name: "8×8" }, { id: "3", name: "10×10" }], opts: [{ id: "sum", name: "足して", items: SUMS }, { id: "dir", name: "となりの向き", items: DIRS }], gen: genJuu, draw: drawJuu, ins: function (o) { return ["▶となり合う2つの数（" + ((o && o.dir) === "all" ? "たて・よこ・ななめ" : "たて・よこ") + "）で、足して" + ((o && o.sum) || 10) + "になる組を", "　○で囲みましょう。"]; }, tt: function (l, o) { return "足した数さがし（足して" + ((o && o.sum) || 10) + "）"; } },
     { id: "chigau", name: "違う文字さがし", fresh: 1, lv: LV3, opts: [{ id: "ch", name: "文字の種類", items: CHK }], gen: genChigau, draw: drawChigau, ins: "▶1つだけ違う文字があります。見つけて○で囲みましょう。" },
+    { id: "kotoba", name: "ことば作り", fresh: 1, lv: [{ id: "1", name: "初級（12文字）" }, { id: "2", name: "中級（10文字）" }, { id: "3", name: "上級（8文字）" }], gen: genKotoba, draw: drawKotoba, ins: ["▶上のひらがなを使って、言葉を6つ作りましょう。", "　1つの言葉の中で、同じ字は1回ずつしか使えません。"], tt: function (l) { return "ことば作り " + l.name.replace(/（.*/, ""); } },
     { id: "tokei", name: "時計クイズ", lv: LV3, gen: genTokei, draw: drawTokei, ins: "▶何時何分か、時計の下に書きましょう。" },
     { id: "okaimono", name: "お買い物計算", lv: LV3, gen: genOkaimono, draw: function (x, d, a) { textRows(x, d.r, a, 230); }, ins: "▶いくらになるか、右の枠に書きましょう。" },
     { id: "jikan", name: "時間の計算", lv: LV3, gen: genJikan, draw: function (x, d, a) { textRows(x, d.r, a, 260); }, ins: "▶何時何分になるか、右の枠に書きましょう。" },

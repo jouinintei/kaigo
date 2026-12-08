@@ -1,7 +1,7 @@
 const FILE_PATH = "data/nougen-shared.json";
 const KEEP = 20;
 const GAP_MS = 5 * 60 * 1000;
-const TYPES = ["tenzu", "meiro", "sudoku", "kigou", "kigoujo", "juu", "chigau", "tokei", "okaimono", "jikan", "cal", "tsugi", "ana", "suuji"];
+const TYPES = ["tenzu", "meiro", "sudoku", "kigou", "kigoujo", "juu", "chigau", "kotoba", "tokei", "okaimono", "jikan", "cal", "tsugi", "ana", "suuji"];
 
 const cleanRepo = r => String(r || "").replace(/^https?:\/\/github\.com\//, "").replace(/\.git$/, "").replace(/^\/+|\/+$/g, "");
 const ghHeaders = env => ({
