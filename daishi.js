@@ -107,7 +107,8 @@
         drawDeco(x, kd[1], null, c[0] + sx * 70, c[1] + sy * 235, 40, i + 4);
       });
     }
-    doc.items.forEach(function (o) {
+    // 空いている枠はいつもいちばん下に描く（作品を重ねても隠れないように）
+    doc.items.filter(function (o) { return o.type === "slot"; }).concat(doc.items.filter(function (o) { return o.type !== "slot"; })).forEach(function (o) {
       x.save(); x.translate(o.x, o.y); x.rotate(o.rot * Math.PI / 180);
       if (o.type === "photo") {
         if (o.border === "white") { x.fillStyle = "#fff"; x.shadowColor = "rgba(0,0,0,.25)"; x.shadowBlur = 22; x.shadowOffsetY = 8; var m = Math.min(o.w, o.h) * .045; x.fillRect(-o.w / 2 - m, -o.h / 2 - m, o.w + 2 * m, o.h + 2 * m); x.shadowColor = "transparent"; }
@@ -127,6 +128,8 @@
       } else if (o.type === "deco") { drawDeco(x, o.kind, o.color, 0, 0, o.w / 2, 0); }
       x.restore();
     });
+    // 真ん中に合ったときのガイド線
+    if (ui && guide) { x.save(); x.strokeStyle = "#E91E63"; x.lineWidth = 2 / k * 1.5; x.setLineDash([12 / k, 8 / k]); if (guide.v) { x.beginPath(); x.moveTo(W / 2, 0); x.lineTo(W / 2, H); x.stroke(); } if (guide.h) { x.beginPath(); x.moveTo(0, H / 2); x.lineTo(W, H / 2); x.stroke(); } x.restore(); }
     // 選んでいるものの枠と、大きさ・回転のつまみ
     if (ui && sel) {
       var o = sel, hs = HANDLE / k;
@@ -141,10 +144,56 @@
     }
     x.restore();
   }
-  var HANDLE = 26, ROTD = 46;
+  var HANDLE = 26, ROTD = 46, guide = null;
   function corners(o) { var a = o.w / 2 + 6 / K, b = o.h / 2 + 6 / K; return [[-a, -b], [a, -b], [a, b], [-a, b]]; }
   var rq = 0;
-  function render() { if (rq) return; rq = requestAnimationFrame(function () { rq = 0; cx.setTransform(1, 0, 0, 1, 0, 0); cx.clearRect(0, 0, cv.width, cv.height); drawPage(cx, K * DPR, true); }); }
+  function render() { if (rq) return; rq = requestAnimationFrame(function () { rq = 0; cx.setTransform(1, 0, 0, 1, 0, 0); cx.clearRect(0, 0, cv.width, cv.height); drawPage(cx, K * DPR, true); }); autosave(); }
+
+  /* ---------- 作業中の台紙を、この端末の中に自動で残す（ページを閉じても続きから） ---------- */
+  var DBP = null, blobs = typeof WeakMap !== "undefined" ? new WeakMap() : null, saveT = null, restoring = true;
+  function idb() {
+    if (!DBP) DBP = new Promise(function (res, rej) { var r = indexedDB.open("rekupuri-daishi", 1); r.onupgradeneeded = function () { r.result.createObjectStore("kv"); }; r.onsuccess = function () { res(r.result); }; r.onerror = function () { rej(r.error); }; });
+    return DBP;
+  }
+  function kv(mode, key, val) {
+    return idb().then(function (db) { return new Promise(function (res, rej) { var os = db.transaction("kv", mode === "get" ? "readonly" : "readwrite").objectStore("kv"), q = mode === "get" ? os.get(key) : mode === "del" ? os.delete(key) : os.put(val, key); q.onsuccess = function () { res(q.result); }; q.onerror = function () { rej(q.error); }; }); });
+  }
+  function jpg(c, q) {
+    if (!c) return Promise.resolve(null); if (blobs && blobs.has(c)) return Promise.resolve(blobs.get(c));
+    return new Promise(function (res) { c.toBlob(function (b) { if (blobs && b) blobs.set(c, b); res(b); }, "image/jpeg", q); });
+  }
+  function autosave() { if (restoring || typeof indexedDB === "undefined") return; clearTimeout(saveT); saveT = setTimeout(saveNow, 1200); }
+  function saveNow() {
+    var items = doc.items.slice();
+    Promise.all(items.map(function (o) { return o.type === "photo" ? Promise.all([jpg(o.bmp, .9), jpg(o.src, .85)]) : null; })).then(function (bl) {
+      var data = { v: 1, t: Date.now(), land: doc.land, bg: doc.bg, pat: doc.pat, fr: doc.fr, edited: edited, items: items.map(function (o, i) { var c = Object.assign({}, o); delete c.bmp; delete c.src; if (bl[i]) { c.bmpB = bl[i][0]; c.srcB = bl[i][1]; } return c; }) };
+      return kv("put", "draft", data);
+    }).catch(function () {});
+  }
+  function toCanvas(b) {
+    if (!b) return Promise.resolve(null);
+    return new Promise(function (res) { var u = URL.createObjectURL(b), im = new Image(); im.onload = function () { var c = document.createElement("canvas"); c.width = im.naturalWidth; c.height = im.naturalHeight; c.getContext("2d").drawImage(im, 0, 0); c.srcScale = 1; URL.revokeObjectURL(u); res(c); }; im.onerror = function () { URL.revokeObjectURL(u); res(null); }; im.src = u; });
+  }
+  function restore(d) {
+    return Promise.all(d.items.map(function (o) { return o.type === "photo" ? Promise.all([toCanvas(o.bmpB), toCanvas(o.srcB)]) : null; })).then(function (cs) {
+      doc.land = d.land; doc.bg = d.bg; doc.pat = d.pat; doc.fr = d.fr; edited = !!d.edited;
+      doc.items = d.items.map(function (o, i) { var c = Object.assign({}, o); delete c.bmpB; delete c.srcB; if (cs[i]) { c.bmp = cs[i][0]; c.src = cs[i][1]; } return c; }).filter(function (o) { return o.type !== "photo" || o.bmp; });
+      nid = doc.items.reduce(function (m, o) { return Math.max(m, o.id || 0); }, 0) + 1; sel = null; hist = [];
+      press($("orient"), "o", doc.land ? "l" : "p"); swPress($("bgcol"), doc.bg); press($("bgpat"), "v", doc.pat); press($("bgfr"), "v", doc.fr); tplThumbs(); syncUI(); fit();
+    });
+  }
+  function offerResume() {
+    if (typeof indexedDB === "undefined") { restoring = false; return; }
+    kv("get", "draft").then(function (d) {
+      if (!d || !d.items || !(d.edited || d.items.some(function (o) { return o.type === "photo"; }))) { restoring = false; return; }
+      var bar = document.createElement("div"), n = d.items.filter(function (o) { return o.type === "photo"; }).length, dt = new Date(d.t);
+      bar.className = "resume"; bar.innerHTML = "<span>前に作っていた台紙があります（" + (dt.getMonth() + 1) + "/" + dt.getDate() + " " + dt.getHours() + ":" + ("0" + dt.getMinutes()).slice(-2) + "・作品" + n + "枚）</span>";
+      var go = document.createElement("button"), no = document.createElement("button"); go.type = no.type = "button"; go.textContent = "続きから"; no.textContent = "新しく始める"; go.className = "p";
+      go.onclick = function () { bar.remove(); restore(d).then(function () { restoring = false; toast("前の台紙を開きました"); }); };
+      no.onclick = function () { bar.remove(); restoring = false; kv("del", "draft").catch(function () {}); render(); };
+      bar.appendChild(go); bar.appendChild(no); $("board").parentNode.insertBefore(bar, $("board"));
+    }).catch(function () { restoring = false; });
+  }
   function fit() {
     var bd = $("board"), aw = bd.clientWidth - (innerWidth < 640 ? 20 : 44), ah = Math.max(320, innerHeight * (innerWidth < 960 ? .72 : .82));
     K = Math.min(aw / PW(), ah / PH()); DPR = Math.min(2, window.devicePixelRatio || 1);
@@ -167,7 +216,10 @@
   /* ---------- 触って動かす ---------- */
   function unit(e) { var r = cv.getBoundingClientRect(); return [(e.clientX - r.left) / K, (e.clientY - r.top) / K]; }
   function local(o, p) { var a = -o.rot * Math.PI / 180, dx = p[0] - o.x, dy = p[1] - o.y; return [dx * Math.cos(a) - dy * Math.sin(a), dx * Math.sin(a) + dy * Math.cos(a)]; }
-  function hit(p) { for (var i = doc.items.length - 1; i >= 0; i--) { var o = doc.items[i], l = local(o, p), pad = 14 / K; if (Math.abs(l[0]) <= o.w / 2 + pad && Math.abs(l[1]) <= o.h / 2 + pad) return o; } return null; }
+  function hit(p) {
+    var order = doc.items.filter(function (o) { return o.type === "slot"; }).concat(doc.items.filter(function (o) { return o.type !== "slot"; }));
+    for (var i = order.length - 1; i >= 0; i--) { var o = order[i], l = local(o, p), pad = 14 / K; if (Math.abs(l[0]) <= o.w / 2 + pad && Math.abs(l[1]) <= o.h / 2 + pad) return o; } return null;
+  }
   var ptrs = {}, act = null;
   var bd = $("board");
   bd.addEventListener("pointerdown", function (e) {
@@ -181,20 +233,35 @@
       if (Math.hypot(l[0], l[1] + sel.h / 2 + ROTD / K) < hs) { push(); act = { mode: "rot", moved: true }; return; }
       var cs = corners(sel); for (var i = 0; i < 4; i++) if (Math.abs(l[0] - cs[i][0]) < hs && Math.abs(l[1] - cs[i][1]) < hs) { push(); act = { mode: "scale", d0: Math.hypot(l[0], l[1]), w: sel.w, h: sel.h, size: sel.size, moved: true }; return; }
     }
-    var o = hit(p);
+    var o = hit(p), was0 = sel;
     if (o !== sel) { sel = o; syncUI(); }
-    act = o ? { mode: "move", p0: p, x: o.x, y: o.y, moved: false } : null; render();
+    act = o ? { mode: "move", p0: p, x: o.x, y: o.y, moved: false, was: o === was0 } : null; render();
   });
   bd.addEventListener("pointermove", function (e) {
     if (!ptrs[e.pointerId]) return; var p = unit(e); ptrs[e.pointerId] = p; if (!act || !sel) return;
-    if (act.mode === "move") { var dx = p[0] - act.p0[0], dy = p[1] - act.p0[1]; if (!act.moved && Math.hypot(dx, dy) * K < 4) return; if (!act.moved) { push(); act.moved = true; } sel.x = act.x + dx; sel.y = act.y + dy; }
+    if (act.mode === "move") {
+      var dx = p[0] - act.p0[0], dy = p[1] - act.p0[1]; if (!act.moved && Math.hypot(dx, dy) * K < 4) return; if (!act.moved) { push(); act.moved = true; }
+      var nx = act.x + dx, ny = act.y + dy, sn = 10 / K; guide = { v: false, h: false };
+      if (Math.abs(nx - PW() / 2) < sn) { nx = PW() / 2; guide.v = true; } if (Math.abs(ny - PH() / 2) < sn) { ny = PH() / 2; guide.h = true; }
+      sel.x = nx; sel.y = ny;
+    }
     if (act.mode === "scale") { var l = local(sel, p), f = Math.max(.08, Math.hypot(l[0], l[1]) / act.d0); resize(sel, act, f); }
     if (act.mode === "rot") { var ang = Math.atan2(p[1] - sel.y, p[0] - sel.x) * 180 / Math.PI + 90; ang = ((ang % 360) + 540) % 360 - 180; [-180, -90, 0, 90, 180].forEach(function (s) { if (Math.abs(ang - s) < 4) ang = s; }); sel.rot = ang; }
     if (act.mode === "pinch") { var ids = Object.keys(ptrs); if (ids.length < 2) return; var a = ptrs[ids[0]], b = ptrs[ids[1]]; resize(sel, act, Math.max(.08, Math.hypot(a[0] - b[0], a[1] - b[1]) / act.d0)); sel.rot = act.rot + (Math.atan2(b[1] - a[1], b[0] - a[0]) - act.a0) * 180 / Math.PI; }
     render();
   });
   function resize(o, a, f) { if (o.type === "text") o.size = Math.max(24, Math.min(600, a.size * f)); else { o.w = Math.max(40, a.w * f); o.h = Math.max(40, a.h * f); } }
-  var up = function (e) { delete ptrs[e.pointerId]; if (!Object.keys(ptrs).length) act = null; };
+  var up = function (e) {
+    delete ptrs[e.pointerId];
+    if (!Object.keys(ptrs).length) {
+      // もう一度タップ（動かさずに）: 文字なら書き換え、空の枠なら写真をえらぶ
+      if (act && act.mode === "move" && !act.moved && sel) {
+        if (sel.type === "text" && act.was) { setTab("txt"); setTimeout(function () { $("tval").focus(); $("p-txt").scrollIntoView({ block: "nearest" }); }, 30); }
+        if (sel.type === "slot") { pending = sel; $("file").click(); }
+      }
+      act = null; guide = null; render();
+    }
+  };
   bd.addEventListener("pointerup", up); bd.addEventListener("pointercancel", up);
 
   /* ---------- 選んだものの操作 ---------- */
@@ -205,7 +272,7 @@
     else {
       if (sel.type === "slot") bar.appendChild(btn("この枠に写真を入れる", function () { pending = sel; $("file").click(); }));
       if (sel.type === "photo") {
-        bar.appendChild(btn("↻ 90°", function () { push(); sel.rot = Math.round((sel.rot + 90) / 90) * 90 % 360; render(); }));
+        bar.appendChild(btn("↻ 90°", function () { push(); turnPhoto(sel); render(); }));
         bar.appendChild(btn("四隅を直す", function () { openCorners(sel); }));
         bar.appendChild(btn("ふち: " + ({ none: "なし", white: "白", shadow: "影", line: "線" })[sel.border || "none"], function () { push(); var o = ["none", "white", "shadow", "line"]; sel.border = o[(o.indexOf(sel.border || "none") + 1) % o.length]; syncUI(); render(); }));
       }
@@ -235,6 +302,15 @@
   }
   swatches($("tcol"), TCOL, function (c) { if (sel && sel.type === "text") { push(); sel.color = c; render(); } });
 
+  document.addEventListener("keydown", function (e) {
+    var tg = e.target && e.target.tagName; if (tg === "TEXTAREA" || tg === "INPUT" || $("cm").classList.contains("on")) return;
+    if ((e.ctrlKey || e.metaKey) && (e.key === "z" || e.key === "Z")) { e.preventDefault(); $("undo").click(); return; }
+    if (!sel) return;
+    if (e.key === "Delete" || e.key === "Backspace") { e.preventDefault(); push(); doc.items.splice(doc.items.indexOf(sel), 1); sel = null; syncUI(); render(); return; }
+    if (e.key === "Escape") { sel = null; syncUI(); render(); return; }
+    var mv = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
+    if (mv) { e.preventDefault(); if (!e.repeat) push(); var st2 = e.shiftKey ? 50 : 10; sel.x += mv[0] * st2; sel.y += mv[1] * st2; render(); }
+  });
   /* ---------- タブ ---------- */
   function setTab(t) { $("tabs").querySelectorAll("button").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.t === t)); }); ["tpl", "art", "txt", "dec", "bg"].forEach(function (k) { $("p-" + k).hidden = k !== t; }); }
   $("tabs").onclick = function (e) { var b = e.target.closest("button"); if (b) setTab(b.dataset.t); };
@@ -243,9 +319,25 @@
   function applyTpl(t) {
     var photos = doc.items.filter(function (o) { return o.type === "photo"; });
     if (edited && doc.items.some(function (o) { return o.type === "text" || o.type === "deco"; }) && !confirm("今の文字や飾りは、ひな形のものに入れかわります。よろしいですか？（作品はそのまま残ります）")) return;
-    push(); doc.items = t.f(PW(), PH(), doc.land); sel = null;
+    push(); doc.items = t.f(PW(), PH(), doc.land); sel = null; linkCaps();
     photos.forEach(function (ph) { var s = doc.items.find(function (o) { return o.type === "slot"; }); if (s) fillSlot(s, ph.bmp, ph); else doc.items.push(ph); });
     edited = false; syncUI(); render();
+  }
+  // 枠のすぐ下にある文字（お名前・月など）を、その枠の「名札」にする。作品が入ったら作品のすぐ下へ動く
+  function linkCaps() {
+    var slots = doc.items.filter(function (o) { return o.type === "slot"; });
+    doc.items.forEach(function (t) {
+      if (t.type !== "text") return; var best = null, bd = 1e9;
+      slots.forEach(function (s) { var dy = t.y - (s.y + s.h / 2); if (Math.abs(t.x - s.x) < s.w * .2 && dy > 0 && dy < PH() * .1 && dy < bd) { bd = dy; best = s; } });
+      if (best) t.under = best.id;
+    });
+  }
+  function placeCaps(o, oldId) {
+    var gap = 0; doc.items.forEach(function (t) {
+      if (t.type !== "text" || (t.under !== oldId && t.under !== o.id)) return; t.under = o.id;
+      var hh = Math.abs(Math.cos(o.rot * Math.PI / 180)) * o.h + Math.abs(Math.sin(o.rot * Math.PI / 180)) * o.w;
+      gap = t.size * .85; t.x = o.x; t.y = o.y + hh / 2 + gap;
+    });
   }
   function tplThumbs() {
     var box = $("tpls"); box.innerHTML = "";
@@ -273,7 +365,7 @@
   function fillSlot(s, bmp, from) {
     var k = Math.min(s.w / bmp.width, s.h / bmp.height), o = from || mk({ type: "photo", border: "white" });
     o.bmp = bmp; o.w = bmp.width * k; o.h = bmp.height * k; o.x = s.x; o.y = s.y; o.rot = s.rot || 0;
-    var i = doc.items.indexOf(s); if (i >= 0) doc.items.splice(i, 1, o); else doc.items.push(o); return o;
+    o.box = { w: s.w, h: s.h }; var i = doc.items.indexOf(s); if (i >= 0) doc.items.splice(i, 1, o); else doc.items.push(o); placeCaps(o, s.id); return o;
   }
   $("file").onchange = function () {
     var files = Array.prototype.slice.call(this.files || []); this.value = ""; if (!files.length) return;
@@ -297,6 +389,13 @@
     next();
   };
 
+  function rot90(c) { var o = document.createElement("canvas"); o.width = c.height; o.height = c.width; var x = o.getContext("2d"); x.translate(o.width, 0); x.rotate(Math.PI / 2); x.drawImage(c, 0, 0); return o; }
+  function turnPhoto(o) {
+    o.bmp = rot90(o.bmp); o.turn = ((o.turn || 0) + 1) % 4;
+    var bw = o.box ? o.box.w : Math.max(o.w, o.h), bh = o.box ? o.box.h : Math.max(o.w, o.h), k = Math.min(bw / o.bmp.width, bh / o.bmp.height);
+    if (!o.box) k = Math.max(o.w, o.h) / Math.max(o.bmp.width, o.bmp.height);
+    o.w = o.bmp.width * k; o.h = o.bmp.height * k; placeCaps(o, o.id);
+  }
   /* ---------- 四隅を直す（見つけ方がずれたとき） ---------- */
   var cm = { o: null, pts: null, k: 1, drag: -1 }, cmc = $("cmc");
   function openCorners(o) {
@@ -318,7 +417,9 @@
   $("cmok").onclick = function () {
     var o = cm.o, c = o.src, det; try { det = { pts: cm.pts, edges: P.snapEdges(c, cm.pts, true).edges, found: true }; } catch (e) { det = { pts: cm.pts, edges: null, found: true }; }
     push(); var bmp = P.digitize(c, det, { max: 1400 }), k = Math.max(o.w, o.h) / Math.max(bmp.width, bmp.height);
-    o.bmp = bmp; o.det = det; o.w = bmp.width * k; o.h = bmp.height * k; $("cm").classList.remove("on"); render();
+    for (var t = 0; t < (o.turn || 0); t++) bmp = rot90(bmp);
+    k = Math.max(o.w, o.h) / Math.max(bmp.width, bmp.height); if (o.box) k = Math.min(o.box.w / bmp.width, o.box.h / bmp.height);
+    o.bmp = bmp; o.det = det; o.w = bmp.width * k; o.h = bmp.height * k; placeCaps(o, o.id); $("cm").classList.remove("on"); render();
   };
 
   /* ---------- 文字 ---------- */
@@ -378,7 +479,7 @@
   function ensureFonts() { if (!document.fonts || !document.fonts.load) return; Promise.all(["Zen Antique Soft", "M PLUS Rounded 1c"].map(function (f) { return document.fonts.load("700 40px '" + f + "'", "あ作品月さん").catch(function () {}); })).then(render); }
 
   // はじめは「1枚」のひな形
-  doc.items = TPLS[0].f(PW(), PH(), false);
-  tplThumbs(); syncUI(); fit(); ensureFonts();
+  doc.items = TPLS[0].f(PW(), PH(), false); linkCaps();
+  tplThumbs(); syncUI(); fit(); ensureFonts(); offerResume();
   window.DAISHI = { doc: doc, get sel() { return sel; }, render: render, full: full, applyTpl: function (k) { applyTpl(TPLS.find(function (t) { return t.k === k; })); } };
 })();

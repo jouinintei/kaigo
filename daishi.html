@@ -57,6 +57,7 @@ input[type=range]{width:100%;accent-color:var(--btn)}
 .modal.on{display:flex}.modal canvas{max-width:100%;max-height:72vh;touch-action:none;border-radius:6px}
 .modal p{color:#fff;font-size:14.5px;margin:8px 0;text-align:center}
 .modal .row2{width:100%;max-width:520px;margin-top:8px}.modal .btn{height:46px}
+.resume{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:#FFF4E5;border:1px solid #F0C995;border-radius:12px;padding:10px 12px;margin-bottom:10px;font-size:14.5px;color:#3A2A21}.resume span{flex:1 1 220px}.resume button{font:inherit;font-size:14.5px;padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:#fff;cursor:pointer}.resume button.p{background:var(--btn);border-color:var(--btn);color:#fff}
 .links{margin-top:12px;font-size:14px}.links a{color:var(--btn)}
 @media (max-width:960px){.dg{grid-template-columns:1fr}.cvw{position:static}}
 @media (max-width:640px){.kw{padding:0 12px 32px}.ph1 h1{font-size:25px}.board{padding:16px 10px}}
@@ -87,10 +88,11 @@ input[type=range]{width:100%;accent-color:var(--btn)}
 </div>
 
 <div class="pane" id="p-art" hidden>
-<p>塗った作品の写真を選ぶと、紙を自動で切り取ってまっすぐにし、台紙に置きます。何枚でも選べます。枠を選んでから追加すると、その枠に入ります。</p>
+<p>塗った作品の写真を選ぶと、紙を自動で切り取ってまっすぐにし、台紙に置きます。何枚でも選べます。空いている枠をタップしても、その枠に入れられます。</p>
+<p style="font-size:13.5px;background:var(--tint);border-radius:8px;padding:8px 10px">撮るときのコツ：紙を机に平らに置き、真上から撮ります。透明の下敷きやクリアファイルをのせると、紙のふくらみが出ません。</p>
 <input type="file" id="file" accept="image/*" multiple hidden>
 <button class="btn p" id="addArt" type="button">写真から作品を追加</button>
-<p class="priv">写真は端末の中だけで処理され、どこにも送られません。</p>
+<p class="priv">写真は端末の中だけで処理され、どこにも送られません。作業中の台紙はこの端末の中に自動で残るので、ページを閉じても続きから作れます。</p>
 </div>
 
 <div class="pane" id="p-txt" hidden>
@@ -148,6 +150,6 @@ input[type=range]{width:100%;accent-color:var(--btn)}
 <script src="/data.js"></script>
 <script src="/rk.js?v=1796575192"></script>
 <script src="/paper.js?v=1"></script>
-<script src="/daishi.js?v=1"></script>
+<script src="/daishi.js?v=2"></script>
 </body>
 </html>
