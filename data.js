@@ -2161,4 +2161,5 @@ window.NURIE_LIST = [
   { season: "冬", genre: "行事", title: "神社の豆まき", diff: "上級", file: "mamemaki_jinja_jo.png", sample: "mamemaki_jinja_jo_sample.jpg", added: "2027-01", date: "2027-01-10", desc: "神社の舞台から裃と晴れ着の3人が豆をまき、集まった人たちが手を伸ばす。鳥居と提灯、梅の花。", pre: 1, open: "2027-01-10", v: "1796828115440" },
   { season: "冬", genre: "行事", title: "豆まきする女の子", diff: "中級", file: "mamemaki_shojo_chu.png", sample: "mamemaki_shojo_chu_sample.jpg", added: "2027-01", date: "2027-01-10", desc: "升を持って豆をまく冬服の女の子。足元に赤鬼のお面と柊。", pre: 1, open: "2027-01-10", v: "1796828975313" },
   { season: "冬", genre: "行事", title: "節分の飾り盆", diff: "中級", file: "setsubun_kazaribon_chu.png", sample: "setsubun_kazaribon_chu_sample.jpg", added: "2027-01", date: "2027-01-10", desc: "お盆に並べた赤鬼とおたふくのお面、豆の升、福豆の袋、柊鰯、梅の一輪挿し。", pre: 1, open: "2027-01-10", v: "1796828975314" },
+  { season: "冬", genre: "行事", title: "毛糸で門松を編む羊のおばあちゃん", diff: "中級", file: "hitsuji_amimono_kadomatsu_chu.png", sample: "hitsuji_amimono_kadomatsu_chu_sample.jpg", added: "2026-12", date: "2026-12-26", desc: "揺り椅子で門松を編む羊のおばあちゃんと、毛糸玉で遊ぶ子羊。背景なし。", pre: 1, open: "2026-12-26", v: "1796829767038" },
 ];
