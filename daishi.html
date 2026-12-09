@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<script src="/entry.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>作品を台紙に並べる|介護のレクプリ</title>
+<meta name="description" content="塗った作品の写真をまっすぐにして、A4の台紙に自由に並べられます。文字や飾りも入れて、掲示物・作品集・ご家族へのお便りに。写真は端末の中だけで処理され、どこにも送られません。">
+<link rel="canonical" href="https://rekupuri.com/daishi.html">
+<link rel="icon" href="favicon.ico?v=3" sizes="48x48">
+<link rel="icon" type="image/png" sizes="96x96" href="favicon-96.png?v=3">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=3">
+<script src="/analytics.js" defer></script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@700&display=swap">
+<link rel="stylesheet" href="/rk.css?v=1796575191">
+<style>
+.kw{max-width:1180px;margin:0 auto;padding:0 24px 40px}
+.ph1{padding:28px 0 4px}.ph1 .ey{font-size:13px;letter-spacing:.25em;color:var(--btn);font-weight:700}
+.ph1 h1{margin:6px 0 6px;font-family:var(--mincho);font-size:32px;color:#3A2A21}.ph1 p{margin:0;color:var(--sub)}
+.dg{display:grid;grid-template-columns:1fr 380px;gap:22px;align-items:start;margin-top:18px}
+.cvw{position:sticky;top:8px}
+.board{background:#e9e3dc;border-radius:14px;padding:22px;touch-action:none;user-select:none;-webkit-user-select:none}
+.board canvas{display:block;margin:0 auto;box-shadow:0 4px 18px rgba(50,40,30,.18);background:#fff;max-width:100%;touch-action:none}
+.selbar{display:flex;gap:6px;flex-wrap:wrap;align-items:center;min-height:44px;margin:10px 0 0}
+.selbar button{font:inherit;font-size:14px;padding:8px 12px;border:1px solid var(--line);border-radius:999px;background:#fff;cursor:pointer;color:#3A2A21}
+.selbar button.del{color:#b3261e;border-color:#e7b9b5}.selbar .tip{font-size:13.5px;color:var(--sub)}
+.kc{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:var(--shadow)}
+.tabs{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:12px}
+.tabs button{font:inherit;font-size:14.5px;padding:7px 14px;border:1px solid var(--line);border-radius:999px;background:#fff;cursor:pointer;color:#4A423A}
+.tabs button[aria-pressed="true"]{background:#3A2A21;color:#fff;border-color:#3A2A21}
+.pane[hidden]{display:none!important}
+.pane p{margin:0 0 10px;font-size:14px;color:#4A423A;line-height:1.75}
+.kc .btn{width:100%;justify-content:center;height:46px;font-size:15.5px}
+.row2{display:flex;gap:8px}.row2 .btn{flex:1}
+.tpl{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.tpl button{border:2px solid var(--line);border-radius:10px;background:#fff;padding:6px 4px 4px;cursor:pointer;font:inherit;font-size:12.5px;color:#4A423A;line-height:1.3}
+.tpl button canvas{display:block;width:100%;height:auto;margin-bottom:4px;background:#fff;border:1px solid #eee}
+.tpl button:hover{border-color:var(--acc)}
+.sw{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 10px}
+.sw button{width:34px;height:34px;border-radius:50%;border:2px solid #ddd;cursor:pointer;padding:0}
+.sw button[aria-pressed="true"]{outline:3px solid var(--btn);outline-offset:2px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 10px}
+.chips button{font:inherit;font-size:14px;padding:6px 12px;border:1px solid var(--line);border-radius:999px;background:#fff;cursor:pointer;color:#4A423A}
+.chips button[aria-pressed="true"]{background:var(--btn);border-color:var(--btn);color:#fff}
+.deco{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.deco button{border:1px solid var(--line);border-radius:10px;background:#fff;padding:4px;cursor:pointer}
+.deco button canvas{display:block;width:100%;height:auto}
+.lbl{display:block;font-size:14px;font-weight:700;margin:12px 0 4px;color:#3A2A21}
+textarea.ti{font:inherit;font-size:16px;width:100%;min-height:70px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;resize:vertical}
+input[type=range]{width:100%;accent-color:var(--btn)}
+.priv{font-size:13px;color:var(--mute);margin-top:10px}
+.busyov{position:fixed;inset:0;background:rgba(40,30,20,.45);display:none;align-items:center;justify-content:center;z-index:60}
+.busyov.on{display:flex}.busyov div{background:#fff;border-radius:14px;padding:18px 22px;font-size:15.5px;color:#3A2A21;box-shadow:0 8px 30px rgba(0,0,0,.25)}
+.modal{position:fixed;inset:0;background:rgba(30,24,20,.8);display:none;flex-direction:column;align-items:center;justify-content:center;z-index:70;padding:12px}
+.modal.on{display:flex}.modal canvas{max-width:100%;max-height:72vh;touch-action:none;border-radius:6px}
+.modal p{color:#fff;font-size:14.5px;margin:8px 0;text-align:center}
+.modal .row2{width:100%;max-width:520px;margin-top:8px}.modal .btn{height:46px}
+.links{margin-top:12px;font-size:14px}.links a{color:var(--btn)}
+@media (max-width:960px){.dg{grid-template-columns:1fr}.cvw{position:static}}
+@media (max-width:640px){.kw{padding:0 12px 32px}.ph1 h1{font-size:25px}.board{padding:16px 10px}}
+</style>
+</head>
+<body>
+<div id="hd"></div>
+<main class="kw">
+<div class="ph1"><div class="ey">MY ARTWORK</div><h1>作品を台紙に並べる</h1><p>塗った作品の写真をまっすぐにして、A4の台紙に並べます。文字や飾りも入れて、掲示物・作品集・ご家族へのお便りに。</p></div>
+<div class="dg">
+<div class="cvw">
+<div class="board" id="board"><canvas id="cv" aria-label="台紙"></canvas></div>
+<div class="selbar" id="selbar"><span class="tip">作品や文字をタップすると、動かしたり大きさを変えたりできます。</span></div>
+</div>
+<section class="kc" aria-label="操作">
+<div class="tabs" id="tabs">
+<button type="button" data-t="tpl" aria-pressed="true">ひな形</button>
+<button type="button" data-t="art" aria-pressed="false">作品</button>
+<button type="button" data-t="txt" aria-pressed="false">文字</button>
+<button type="button" data-t="dec" aria-pressed="false">飾り</button>
+<button type="button" data-t="bg" aria-pressed="false">背景</button>
+</div>
+
+<div class="pane" id="p-tpl">
+<p>並べ方を選ぶと、作品を入れる枠とタイトルが入ります。あとから自由に動かせます。</p>
+<div class="chips" id="orient"><button type="button" data-o="p" aria-pressed="true">たて</button><button type="button" data-o="l" aria-pressed="false">よこ</button></div>
+<div class="tpl" id="tpls"></div>
+</div>
+
+<div class="pane" id="p-art" hidden>
+<p>塗った作品の写真を選ぶと、紙を自動で切り取ってまっすぐにし、台紙に置きます。何枚でも選べます。枠を選んでから追加すると、その枠に入ります。</p>
+<input type="file" id="file" accept="image/*" multiple hidden>
+<button class="btn p" id="addArt" type="button">写真から作品を追加</button>
+<p class="priv">写真は端末の中だけで処理され、どこにも送られません。</p>
+</div>
+
+<div class="pane" id="p-txt" hidden>
+<div class="row2" style="flex-wrap:wrap">
+<button class="btn" type="button" data-add="title">タイトル</button>
+<button class="btn" type="button" data-add="name">お名前</button>
+</div>
+<div class="row2" style="margin-top:8px">
+<button class="btn" type="button" data-add="date">日付</button>
+<button class="btn" type="button" data-add="msg">ひとこと</button>
+</div>
+<div id="tedit" hidden>
+<label class="lbl" for="tval">文字</label>
+<textarea class="ti" id="tval"></textarea>
+<label class="lbl">字体</label>
+<div class="chips" id="tfont"><button type="button" data-f="mincho" aria-pressed="false">筆風</button><button type="button" data-f="gothic" aria-pressed="false">ゴシック</button><button type="button" data-f="maru" aria-pressed="false">丸文字</button></div>
+<label class="lbl">色</label>
+<div class="sw" id="tcol"></div>
+<label class="lbl">文字のふち</label>
+<div class="chips" id="tout"><button type="button" data-v="0" aria-pressed="true">なし</button><button type="button" data-v="1" aria-pressed="false">白いふち</button></div>
+</div>
+<p id="tnone" style="margin-top:12px">文字をタップすると、ここで書き換えられます。</p>
+</div>
+
+<div class="pane" id="p-dec" hidden>
+<p>飾りを選ぶと台紙に置かれます。色を先に選べます。</p>
+<div class="sw" id="dcol"></div>
+<div class="deco" id="decos"></div>
+</div>
+
+<div class="pane" id="p-bg" hidden>
+<label class="lbl">台紙の色</label>
+<div class="sw" id="bgcol"></div>
+<label class="lbl">模様</label>
+<div class="chips" id="bgpat"><button type="button" data-v="none" aria-pressed="true">なし</button><button type="button" data-v="dots" aria-pressed="false">水玉</button><button type="button" data-v="stripe" aria-pressed="false">しま</button><button type="button" data-v="check" aria-pressed="false">チェック</button></div>
+<label class="lbl">まわりの枠</label>
+<div class="chips" id="bgfr"><button type="button" data-v="none" aria-pressed="true">なし</button><button type="button" data-v="line" aria-pressed="false">線</button><button type="button" data-v="double" aria-pressed="false">二重線</button><button type="button" data-v="band" aria-pressed="false">太いふち</button><button type="button" data-v="sakura" aria-pressed="false">桜</button><button type="button" data-v="momiji" aria-pressed="false">紅葉</button><button type="button" data-v="snow" aria-pressed="false">雪</button></div>
+</div>
+
+<div class="ed" style="border-top:1px solid var(--line2);margin-top:16px;padding-top:14px">
+<div class="row2"><button class="btn" id="undo" type="button">↶ 元に戻す</button><button class="btn" id="clear" type="button">まっさらにする</button></div>
+<div class="row2" style="margin-top:8px"><button class="btn p" id="save" type="button">画像で保存</button><button class="btn p" id="prt" type="button">印刷する</button></div>
+<p class="links">1枚の作品をきれいにして保存するだけなら <a href="/sakuhin.html">作品写真をきれいに残す</a></p>
+</div>
+</section>
+</div>
+</main>
+<div class="busyov" id="busy"><div id="busyt">作品をまっすぐにしています…</div></div>
+<div class="modal" id="cm">
+<p>紙の四隅に、4つの点を合わせてください。</p>
+<canvas id="cmc"></canvas>
+<div class="row2"><button class="btn" id="cmno" type="button">やめる</button><button class="btn p" id="cmok" type="button">この四隅で直す</button></div>
+</div>
+<div id="ft"></div>
+<script src="/data.js"></script>
+<script src="/rk.js?v=1796575192"></script>
+<script src="/paper.js?v=1"></script>
+<script src="/daishi.js?v=1"></script>
+</body>
+</html>
