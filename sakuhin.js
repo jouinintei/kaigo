@@ -434,8 +434,16 @@
     var d = x.getImageData(0, 0, w, h).data, N = w * h, g = new Float32Array(N), i;
     for (i = 0; i < N; i++) g[i] = .299 * d[i * 4] + .587 * d[i * 4 + 1] + .114 * d[i * 4 + 2];
     var at = function (px, py) { var X = Math.round(px), Y = Math.round(py); return X < 0 || Y < 0 || X >= w || Y >= h ? null : g[Y * w + X]; };
+    // 色（RGB）の平均。紙と机の明るさが近くても、色味の違いで見分けるため
+    var col = function (px, py, ex, ey, e0, e1) { var r = 0, gg = 0, b = 0, n = 0; for (var e = e0; e <= e1; e++) { var X = Math.round(px + ex * e), Y = Math.round(py + ey * e); if (X < 0 || Y < 0 || X >= w || Y >= h) continue; var j = (Y * w + X) * 4; r += d[j]; gg += d[j + 1]; b += d[j + 2]; n++; } return n ? [r / n, gg / n, b / n] : null; };
+    var cd = function (a, b) { return Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]); };
     var P = q.map(function (p) { return [p[0] * k, p[1] * k]; }), cen = [(P[0][0] + P[1][0] + P[2][0] + P[3][0]) / 4, (P[0][1] + P[1][1] + P[2][1] + P[3][1]) / 4];
-    var lines = [], band = Math.max(w, h) * .07;
+    var lines = [], band = Math.max(w, h) * .07, sideBg = [0, 1, 2, 3].map(function (sI) {
+      // その辺の、十分外側（AIの線から外へ band より先）が写真の中に収まっているか
+      var A = P[sI], B = P[(sI + 1) % 4], dx = B[0] - A[0], dy = B[1] - A[1], len = Math.hypot(dx, dy), nx = -dy / len, ny = dx / len, mx = (A[0] + B[0]) / 2, my = (A[1] + B[1]) / 2;
+      if ((mx - cen[0]) * nx + (my - cen[1]) * ny < 0) { nx = -nx; ny = -ny; }
+      var fx = mx + nx * (band * 2 + 26), fy = my + ny * (band * 2 + 26); return fx > 0 && fy > 0 && fx < w && fy < h;
+    });
     for (var sI = 0; sI < 4; sI++) {
       var A = P[sI], B = P[(sI + 1) % 4], dx = B[0] - A[0], dy = B[1] - A[1], len = Math.hypot(dx, dy), ux = dx / len, uy = dy / len, nx = -uy, ny = ux;
       if (((A[0] + B[0]) / 2 - cen[0]) * nx + ((A[1] + B[1]) / 2 - cen[1]) * ny < 0) { nx = -nx; ny = -ny; }
@@ -452,22 +460,56 @@
             n++; if (!ok) continue;
             // 段差: 内側(紙)が明るく、外側が暗く、さらに外も明るさが戻らない（細い線なら戻る）
             var dIn = (a1 - a2) / 5, back = (a3 - a2) / 5;
-            if (dIn > 5 && back < dIn * .5) { hit++; stp.push(dIn); }
+            if (!(dIn > 4 && back < dIn * .5)) continue;
+            // 紙のふちなら、すぐ外の色は「紙の外（机）」の色に近く、内側の色（紙）からは遠い。絵の線なら、その外はまだ紙
+            var bgc = sideBg[sI] && col(px, py, mx2, my2, band + off + 14, band + off + 26), cin = col(px, py, -mx2, -my2, 3, 9), cout = col(px, py, mx2, my2, 4, 12);
+            if (bgc && cin && cout && (cd(cout, bgc) > cd(cin, bgc) * .6 || cd(cin, bgc) < 7)) continue; // 内側も机の色なら、机の模様の段差
+            hit++; stp.push(dIn);
           }
           var sup = hit / n; if (sup < .45) continue;
           stp.sort(function (p1, p2) { return p1 - p2; });
-          var sc = sup * Math.min(40, stp[stp.length >> 1]) + off * .02; // 同じくらいなら外側を少し優先
+          // 段差の強さは「はっきりしていれば十分」なので上限を低くし、同じくらいなら外側（紙のふち）を優先
+          var sc = sup * Math.min(16, stp[stp.length >> 1]) + off * .04;
           if (sc > bsc) { bsc = sc; best = [ox, oy, vx, vy]; }
         }
+      }
+      // 選んだ線にそって、細かく段差の位置を測り直し、点の列に直線をあてはめる（角度1°きざみの粗さをなくす）
+      if (best) {
+        var bx0 = best[0], by0 = best[1], bvx = best[2], bvy = best[3], bnx = -bvy, bny = bvx, pts = [];
+        if (bnx * nx + bny * ny < 0) { bnx = -bnx; bny = -bny; }
+        for (var t2 = -.46; t2 <= .46; t2 += .012) {
+          var qx = bx0 + bvx * len * t2, qy = by0 + bvy * len * t2, bestE = null, bestG = 4;
+          for (var e2 = -5; e2 <= 5; e2 += .5) {
+            var gi = 0, go = 0, okk = true;
+            for (var z = 1; z <= 3; z++) { var vi2 = at(qx + bnx * (e2 - z), qy + bny * (e2 - z)), vo2 = at(qx + bnx * (e2 + z), qy + bny * (e2 + z)); if (vi2 === null || vo2 === null) { okk = false; break; } gi += vi2; go += vo2; }
+            if (okk && (gi - go) / 3 > bestG) { bestG = (gi - go) / 3; bestE = e2; }
+          }
+          if (bestE !== null) pts.push({ x: qx + bnx * bestE, y: qy + bny * bestE, t: t2 });
+        }
+        // 飛び値をのぞき、辺の両端それぞれに近い部分の直線も持っておく（たわんだ辺でも四隅がずれないように）
+        var segs = { all: best, a: null, b: null }, keep2 = null;
+        if (pts.length > 12) {
+          keep2 = pts.filter(function (p2, ix) { var w2 = pts.slice(Math.max(0, ix - 4), ix + 5).map(function (z) { return (z.x - bx0) * bnx + (z.y - by0) * bny; }).sort(function (u, v) { return u - v; }); return Math.abs((p2.x - bx0) * bnx + (p2.y - by0) * bny - w2[w2.length >> 1]) < 1.5; });
+          if (keep2.length > 10) segs.all = fitLine(keep2);
+          var ka = keep2.filter(function (z) { return z.t < -.12; }), kb = keep2.filter(function (z) { return z.t > .12; });
+          if (ka.length > 8) segs.a = fitLine(ka); if (kb.length > 8) segs.b = fitLine(kb);
+        }
+        // 辺の向き（A→B）で、t<0 が A 側
+        var sgn = (bvx * dx + bvy * dy) > 0 ? 1 : -1; if (sgn < 0) { var tmp = segs.a; segs.a = segs.b; segs.b = tmp; }
+        // ふちの点の列（A→Bの順）も返す。なめらかなときだけ、曲がったふちの補正に使う
+        var ep = (keep2 || []).slice(); if (sgn < 0) ep.reverse();
+        var rough = 0; for (var ri = 1; ri < ep.length - 1; ri++) { var o0 = (ep[ri - 1].x - bx0) * bnx + (ep[ri - 1].y - by0) * bny, o1 = (ep[ri].x - bx0) * bnx + (ep[ri].y - by0) * bny, o2 = (ep[ri + 1].x - bx0) * bnx + (ep[ri + 1].y - by0) * bny; rough += Math.abs(o2 - 2 * o1 + o0); }
+        segs.pts = ep.length > 30 && rough / ep.length < 1 ? ep.map(function (z) { return [z.x / k, z.y / k]; }) : null;
+        best = segs;
       }
       lines.push(best);
     }
     var R = P.map(function (p) { return p.slice(); }), used = 0;
     for (var cI = 0; cI < 4; cI++) {
-      var l1 = lines[(cI + 3) % 4], l2 = lines[cI];
+      var L1 = lines[(cI + 3) % 4], L2 = lines[cI], l1 = L1 && (L1.b || L1.all), l2 = L2 && (L2.a || L2.all);
       if (l1 && l2) { var X = cross2(l1, l2); if (X && Math.hypot(X[0] - P[cI][0], X[1] - P[cI][1]) < Math.max(w, h) * .1) { R[cI] = X; used++; } }
     }
-    return { pts: R.map(function (p) { return [Math.max(0, Math.min(c.width - 1, p[0] / k)), Math.max(0, Math.min(c.height - 1, p[1] / k))]; }), n: lines.filter(Boolean).length, used: used };
+    return { pts: R.map(function (p) { return [Math.max(0, Math.min(c.width - 1, p[0] / k)), Math.max(0, Math.min(c.height - 1, p[1] / k))]; }), n: lines.filter(Boolean).length, used: used, edges: lines.map(function (l) { return l && l.pts ? l.pts : null; }) };
   }
   function runAI() {
     var img = st.img, tok = st.aiTok = (st.aiTok || 0) + 1; st.userMoved = false; st.aiUsed = false;
@@ -480,7 +522,7 @@
         var q = r.pts, L = Math.max(img.width, img.height), s1 = snapEdges(img, q, false);
         var near = s1.all && s1.pts.every(function (p, i) { return Math.hypot(p[0] - q[i][0], p[1] - q[i][1]) < L * .025; });
         if (near) { st.pts = s1.pts; st.edges = s1.edges; }
-        else { var rf = refineByLines(img, q); if (rf.used === 4) q = rf.pts; var s2 = snapEdges(img, q, true); st.pts = q; st.edges = s2.edges; }
+        else { var rf = refineByLines(img, q); if (rf.used === 4) q = rf.pts; var s2 = snapEdges(img, q, true); st.pts = q; st.edges = s2.edges.map(function (e, i) { return e || (rf.used === 4 ? rf.edges[i] : null); }); }
         st.edgeKey = JSON.stringify(st.pts); st.aiUsed = true; setShape("a4");
         drawEdit(); if (curStep === 3) busy(function () { build(); show(true); });
       }
