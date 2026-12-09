@@ -22,7 +22,7 @@
 .dg{display:grid;grid-template-columns:1fr 380px;gap:22px;align-items:start;margin-top:18px}
 .cvw{position:sticky;top:8px}
 .board{background:#e9e3dc;border-radius:14px;padding:22px;touch-action:none;user-select:none;-webkit-user-select:none}
-.board canvas{display:block;margin:0 auto;box-shadow:0 4px 18px rgba(50,40,30,.18);background:#fff;max-width:100%;touch-action:none}
+.board canvas{display:block;margin:0 auto;box-shadow:0 4px 18px rgba(50,40,30,.18);background:#fff;max-width:100%;height:auto;touch-action:none}
 .selbar{display:flex;gap:6px;flex-wrap:wrap;align-items:center;min-height:44px;margin:10px 0 0}
 .selbar button{font:inherit;font-size:14px;padding:8px 12px;border:1px solid var(--line);border-radius:999px;background:#fff;cursor:pointer;color:#3A2A21}
 .selbar button.del{color:#b3261e;border-color:#e7b9b5}.selbar .tip{font-size:13.5px;color:var(--sub)}
@@ -54,7 +54,7 @@ input[type=range]{width:100%;accent-color:var(--btn)}
 .busyov{position:fixed;inset:0;background:rgba(40,30,20,.45);display:none;align-items:center;justify-content:center;z-index:60}
 .busyov.on{display:flex}.busyov div{background:#fff;border-radius:14px;padding:18px 22px;font-size:15.5px;color:#3A2A21;box-shadow:0 8px 30px rgba(0,0,0,.25)}
 .modal{position:fixed;inset:0;background:rgba(30,24,20,.8);display:none;flex-direction:column;align-items:center;justify-content:center;z-index:70;padding:12px}
-.modal.on{display:flex}.modal canvas{max-width:100%;max-height:72vh;touch-action:none;border-radius:6px}
+.modal.on{display:flex}.modal canvas{max-width:100%;max-height:72vh;width:auto;height:auto;object-fit:contain;touch-action:none;border-radius:6px}
 .modal p{color:#fff;font-size:14.5px;margin:8px 0;text-align:center}
 .modal .row2{width:100%;max-width:520px;margin-top:8px}.modal .btn{height:46px}
 .resume{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:#FFF4E5;border:1px solid #F0C995;border-radius:12px;padding:10px 12px;margin-bottom:10px;font-size:14.5px;color:#3A2A21}.resume span{flex:1 1 220px}.resume button{font:inherit;font-size:14.5px;padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:#fff;cursor:pointer}.resume button.p{background:var(--btn);border-color:var(--btn);color:#fff}
@@ -150,6 +150,6 @@ input[type=range]{width:100%;accent-color:var(--btn)}
 <script src="/data.js"></script>
 <script src="/rk.js?v=1796575192"></script>
 <script src="/paper.js?v=1"></script>
-<script src="/daishi.js?v=2"></script>
+<script src="/daishi.js?v=3"></script>
 </body>
 </html>

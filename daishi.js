@@ -197,7 +197,7 @@
   function fit() {
     var bd = $("board"), aw = bd.clientWidth - (innerWidth < 640 ? 20 : 44), ah = Math.max(320, innerHeight * (innerWidth < 960 ? .72 : .82));
     K = Math.min(aw / PW(), ah / PH()); DPR = Math.min(2, window.devicePixelRatio || 1);
-    cv.style.width = Math.round(PW() * K) + "px"; cv.style.height = Math.round(PH() * K) + "px"; cv.width = Math.round(PW() * K * DPR); cv.height = Math.round(PH() * K * DPR); render();
+    cv.style.width = Math.round(PW() * K) + "px"; cv.style.height = "auto"; cv.width = Math.round(PW() * K * DPR); cv.height = Math.round(PH() * K * DPR); render();
   }
   addEventListener("resize", fit);
 
@@ -214,7 +214,7 @@
   $("clear").onclick = function () { if (doc.items.length && !confirm("台紙の上のものを全部消しますか？")) return; push(); doc.items = []; sel = null; syncUI(); render(); };
 
   /* ---------- 触って動かす ---------- */
-  function unit(e) { var r = cv.getBoundingClientRect(); return [(e.clientX - r.left) / K, (e.clientY - r.top) / K]; }
+  function unit(e) { var r = cv.getBoundingClientRect(); return [(e.clientX - r.left) * PW() / r.width, (e.clientY - r.top) * PH() / r.height]; }
   function local(o, p) { var a = -o.rot * Math.PI / 180, dx = p[0] - o.x, dy = p[1] - o.y; return [dx * Math.cos(a) - dy * Math.sin(a), dx * Math.sin(a) + dy * Math.cos(a)]; }
   function hit(p) {
     var order = doc.items.filter(function (o) { return o.type === "slot"; }).concat(doc.items.filter(function (o) { return o.type !== "slot"; }));
@@ -250,7 +250,7 @@
     if (act.mode === "pinch") { var ids = Object.keys(ptrs); if (ids.length < 2) return; var a = ptrs[ids[0]], b = ptrs[ids[1]]; resize(sel, act, Math.max(.08, Math.hypot(a[0] - b[0], a[1] - b[1]) / act.d0)); sel.rot = act.rot + (Math.atan2(b[1] - a[1], b[0] - a[0]) - act.a0) * 180 / Math.PI; }
     render();
   });
-  function resize(o, a, f) { if (o.type === "text") o.size = Math.max(24, Math.min(600, a.size * f)); else { o.w = Math.max(40, a.w * f); o.h = Math.max(40, a.h * f); } }
+  function resize(o, a, f) { if (o.type === "text") o.size = Math.max(24, Math.min(600, a.size * f)); else { f = Math.max(f, 40 / Math.min(a.w, a.h)); o.w = a.w * f; o.h = a.h * f; } }
   var up = function (e) {
     delete ptrs[e.pointerId];
     if (!Object.keys(ptrs).length) {
@@ -274,6 +274,7 @@
       if (sel.type === "photo") {
         bar.appendChild(btn("↻ 90°", function () { push(); turnPhoto(sel); render(); }));
         bar.appendChild(btn("四隅を直す", function () { openCorners(sel); }));
+        if (sel.src && sel.det) bar.appendChild(btn("形: " + ({ paper: sel.paperName || "紙の形", a4: "A4", photo: "写真のまま" })[sel.shape || "paper"], function () { push(); var o = ["paper", "a4", "photo"]; sel.shape = o[(o.indexOf(sel.shape || "paper") + 1) % 3]; remake(sel); syncUI(); render(); }));
         bar.appendChild(btn("ふち: " + ({ none: "なし", white: "白", shadow: "影", line: "線" })[sel.border || "none"], function () { push(); var o = ["none", "white", "shadow", "line"]; sel.border = o[(o.indexOf(sel.border || "none") + 1) % o.length]; syncUI(); render(); }));
       }
       bar.appendChild(btn("大きく", function () { push(); resize(sel, { w: sel.w, h: sel.h, size: sel.size }, 1.15); render(); }));
@@ -381,7 +382,7 @@
           if (s) o = fillSlot(s, bmp);
           else { var W = PW(), H = PH(), k = Math.min(W * .5 / bmp.width, H * .45 / bmp.height), cnt = doc.items.filter(function (q) { return q.type === "photo"; }).length;
             o = mk({ type: "photo", border: "white", bmp: bmp, w: bmp.width * k, h: bmp.height * k, x: W / 2 + (cnt % 4) * 60 - 90, y: H / 2 + (cnt % 4) * 60 - 90 }); doc.items.push(o); }
-          o.src = c; o.det = det; sel = o;
+          o.src = c; o.det = det; o.shape = det.found ? "paper" : "photo"; o.paperName = bmp.paperName; sel = o;
           if (!det.found) toast("紙のふちが見つかりませんでした", "作品を選んで「四隅を直す」で合わせられます");
         });
       }).catch(function () { toast("この写真は読み込めませんでした"); }).then(function () { render(); setTimeout(next, 30); });
@@ -396,6 +397,13 @@
     if (!o.box) k = Math.max(o.w, o.h) / Math.max(o.bmp.width, o.bmp.height);
     o.w = o.bmp.width * k; o.h = o.bmp.height * k; placeCaps(o, o.id);
   }
+  // 元の写真から作り直す（形を変えたとき・四隅を直したとき）。回した向きと、枠や今の大きさは保つ
+  function remake(o) {
+    var bmp = P.digitize(o.src, o.det, { max: 1400, shape: o.shape || (o.det.found ? "paper" : "photo") });
+    o.paperName = bmp.paperName; for (var t = 0; t < (o.turn || 0); t++) bmp = rot90(bmp);
+    var k = o.box ? Math.min(o.box.w / bmp.width, o.box.h / bmp.height) : Math.max(o.w, o.h) / Math.max(bmp.width, bmp.height);
+    o.bmp = bmp; o.w = bmp.width * k; o.h = bmp.height * k; placeCaps(o, o.id);
+  }
   /* ---------- 四隅を直す（見つけ方がずれたとき） ---------- */
   var cm = { o: null, pts: null, k: 1, drag: -1 }, cmc = $("cmc");
   function openCorners(o) {
@@ -409,17 +417,14 @@
     x.strokeStyle = "#FFB347"; x.lineWidth = 3; x.beginPath(); p.forEach(function (q, i) { i ? x.lineTo(q[0] * k, q[1] * k) : x.moveTo(q[0] * k, q[1] * k); }); x.closePath(); x.stroke();
     p.forEach(function (q) { x.fillStyle = "#fff"; x.strokeStyle = "#E07A1F"; x.lineWidth = 4; x.beginPath(); x.arc(q[0] * k, q[1] * k, 13, 0, 7); x.fill(); x.stroke(); });
   }
-  function cmPos(e) { var r = cmc.getBoundingClientRect(), s = cmc.width / r.width; return [(e.clientX - r.left) * s / cm.k, (e.clientY - r.top) * s / cm.k]; }
+  function cmPos(e) { var r = cmc.getBoundingClientRect(); return [(e.clientX - r.left) * cmc.width / r.width / cm.k, (e.clientY - r.top) * cmc.height / r.height / cm.k]; }
   cmc.addEventListener("pointerdown", function (e) { cmc.setPointerCapture(e.pointerId); var p = cmPos(e), b = -1, bd = 60 / cm.k; cm.pts.forEach(function (q, i) { var d = Math.hypot(q[0] - p[0], q[1] - p[1]); if (d < bd) { bd = d; b = i; } }); cm.drag = b; });
   cmc.addEventListener("pointermove", function (e) { if (cm.drag < 0) return; var p = cmPos(e); cm.pts[cm.drag] = [Math.max(0, Math.min(cm.o.src.width, p[0])), Math.max(0, Math.min(cm.o.src.height, p[1]))]; drawCm(); });
   cmc.addEventListener("pointerup", function () { cm.drag = -1; });
   $("cmno").onclick = function () { $("cm").classList.remove("on"); };
   $("cmok").onclick = function () {
     var o = cm.o, c = o.src, det; try { det = { pts: cm.pts, edges: P.snapEdges(c, cm.pts, true).edges, found: true }; } catch (e) { det = { pts: cm.pts, edges: null, found: true }; }
-    push(); var bmp = P.digitize(c, det, { max: 1400 }), k = Math.max(o.w, o.h) / Math.max(bmp.width, bmp.height);
-    for (var t = 0; t < (o.turn || 0); t++) bmp = rot90(bmp);
-    k = Math.max(o.w, o.h) / Math.max(bmp.width, bmp.height); if (o.box) k = Math.min(o.box.w / bmp.width, o.box.h / bmp.height);
-    o.bmp = bmp; o.det = det; o.w = bmp.width * k; o.h = bmp.height * k; placeCaps(o, o.id); $("cm").classList.remove("on"); render();
+    push(); o.det = det; if (!o.shape) o.shape = "paper"; remake(o); $("cm").classList.remove("on"); syncUI(); render();
   };
 
   /* ---------- 文字 ---------- */
