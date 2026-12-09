@@ -2157,4 +2157,6 @@ window.NURIE_LIST = [
   { kind: "脳トレ", season: "冬", genre: "間違い探し", title: "絵の間違い探し 年末の大掃除（中級）", file: "e_machigai_osouji.png", answer: "e_machigai_osouji_ans.png", req: true, added: "2026-12", date: "2026-12-15", pre: 1, open: "2026-12-15", v: "1796826402154" },
   { kind: "脳トレ", season: "通年", genre: "間違い探し", title: "絵の間違い探し 動物園の休日（中級）", file: "e_machigai_zoo.png", answer: "e_machigai_zoo_ans.png", req: true, added: "2026-12", date: "2026-12-15", pre: 1, open: "2026-12-15", v: "1796826402155" },
   { kind: "脳トレ", season: "通年", genre: "間違い探し", title: "絵の間違い探し 港の朝市（上級）", file: "e_machigai_minato.png", answer: "e_machigai_minato_ans.png", req: true, added: "2026-12", date: "2026-12-15", pre: 1, open: "2026-12-15", v: "1796826402156" },
+  { season: "冬", genre: "行事", title: "縁側の豆まき", diff: "中級", file: "mamemaki_engawa_chu.png", sample: "mamemaki_engawa_chu_sample.jpg", added: "2026-12", date: "2026-12-20", desc: "縁側から升の豆をまくおばあさんと孫。鬼のお面のおじいさんが笑って逃げる。柊鰯と紅梅も。", pre: 1, open: "2026-12-20", v: "1796828115439" },
+  { season: "冬", genre: "行事", title: "神社の豆まき", diff: "上級", file: "mamemaki_jinja_jo.png", sample: "mamemaki_jinja_jo_sample.jpg", added: "2026-12", date: "2026-12-20", desc: "神社の舞台から裃と晴れ着の3人が豆をまき、集まった人たちが手を伸ばす。鳥居と提灯、梅の花。", pre: 1, open: "2026-12-20", v: "1796828115440" },
 ];
