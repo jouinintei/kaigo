@@ -2145,4 +2145,6 @@ window.NURIE_LIST = [
   { season: "冬", genre: "食べ物", title: "寄せ鍋", diff: "中級", file: "yosenabe_donabe_chu.png", sample: "yosenabe_donabe_chu_sample.jpg", added: "2026-12", date: "2026-12-12", desc: "土鍋いっぱいの白菜・しいたけ・花形にんじん・えび・はまぐり・豆腐。ふた、お玉、取り皿も。", pre: 1, open: "2026-12-12", v: "1796818231468" },
   { season: "冬", genre: "行事", title: "初釜の茶道具", diff: "中級", file: "hatsugama_dougu_chu.png", sample: "hatsugama_dougu_chu_sample.jpg", added: "2026-12", date: "2026-12-12", desc: "梅柄の茶碗に点てた抹茶、茶筅・棗・茶杓・袱紗と、椿と梅の和菓子。", pre: 1, open: "2026-12-12", v: "1796818231469" },
   { season: "冬", genre: "動物", title: "柴犬と子猫のお昼寝", diff: "中級", file: "shiba_koneko_hirune_chu.png", sample: "shiba_koneko_hirune_chu_sample.jpg", added: "2026-12", date: "2026-12-12", desc: "編み物の毛布の上で、柴犬が子猫を抱えるように眠る。毛糸玉とクッションも。", pre: 1, open: "2026-12-12", v: "1796818231470" },
+  { season: "冬", genre: "動物", title: "梅の枝のルリビタキ", diff: "中級", file: "ume_ruribitaki_chu.png", sample: "ume_ruribitaki_chu_sample.jpg", added: "2026-12", date: "2026-12-11", desc: "花の咲いた梅の枝にとまる2羽のルリビタキ。丸い花とつぼみがいっぱい。", pre: 1, open: "2026-12-11", v: "1796819176928" },
+  { season: "冬", genre: "食べ物", title: "金柑の枝と甘露煮", diff: "中級", file: "kinkan_kanroni_chu.png", sample: "kinkan_kanroni_chu_sample.jpg", added: "2026-12", date: "2026-12-11", desc: "実がたわわになった金柑の枝と、甘露煮を詰めた瓶と小鉢。", pre: 1, open: "2026-12-11", v: "1796819176929" },
 ];
