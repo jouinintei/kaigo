@@ -478,7 +478,7 @@
       st.aiBusy = false;
       if (r && r.score >= .5 && !st.userMoved && Math.abs(poly(r.pts)) > img.width * img.height * .06) {
         var q = r.pts, L = Math.max(img.width, img.height), s1 = snapEdges(img, q, false);
-        var near = s1.all && s1.pts.every(function (p, i) { return Math.hypot(p[0] - q[i][0], p[1] - q[i][1]) < L * .04; });
+        var near = s1.all && s1.pts.every(function (p, i) { return Math.hypot(p[0] - q[i][0], p[1] - q[i][1]) < L * .025; });
         if (near) { st.pts = s1.pts; st.edges = s1.edges; }
         else { var rf = refineByLines(img, q); if (rf.used === 4) q = rf.pts; var s2 = snapEdges(img, q, true); st.pts = q; st.edges = s2.edges; }
         st.edgeKey = JSON.stringify(st.pts); st.aiUsed = true; setShape("a4");
@@ -486,6 +486,28 @@
       }
       hint();
     }).catch(function () { if (tok === st.aiTok) { st.aiBusy = false; hint(); } });
+  }
+  /* ---------- 紙の本当の縦横比 ----------
+     斜めから撮った四角形から、カメラの焦点距離と紙の縦横比を計算する（Zhang & He, 2004 の方法）。
+     よくある紙の大きさに近ければ、その比にそろえる（A判・B判はどれも 1:√2）。 */
+  var PAPERS = [["A4などA判・B判", Math.SQRT2], ["はがき", 1.48], ["正方形", 1], ["色紙", 272 / 242], ["レター", 279.4 / 215.9]];
+  function paperRatio(p, iw, ih) {
+    var c0 = iw / 2, c1 = ih / 2, m = function (q) { return [q[0] - c0, q[1] - c1, 1]; };
+    var m1 = m(p[0]), m2 = m(p[1]), m4 = m(p[2]), m3 = m(p[3]); // 左上・右上・右下・左下
+    var cr = function (a, b) { return [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]; }, dt = function (a, b) { return a[0] * b[0] + a[1] * b[1] + a[2] * b[2]; };
+    var c14 = cr(m1, m4), k2 = dt(c14, m3) / dt(cr(m2, m4), m3), k3 = dt(c14, m2) / dt(cr(m3, m4), m2);
+    var n2 = [k2 * m2[0] - m1[0], k2 * m2[1] - m1[1], k2 * m2[2] - m1[2]], n3 = [k3 * m3[0] - m1[0], k3 * m3[1] - m1[1], k3 * m3[2] - m1[2]];
+    var L = Math.max(iw, ih), f2 = -(n2[0] * n3[0] + n2[1] * n3[1]) / (n2[2] * n3[2]);
+    // ほぼ真上から撮ると焦点距離は決まらない。そのときや変な値のときは、スマホの標準的な画角(35mm換算26mm前後)を使う
+    // 傾きが一方向にしかないと焦点距離の計算はあてにならないので、その度合いに応じて標準の値に寄せる
+    var rel = Math.min(Math.abs(n2[2]) * L / Math.hypot(n2[0], n2[1]), Math.abs(n3[2]) * L / Math.hypot(n3[0], n3[1])), w8 = Math.max(0, Math.min(1, (rel - .08) / .25)), f0 = L * .75;
+    var f = isFinite(f2) && f2 > 0 && Math.sqrt(f2) > L * .4 && Math.sqrt(f2) < L * 2.5 ? Math.exp(w8 * Math.log(Math.sqrt(f2)) + (1 - w8) * Math.log(f0)) : f0;
+    var r = Math.sqrt((n2[0] * n2[0] + n2[1] * n2[1]) / (f * f) + n2[2] * n2[2]) / Math.sqrt((n3[0] * n3[0] + n3[1] * n3[1]) / (f * f) + n3[2] * n3[2]);
+    if (!isFinite(r) || r <= 0) { var wT = Math.hypot(p[1][0] - p[0][0], p[1][1] - p[0][1]) + Math.hypot(p[2][0] - p[3][0], p[2][1] - p[3][1]), hT = Math.hypot(p[3][0] - p[0][0], p[3][1] - p[0][1]) + Math.hypot(p[2][0] - p[1][0], p[2][1] - p[1][1]); r = wT / hT; }
+    var lr = Math.max(r, 1 / r), best = null, bd = 1;
+    PAPERS.forEach(function (q) { var d = Math.abs(lr / q[1] - 1); if (d < bd) { bd = d; best = q; } });
+    if (best && bd < .045) return { r: r >= 1 ? best[1] : 1 / best[1], name: best[0], est: r };
+    return { r: r, name: "", est: r };
   }
   function setShape(v) { st.shape = v; var b = $("shp"); if (b) b.querySelectorAll("button").forEach(function (o) { o.setAttribute("aria-pressed", String(o.dataset.s === v)); }); }
   function poly(p) { var a = 0; for (var i = 0; i < 4; i++) { var j = (i + 1) % 4; a += p[i][0] * p[j][1] - p[j][0] * p[i][1]; } return a / 2; }
@@ -955,7 +977,14 @@
     var aw = (wTop + wB) / 2, ah = (hL + hR) / 2, W, H;
     var srcLong = Math.max(aw, ah) * (st.img.srcScale || 1), long = useLine ? 1800 : Math.round(Math.max(600, Math.min(1800, srcLong * 1.5)));
     // A4に合わせる: 大きさは写真の紙の大きさから決め、形だけA4にする
-    if (st.shape === "a4" && !useLine) { if (aw > ah) { aw = 1.414; ah = 1; } else { aw = 1; ah = 1.414; } }
+    var note = "";
+    if ((st.shape === "a4" || st.shape === "a4fix") && !useLine) {
+      var pr = paperRatio(p, st.img.width, st.img.height);
+      if (st.shape === "a4fix") { aw = pr.est >= 1 ? Math.SQRT2 : 1 / Math.SQRT2; note = "A4などの比（1:1.41）で直しました。"; }
+      else { aw = pr.r; note = pr.name ? "見つけた紙の形：" + pr.name + "。ちがっていたら「A4」を選んでください。" : "紙の形を写真から計算しました（縦横 1:" + Math.max(pr.r, 1 / pr.r).toFixed(2) + "）。"; }
+      ah = 1;
+    }
+    if ($("shpNote")) $("shpNote").textContent = note;
     if (aw >= ah) { W = long; H = Math.round(long * ah / aw); } else { H = long; W = Math.round(long * aw / ah); }
     var eg = edgesNow(), wkey = JSON.stringify(p) + "|" + W + "x" + H + (eg ? "|e" : ""), img;
     if (st.wc && st.wc.key === wkey) img = new ImageData(new Uint8ClampedArray(st.wc.data.data), W, H);
@@ -1248,5 +1277,5 @@
   }
   $("pbtog").onclick = function () { pbSet($("pickbox").classList.contains("closed")); };
   (function () { var o = false; try { o = !!localStorage.getItem("sakuhin_pb_open"); } catch (e) {} pbSet(o); })();
-  window.SAKUHIN = { refineByLines: refineByLines, aiCorners: aiCorners, lineQuad: lineQuad, coarseFromBorder: coarseFromBorder, guessCorners: guessCorners, snapEdges: snapEdges, rotPts: rotPts, meshOf: function(){ return st.mesh; }, fitOf: function(){ return st.fit; }, st: st, build: build, frameRect: frameRect, step: step, refine: refine, compose: compose, show: show };
+  window.SAKUHIN = { paperRatio: paperRatio, refineByLines: refineByLines, aiCorners: aiCorners, lineQuad: lineQuad, coarseFromBorder: coarseFromBorder, guessCorners: guessCorners, snapEdges: snapEdges, rotPts: rotPts, meshOf: function(){ return st.mesh; }, fitOf: function(){ return st.fit; }, st: st, build: build, frameRect: frameRect, step: step, refine: refine, compose: compose, show: show };
 })();
