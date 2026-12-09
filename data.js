@@ -2129,4 +2129,7 @@ window.NURIE_LIST = [
   { kind: "脳トレ", season: "冬", genre: "間違い探し", title: "絵の間違い探し お正月の餅つき（初級）", file: "e_machigai_mochitsuki.png", answer: "e_machigai_mochitsuki_ans.png", req: true, added: "2026-12", date: "2026-12-10", pre: 1, open: "2026-12-10", v: "1796546429994" },
   { kind: "脳トレ", season: "冬", genre: "間違い探し", title: "絵の間違い探し 雪の日の公園（中級）", file: "e_machigai_yuki_koen.png", answer: "e_machigai_yuki_koen_ans.png", req: true, added: "2026-12", date: "2026-12-10", pre: 1, open: "2026-12-10", v: "1796546429994" },
   { season: "冬", genre: "人物", title: "あやとりを教わる", diff: "中級", file: "ayatori_yorisoi_chu.png", sample: "ayatori_yorisoi_chu_sample.jpg", added: "2026-12", date: "2026-12-08", desc: "座布団に並んで座り、おばあちゃんが孫娘の手を添えてあやとりを教える。そばにみかんのかご。", open: "2026-12-08", v: "1796703406369" },
+  { season: "冬", genre: "行事", title: "年の市", diff: "中級", file: "toshinoichi_chu.png", sample: "toshinoichi_chu_sample.jpg", added: "2026-12", date: "2026-12-12", desc: "年の瀬の神社の参道に並ぶ露店。しめ縄や門松、鏡餅、だるま、羽子板を買い求める人々。", pre: 1, open: "2026-12-12", v: "1796802060400" },
+  { season: "冬", genre: "風物詩", title: "煤払い", diff: "中級", file: "susuharai_chu.png", sample: "susuharai_chu_sample.jpg", added: "2026-12", date: "2026-12-12", desc: "年末の大掃除。割烹着の女性が笹竹で天井の煤を払う、昭和の家の一場面。", pre: 1, open: "2026-12-12", v: "1796802060400" },
+  { season: "冬", genre: "風景", title: "雪囲いの古民家", diff: "上級", file: "yukigakoi_jo.png", sample: "yukigakoi_jo_sample.jpg", added: "2026-12", date: "2026-12-12", desc: "雪囲いと雪吊りで冬じたくをした雪国の古民家。屋根にはつらら、庭には雪をかぶった石灯籠。", pre: 1, open: "2026-12-12", v: "1796802060400" },
 ];
