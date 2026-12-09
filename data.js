@@ -2166,4 +2166,6 @@ window.NURIE_LIST = [
   { season: "冬", genre: "行事", title: "恵比寿さまに扮した羊", diff: "中級", file: "hitsuji_ebisu_chu.png", sample: "hitsuji_ebisu_chu_sample.jpg", added: "2026-12", date: "2026-12-26", desc: "烏帽子に釣り竿、大きな鯛を抱えた恵比寿姿の羊と宝袋。背景なし。", pre: 1, open: "2026-12-26", v: "1796830333518" },
   { season: "冬", genre: "行事", title: "大黒さまに扮した羊", diff: "中級", file: "hitsuji_daikoku_chu.png", sample: "hitsuji_daikoku_chu_sample.jpg", added: "2026-12", date: "2026-12-26", desc: "打ち出の小槌を掲げ、宝袋を背負って米俵に立つ大黒さま姿の羊。背景なし。", pre: 1, open: "2026-12-26", v: "1796830949950" },
   { season: "冬", genre: "行事", title: "新春の万歳を舞う羊", diff: "中級", file: "hitsuji_manzai_chu.png", sample: "hitsuji_manzai_chu_sample.jpg", added: "2026-12", date: "2026-12-26", desc: "扇を持つ太夫と鼓を打つ才蔵、門付けの万歳を舞う2匹の羊。背景なし。", pre: 1, open: "2026-12-26", v: "1796830949951" },
+  { season: "通年", genre: "動物", title: "キツネの画家", diff: "中級", file: "kitsune_gaka_chu.png", sample: "kitsune_gaka_chu_sample.jpg", added: "2026-12", date: "2026-12-16", desc: "ベレー帽のキツネがイーゼルに向かい、そばの花瓶の花を描いている。背景なし。", pre: 1, open: "2026-12-16", v: "1796831646422" },
+  { season: "通年", genre: "動物", title: "ヤギの仕立て屋さん", diff: "中級", file: "yagi_shitateya_chu.png", sample: "yagi_shitateya_chu_sample.jpg", added: "2026-12", date: "2026-12-16", desc: "足踏みミシンでドレスを縫うヤギ。トルソーの上着、布のロールのかご、針山。背景なし。", pre: 1, open: "2026-12-16", v: "1796831646423" },
 ];
