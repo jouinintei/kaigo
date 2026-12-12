@@ -2240,4 +2240,8 @@ window.NURIE_LIST = [
   { kind: "脳トレ", season: "通年", genre: "間違い探し", title: "絵の間違い探し 動物園の一日（中級）", file: "e_machigai_zoo2.png", answer: "e_machigai_zoo2_ans.png", added: "2026-12", date: "2026-12-20", pre: 1, open: "2026-12-20", v: "1797096402534" },
   { kind: "脳トレ", season: "夏", genre: "間違い探し", title: "絵の間違い探し 夏の朝のラジオ体操（中級）", file: "e_machigai_taiso.png", answer: "e_machigai_taiso_ans.png", added: "2026-12", date: "2026-12-20", pre: 1, open: "2026-12-20", v: "1797096402535" },
   { kind: "脳トレ", season: "秋", genre: "間違い探し", title: "絵の間違い探し 秋の庭の焼き芋（中級）", file: "e_machigai_ochiba.png", answer: "e_machigai_ochiba_ans.png", added: "2026-12", date: "2026-12-20", pre: 1, open: "2026-12-20", v: "1797096402536" },
+  { kind: "脳トレ", season: "冬", genre: "間違い探し", title: "絵の間違い探し 年の瀬の歳の市（上級）", file: "e_machigai_toshinoichi.png", answer: "e_machigai_toshinoichi_ans.png", added: "2026-12", date: "2026-12-20", pre: 1, open: "2026-12-20", v: "1797098497220" },
+  { kind: "脳トレ", season: "冬", genre: "間違い探し", title: "絵の間違い探し 冬のスキー場（上級）", file: "e_machigai_ski.png", answer: "e_machigai_ski_ans.png", added: "2026-12", date: "2026-12-20", pre: 1, open: "2026-12-20", v: "1797098497221" },
+  { kind: "脳トレ", season: "通年", genre: "間違い探し", title: "絵の間違い探し デパートの屋上遊園地（上級）", file: "e_machigai_okujo.png", answer: "e_machigai_okujo_ans.png", added: "2026-12", date: "2026-12-20", pre: 1, open: "2026-12-20", v: "1797098497222" },
+  { kind: "脳トレ", season: "秋", genre: "間違い探し", title: "絵の間違い探し 秋の村祭り（上級）", file: "e_machigai_akimatsuri.png", answer: "e_machigai_akimatsuri_ans.png", added: "2026-12", date: "2026-12-20", pre: 1, open: "2026-12-20", v: "1797098497223" },
 ];
