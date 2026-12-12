@@ -31,7 +31,9 @@
   addEventListener("error", e => {
     const t = e.target; if (!t || t.tagName !== "IMG") return;
     const pm = (t.currentSrc || t.src || "").match(/\/api\/pre\?f=([^&]+)/);
-    if (pm && !t.dataset.prefb) { t.dataset.prefb = 1; t.removeAttribute("srcset"); t.src = IMG + decodeURIComponent(pm[1]); return; }
+    // 本物をサーバーから出せなかったとき（差し替えの途中など）は、本物が入ったはずの images/ を読む。
+    // 予告中に「たすき入り」を読んだアドレスとは別のアドレス（rel の印つき）にして、古いキャッシュを使わないようにする
+    if (pm && !t.dataset.prefb) { t.dataset.prefb = 1; t.removeAttribute("srcset"); t.src = IMG + decodeURIComponent(pm[1]) + "?v=rel" + new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10).replace(/-/g, ""); return; }
     if (t.hasAttribute("srcset")) { const c = t.currentSrc || t.src; t.removeAttribute("srcset"); t.src = c.indexOf(THS) === 0 ? TH + c.slice(THS.length) : c; if (c.indexOf(TH) !== 0) return; }
     if (t.src.indexOf(THS) === 0) { t.src = TH + t.src.slice(THS.length); return; }
     if (t.src.indexOf(TH) === 0) { t.src = IMG + t.src.slice(TH.length).replace(/\.jpg(\?.*)?$/, "$1"); }

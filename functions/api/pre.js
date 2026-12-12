@@ -97,7 +97,12 @@ export async function onRequest({ request, env }) {
   if (!ls.ok) return no(502, "list");
   const xml = await ls.text();
   const key = (xml.match(/<Key>([^<]+)<\/Key>/g) || []).map(s => s.slice(5, -6)).find(k => k.endsWith("/" + f));
-  if (!key) return no(404);
+  if (!key) {
+    // 公開日を過ぎて、差し替えの自動処理がもう本物を images/ に入れたあと（サイトの一覧の更新がまだ）なら、本物へ案内する。
+    // 予告中に「たすき入り」を読んだのと同じアドレスだと、キャッシュの古い画像が出るので、公開用の印を付けたアドレスにする
+    if (it.open && it.open <= todayJst()) return new Response(null, { status: 302, headers: { "Location": "https://img.rekupuri.com/images/" + f + "?v=rel" + it.open.replace(/-/g, ""), "Cache-Control": "no-store" } });
+    return no(404);
+  }
   const r = await r2Get(env, key);
   if (!r.ok) return no(404);
   const h = new Headers();
