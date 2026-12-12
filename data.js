@@ -4,6 +4,16 @@
 // ============================================================
 
 window.NURIE_LIST = [
+  { season: "冬", genre: "食べ物", title: "長いも", diff: "初級", file: "futo_nagaimo.png", req: true, v: "1797043750743" },
+  { season: "冬", genre: "食べ物", title: "春菊", diff: "初級", file: "futo_shungiku.png", req: true, v: "1797043750743" },
+  { season: "冬", genre: "食べ物", title: "しいたけ", diff: "初級", file: "futo_shiitake.png", req: true, v: "1797043750743" },
+  { season: "冬", genre: "食べ物", title: "かぶ", diff: "初級", file: "futo_kabu.png", req: true, v: "1797043750743" },
+  { season: "冬", genre: "食べ物", title: "白菜", diff: "初級", file: "futo_hakusai.png", req: true, v: "1797043750743" },
+  { season: "冬", genre: "食べ物", title: "ぽんかん", diff: "初級", file: "futo_ponkan.png", req: true, v: "1797043750743" },
+  { season: "冬", genre: "食べ物", title: "いちご三つ", diff: "初級", file: "futo_ichigo3.png", req: true, v: "1797043750743" },
+  { season: "冬", genre: "食べ物", title: "グレープフルーツ", diff: "初級", file: "futo_grapefruit.png", req: true, v: "1797043750743" },
+  { season: "冬", genre: "食べ物", title: "かりん", diff: "初級", file: "futo_karin.png", req: true, v: "1797043750743" },
+  { season: "冬", genre: "食べ物", title: "むいたみかん", diff: "初級", file: "futo_mukimikan.png", req: true, v: "1797043750743" },
   { season: "冬", genre: "食べ物", title: "ほうれん草", diff: "初級", file: "futo_horenso.png", req: true, v: "1797041544236" },
   { season: "冬", genre: "食べ物", title: "焼き芋", diff: "初級", file: "futo_yakiimo.png", req: true, v: "1797041544236" },
   { season: "冬", genre: "食べ物", title: "冬キャベツ", diff: "初級", file: "futo_cabbage.png", req: true, v: "1797041544236" },
