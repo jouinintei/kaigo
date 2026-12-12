@@ -66,7 +66,8 @@
 <main class="wrap" id="main"></main>
 <div id="ft"></div>
 <script src="/data.js"></script>
-<script src="/rk.js?v=1796575192"></script>
+<script src="/notice.js?v=1"></script>
+<script src="/rk.js?v=1797050000"></script>
 <script src="/hame.js?v=8"></script>
 <script>
 (function(){
@@ -90,7 +91,7 @@
   document.getElementById("ft").innerHTML=RK.footer(K);
   RK.updFavCount();
   const main=document.getElementById("main");
-  const st={make:qs.get("make")||"",sub:qs.get("sub")||"",season:qs.get("s")||qs.get("season")||"すべて",genre:qs.get("genre")||"",diff:"",q:qs.get("q")||"",sort:["new","pop","rand","yotei"].includes(qs.get("sort"))?qs.get("sort"):"new",page:1,month:null,sel:new Set(),unused:false,ser:qs.get("ser")||"",req:qs.get("req")==="1"?"1":""};try{st.unused=localStorage.getItem("rk_unused")==="1";}catch(e){}
+  const st={make:qs.get("make")||"",sub:qs.get("sub")||"",season:qs.get("s")||qs.get("season")||"すべて",genre:qs.get("genre")||"",diff:"",q:qs.get("q")||"",sort:["new","pop","rand","yotei"].includes(qs.get("sort"))?qs.get("sort"):"new",page:1,month:null,sel:new Set(),unused:false,ser:qs.get("ser")||"",req:qs.get("req")==="1"?"1":"",pick:qs.get("pick")||""};try{st.unused=localStorage.getItem("rk_unused")==="1";}catch(e){}
   let pop=[],seed=Math.random()*1e9|0;
   fetch((location.pathname.indexOf("/preview/")<0?"/":"../")+"api/popular",{cache:"no-store"}).then(r=>r.json()).then(j=>{pop=(j&&j.files)||[];if(st.sort==="pop")render();}).catch(()=>{});
   const rk=f=>{let h=seed;for(let i=0;i<f.length;i++)h=Math.imul(h^f.charCodeAt(i),2654435761);return (h>>>0);};
@@ -187,6 +188,7 @@
     if(st.diff)a=a.filter(n=>n.diff===st.diff);
     if(st.unused)a=a.filter(n=>!RK.isUsed(n.file));
     if(st.req)a=a.filter(n=>n.req);
+    if(st.pick){const P=(window.RK_NOTICES||[]).find(x=>x.id===st.pick);if(P)a=a.filter(n=>P.files.includes(n.file));else st.pick="";}
     if(st.q){const ws=st.q.trim().split(/[\s,、]+/).filter(Boolean);a=a.filter(n=>{const b=[n.title,n.genre,n.season,n.diff].join(" ");const hay=norm(b)+"|"+norm(toKana(b))+"|"+norm(withYomi(b))+"|"+norm(AUTO_T[n.file]||"");return ws.every(w=>synOf(w).some(v=>hay.includes(norm(v))||hay.includes(norm(toKana(v)))));});}
     window.RK_CTX=(()=>{const c={};if(st.sort==="yotei"&&preItems().length)return {so:"yotei"};if((K==="nurie"||K==="wall")&&st.season!=="すべて")c.se=st.season;if(K==="nurie"&&st.sub&&st.sort!=="yotei")c.sb=st.sub;if(st.genre)c.ge=st.genre;if(st.diff)c.di=st.diff;if(st.q&&st.q.trim())c.q=st.q.trim().slice(0,30);if(st.unused)c.us="未使用だけ";if(K!=="cal")c.so=st.sort;return c;})();window.RK_SORT=K!=="cal"?st.sort:"";
     if(st.sort==="pop"){const r=new Map(pop.map((f,i)=>[f,i]));a=a.map((n,i)=>[r.has(n.file)?r.get(n.file):1e6+i,n]).sort((x,y)=>x[0]-y[0]).map(x=>x[1]);}
@@ -199,7 +201,7 @@
     const jump=pages>8?`<div class="pgjump"><label>ページを選んで移動 <select class="pgsel" aria-label="ページを選んで移動">${Array.from({length:pages},(_,k)=>`<option value="${k+1}"${k+1===p?" selected":""}>${k+1}ページ</option>`).join("")}</select></label><span> / 全${pages}ページ</span></div>`:"";
     return `<nav class="pg" aria-label="ページ送り"><button data-pg="${p-1}" ${p===1?"disabled":""}>← 前へ</button>${nums.map(i=>i==="…"?'<span class="dots">…</span>':`<button data-pg="${i}"${i===p?' aria-current="page"':""}>${i}</button>`).join("")}<button data-pg="${p+1}" ${p===pages?"disabled":""}>次へ →</button></nav>${jump}<p class="pginfo">${total}${unit}中 ${(p-1)*PER+1}〜${Math.min(p*PER,total)}${unit}目</p>`;
   }
-  const head=()=>`<div class="ph1"><div><h1>${title[0]}</h1><p>${title[1]}</p></div>${K==="nurie"&&!(st.sort==="yotei"&&preItems().length)?`<label class="search">${ico("search",18)}<span class="sr">作品名・キーワード</span><input type="search" id="q" placeholder="作品名・キーワード" value="${esc(st.q)}"></label>`:""}</div>`;
+  const head=()=>(st.pick&&K==="nurie"?`<div class="prenote" style="margin-top:24px"><div><b>リクエストからできた塗り絵</b><span>お寄せいただいたリクエストをもとに作りました。</span></div><a class="prebtn" style="text-decoration:none" href="/gallery.html">すべての塗り絵を見る</a></div>`:"")+`<div class="ph1"><div><h1>${title[0]}</h1><p>${title[1]}</p></div>${K==="nurie"&&!(st.sort==="yotei"&&preItems().length)?`<label class="search">${ico("search",18)}<span class="sr">作品名・キーワード</span><input type="search" id="q" placeholder="作品名・キーワード" value="${esc(st.q)}"></label>`:""}</div>`;
   function filters(){
     if((st.sort==="yotei"&&preItems().length))return `<div class="prenote"><div><b>公開予定の${KIND}</b><span>公開日になると、自動でふつうの一覧に入ります。季節などの絞り込みは、一覧にもどると元のまま使えます。</span></div><button class="chip" data-sort="new">${KIND}の一覧にもどる</button></div>`;
     if(K==="nurie")return `<div class="fl"><div class="chr">${SEASONS.map(s=>`<button class="chip" data-season="${s}" aria-pressed="${st.season===s}">${s}</button>`).join("")}</div><span class="sp"></span><div class="slr">
