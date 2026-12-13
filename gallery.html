@@ -57,6 +57,12 @@
 .hsteps{list-style:none;margin:14px 0 10px;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.hsteps li{background:#fff;border:1px solid #EBD3C2;border-radius:10px;padding:8px;display:flex;flex-direction:column;gap:8px}.hsteps img{width:100%;aspect-ratio:1/1;object-fit:contain;background:#F6EFE9;border-radius:6px;display:block}.hst{display:flex;gap:8px;align-items:flex-start;font-size:15px;line-height:1.5;color:var(--ink)}.hno{flex:none;width:26px;height:26px;border-radius:50%;background:var(--btn);color:#fff;font-weight:700;display:grid;place-items:center;font-size:15px}.wabout .hnote{font-size:14px;color:var(--sub,#6b6b6b)}@media(max-width:720px){.hsteps{grid-template-columns:repeat(2,1fr);gap:8px}.hst{font-size:14px}}
 .wabout{margin:18px 0 6px;padding:18px 22px;border:1px solid #EBD3C2;border-radius:12px;background:#FBF3EC}.wabout h3{margin:0 0 6px;font-size:18px;color:var(--btn)}.wabout p{margin:0;font-size:15px;line-height:1.8;color:var(--ink)}.wabout p+p{margin-top:4px}.wabout .wtry{margin-top:10px;padding-top:10px;border-top:1px dashed #EBD3C2;color:var(--ink)}.wabout .wtry a{color:#fff;background:var(--btn);font-weight:700;text-decoration:none;padding:2px 10px;border-radius:999px;margin:0 2px;white-space:nowrap}.wabout .wtry a:hover{opacity:.85}
 .hreset{margin:40px 0 24px;padding:20px;border:1px solid var(--line);border-radius:12px;background:#fff}.hreset h3{margin:0 0 6px;font-size:17px}.hreset p{margin:0 0 14px;color:var(--sub);font-size:14px;line-height:1.7}.hr2{display:flex;gap:10px;flex-wrap:wrap}.hr2 .btn{height:44px;font-size:15px}
+.mtag{position:absolute;left:8px;top:8px;background:#fff8ec;color:#a9532a;border:1px solid #f0c995;border-radius:999px;font-size:12px;font-weight:700;padding:2px 9px}
+.gview{position:fixed;inset:0;background:rgba(30,24,20,.72);z-index:90;display:flex;align-items:center;justify-content:center;padding:12px}
+.gview .gvb{background:#fff;border-radius:16px;padding:16px;max-width:720px;width:100%;max-height:96vh;overflow:auto;box-shadow:0 12px 40px rgba(0,0,0,.3)}
+.gview .gvh{display:flex;align-items:center;justify-content:space-between;gap:10px}.gview .gvh b{font-size:18px}
+.gview .gvc{display:flex;justify-content:center;background:#f4f1ec;border-radius:10px;padding:10px}.gview canvas{max-width:100%;max-height:70vh;width:auto;height:auto;display:block;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.12)}
+.gview .acts{display:flex;gap:8px;flex-wrap:wrap}.gview .acts .btn{flex:1}
 </style>
 <style>.arcb{justify-content:center}.arcb .arci{display:flex;justify-content:center;color:var(--mute,#8a7b70);margin:10px 0}.archrow{margin:-12px 0 24px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}.archrow>span{font-weight:700;color:var(--sub,#6b5a4e)}.archrow p{width:100%;margin:4px 0 0;font-size:13px;color:var(--mute,#8a7b70)}</style><style>.chip.mkchip{display:inline-flex;align-items:center;gap:6px;border-color:var(--btn);color:var(--btn);font-weight:700}.chip.mkchip[aria-pressed="true"]{color:#fff}.mknew{font-size:10px;font-weight:700;background:var(--acc);color:#fff;border-radius:4px;padding:0 4px;line-height:1.5}.chip.mkchip[aria-pressed="true"] .mknew{background:#fff;color:var(--btn)}.mkbar{margin:14px 0 6px;color:var(--sub);font-size:14.5px}</style>
 </head>
@@ -120,9 +126,9 @@
   // 予定（予告）のシリーズは、中身がそれぞれ何日に公開されるかを出す
   function preDays(g){const p=g.filter(n=>RK.isPre&&RK.isPre(n));if(!p.length)return"";const c={};p.forEach(n=>{const d=String(n.open||"");c[d]=(c[d]||0)+1;});
     return `<div class="serdays">${Object.keys(c).sort().map(d=>{const m=d.match(/^\d{4}-(\d{2})-(\d{2})$/);return `<span>${m?(+m[1])+"月"+(+m[2])+"日公開":"近日公開"}<b>${c[d]}枚</b></span>`;}).join("")}</div>`;}
-  function serCard(k,g){const s=serSort(g),c=s[0],fresh=g.some(n=>RK.isNew&&RK.isNew(n));
-    return `<article class="card wk v ser"><div style="position:relative"><button class="ph" data-ser="${esc(k)}" aria-label="${esc(k)}のシリーズを開く"><img class="sk" loading="lazy" decoding="async" alt="" src="${RK.sthumb(c)}" onload="this.classList.remove('sk')"></button><span class="sercnt">全${g.length}枚</span>${g.some(n=>RK.isPre&&RK.isPre(n))?'<span class="new pretag">予定</span>':fresh?'<span class="new">NEW</span>':""}</div>
-<div class="tt"><b>${esc(k)}</b><span>${esc(NSER[k]?"シリーズ ・ 全"+g.length+"枚":[c.genre,"シリーズ・全"+g.length+"枚"].filter(Boolean).join(" ・ "))}</span></div>${preDays(g)}<div class="acts one"><button class="btn p" data-ser="${esc(k)}">${g.length}枚を見る →</button></div></article>`;}
+  function serCard(k,g){const s=serSort(g),c=s[0],fresh=g.some(n=>RK.isNew&&RK.isNew(n)),N=g.length+gcN(k);
+    return `<article class="card wk v ser"><div style="position:relative"><button class="ph" data-ser="${esc(k)}" aria-label="${esc(k)}のシリーズを開く"><img class="sk" loading="lazy" decoding="async" alt="" src="${RK.sthumb(c)}" onload="this.classList.remove('sk')"></button><span class="sercnt">全${N}枚</span>${g.some(n=>RK.isPre&&RK.isPre(n))?'<span class="new pretag">予定</span>':fresh?'<span class="new">NEW</span>':""}</div>
+<div class="tt"><b>${esc(k)}</b><span>${esc(NSER[k]?"シリーズ ・ 全"+N+"枚":[c.genre,"シリーズ・全"+N+"枚"].filter(Boolean).join(" ・ "))}</span></div>${preDays(g)}<div class="acts one"><button class="btn p" data-ser="${esc(k)}">${N}枚を見る →</button></div></article>`;}
   const NGT={"時計クイズ":"tokei","お買い物計算":"okaimono","時間の計算":"jikan","カレンダー計算":"cal","数の並び 次は何?":"tsugi","数の並び 穴あき":"ana","数字探し":"suuji","記号さがし":"kigou","記号さがし 上級":"kigoujo"};
   const GEN={"たし算・ひき算":{g:"calc",op:"as",th:"/keisan-thumb.jpg",t:"計算プリントをつくる",m:"みんなが作った計算プリント"},"虫食い算":{g:"mk",op:"mk",th:"/keisan-mk-thumb.jpg",t:"虫食い算をつくる",m:"みんなが作った虫食い算"}};
   Object.keys(NGT).forEach(k=>{GEN[k]={ng:NGT[k],t:k.replace(/[?？]$/,"")+"をつくる",m:"みんなが作った"+k}});
@@ -144,6 +150,60 @@
   function fillMinna(k){const G=GEN[k];if(!G)return;drawThumbs();const api=G.ng?"/api/nougen":"/api/keisan";fetch(api).then(r=>r.json()).then(j=>{const it=((j&&j.items)||[]).filter(x=>G.ng?x.t===G.ng:(x.op==="mk"?"mk":"calc")===G.g);const c=document.getElementById("mncard");if(!c||!it.length)return;document.getElementById("mnct").textContent="全"+it.length+"枚";document.getElementById("mnbtn").textContent=it.length+"枚を見る →";c.style.display="";
     if(G.ng)return ngLoad().then(()=>window.NG&&NG.ready()).then(()=>{const cv=document.getElementById("mncv");if(cv&&window.NG)NG.draw(cv,{t:it[0].t,lv:it[0].lv,o:it[0].o||"",seed:it[0].s,ans:false,scale:.3});});
     return kd().then(()=>window.RKK&&RKK.ready()).then(()=>{const cv=document.getElementById("mncv");if(cv&&window.RKK)RKK.draw(cv,{title:it[0].ti,ct:it[0].ct,qs:it[0].qs,ans:false,scale:.3});});}).catch(()=>{});}
+  // 「つくる」で作られて保存・印刷されたプリントを、シリーズの続き（その6・その7…）として並べる
+  const GSER={"時計クイズ":{ng:"tokei"},"お買い物計算":{ng:"okaimono"},"時間の計算":{ng:"jikan"},"カレンダー計算":{ng:"cal"},"数の並び 次は何?":{ng:"tsugi"},"数の並び 穴あき":{ng:"ana"},"数字探し":{ng:"suuji"},"記号さがし":{ng:"kigou"},"記号さがし 上級":{ng:"kigoujo"},"たし算・ひき算":{ks:"as"},"虫食い算":{ks:"mk"},
+    "点図形":{ng:"tenzu",only:1,genre:"クイズ"},"迷路":{ng:"meiro",only:1,genre:"クイズ"},"ミニ数独":{ng:"sudoku",only:1,genre:"計算"},"足した数さがし":{ng:"juu",only:1,genre:"計算"},"違う文字さがし":{ng:"chigau",only:1,genre:"クイズ"},"ことば作り":{ng:"kotoba",only:1,genre:"言葉遊び"},
+    "たし算":{ks:"a",only:1,genre:"計算"},"ひき算":{ks:"s",only:1,genre:"計算"},"かけ算":{ks:"m",only:1,genre:"計算"},"わり算":{ks:"d",only:1,genre:"計算"}};
+  Object.keys(GSER).forEach(k=>{const s=GSER[k];if(GEN[k])return;GEN[k]=s.ng?{ng:s.ng,t:k+"をつくる",m:"みんなが作った"+k}:{g:s.ks==="mk"?"mk":"calc",op:s.ks,th:"/keisan-thumb.jpg",t:"計算プリントをつくる",m:"みんなが作った"+k};});
+  let GC=null,gcP=null;
+  const loadGC=()=>gcP||(gcP=Promise.all([fetch("/api/nougen?counts=1").then(r=>r.json()).catch(()=>({})),fetch("/api/keisan?counts=1").then(r=>r.json()).catch(()=>({}))]).then(([a,b])=>{GC={ng:(a&&a.counts)||{},ks:(b&&b.counts)||{}};}));
+  const gcOf=k=>{const s=GSER[k];if(!s||!GC)return null;return (s.ng?GC.ng[s.ng]:GC.ks[s.ks])||null;};
+  const gcN=k=>{const c=gcOf(k);return c?c.n:0;};
+  // 作られたプリントだけのシリーズ（元のシリーズがない種類）で、一覧に出すもの
+  function genOnlyUnits(){if(!GC||st.sort==="yotei"||st.diff||st.unused||st.req||st.pick)return [];
+    return Object.keys(GSER).filter(k=>GSER[k].only&&gcN(k)>0&&(!st.genre||GSER[k].genre===st.genre)&&(!st.q||!st.q.trim()||st.q.trim().split(/[\s,、]+/).filter(Boolean).every(w=>(k+" "+GSER[k].genre+" みんなが作った").includes(w)))).map(k=>[k,[],1]);}
+  function genSerCard(k){const n=gcN(k),c=gcOf(k);
+    return `<article class="card wk v ser"><div style="position:relative"><button class="ph" data-ser="${esc(k)}" aria-label="${esc(k)}のシリーズを開く" style="display:flex;align-items:center;justify-content:center;aspect-ratio:1.414;background:#fff"><canvas class="gscv" data-gk="${esc(k)}" style="height:100%;width:auto;max-width:100%;display:block"></canvas></button><span class="sercnt">全${n}枚</span>${c&&c.last&&Date.now()-new Date(c.last.t2||c.last.t)<7*864e5?'<span class="new">NEW</span>':""}</div>
+<div class="tt"><b>${esc(k)}</b><span>${esc(GSER[k].genre+" ・ みんなが作ったシリーズ・全"+n+"枚")}</span></div><div class="acts one"><button class="btn p" data-ser="${esc(k)}">${n}枚を見る →</button></div></article>`;}
+  const gObj=(k,it)=>GSER[k].ng?{ng:1,t:it.t,lv:it.lv,o:it.o||"",seed:it.s}:{ks:1,op:it.op,lv:it.lv,ct:it.ct,title:it.ti,qs:it.qs};
+  function gDraw(cv,k,it,scale,ans){const o=gObj(k,it);
+    if(o.ng)return ngLoad().then(()=>window.NG&&NG.ready()).then(()=>{if(window.NG)NG.draw(cv,{t:o.t,lv:o.lv,o:o.o,seed:o.seed,ans:!!ans,scale});});
+    return kd().then(()=>window.RKK&&RKK.ready()).then(()=>{if(window.RKK)RKK.draw(cv,{title:o.title,ct:o.ct,qs:o.qs,ans:!!ans,scale});});}
+  function drawGenSerThumbs(){document.querySelectorAll("canvas.gscv").forEach(cv=>{const c=gcOf(cv.dataset.gk);if(c&&c.last)gDraw(cv,cv.dataset.gk,c.last,.3,false).catch(()=>{});});}
+  // シリーズの中: 作られたプリントのカード
+  let GL={k:"",items:[],base:0,shown:0};const GPER=40;
+  const gTitle=i=>GL.k+" その"+(GL.base+i+1);
+  const gSub=it=>{const s=GSER[GL.k];let t=s.ng?(window.NG?NG.title(it.t,it.lv,it.o):""):it.ti||"";const d=new Date(it.t2||it.t);return [t,"みんなが作った",isNaN(d)?"":(d.getMonth()+1)+"月"+d.getDate()+"日"].filter(Boolean).join(" ・ ");};
+  const gNoAns=it=>GSER[GL.k].ng&&window.NG&&NG.type(it.t)&&NG.type(it.t).noAns;
+  function gCard(i){const it=GL.items[i],ti=gTitle(i),na=gNoAns(it);
+    return `<article class="card wk v gcd"><div style="position:relative"><button class="ph" data-gview="${i}" aria-label="${esc(ti)}を拡大" style="display:flex;align-items:center;justify-content:center;aspect-ratio:1.414;background:#fff"><canvas class="gcv" data-gi="${i}" style="height:100%;width:auto;max-width:100%;display:block"></canvas></button><span class="mtag">みんなが作った</span></div>
+<div class="tt"><b>${esc(ti)}</b><span>${esc(gSub(it))}</span></div><div class="acts one"><button class="btn p" data-gsave="${i}">${ico("down",17)}${na?"保存する":"問題と答えを保存"}</button></div>${RK.PT?`<button class="btn ptb" data-gprint="${i}">${ico("print",17)}直接印刷する</button>`:""}</article>`;}
+  let gIO=null;
+  function gObserve(){const cs=document.querySelectorAll("canvas.gcv:not([data-dr])");if(!("IntersectionObserver" in window)){cs.forEach(c=>{c.dataset.dr=1;gDraw(c,GL.k,GL.items[+c.dataset.gi],.3,false).catch(()=>{});});return;}
+    if(!gIO)gIO=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;const c=e.target;gIO.unobserve(c);c.dataset.dr=1;const it=GL.items[+c.dataset.gi];if(it)gDraw(c,GL.k,it,.3,false).catch(()=>{});}),{rootMargin:"300px"});
+    cs.forEach(c=>gIO.observe(c));}
+  function gMore(){const g=document.getElementById("sergrid");if(!g)return;const to=Math.min(GL.items.length,GL.shown+GPER);let h="";for(let i=GL.shown;i<to;i++)h+=gCard(i);GL.shown=to;
+    const mb=document.getElementById("gmore");if(mb)mb.remove();g.insertAdjacentHTML("beforeend",h);
+    if(GL.shown<GL.items.length)g.insertAdjacentHTML("afterend",`<div id="gmore" style="text-align:center;margin:18px 0"><button class="btn o" data-gmore>つづきを見る（あと${GL.items.length-GL.shown}枚）</button></div>`);
+    gObserve();}
+  function fillGen(k,base){const s=GSER[k];if(!s)return;GL={k,items:[],base,shown:0};
+    const u=s.ng?"/api/nougen?t="+s.ng:"/api/keisan?op="+s.ks;
+    Promise.all([fetch(u).then(r=>r.json()),s.ng?ngLoad().then(()=>window.NG&&NG.ready()):Promise.resolve()]).then(([j])=>{if(st.ser!==k)return;GL.items=(j&&j.items)||[];
+      const h=document.querySelector(".serhd small");if(h)h.textContent="（全"+(base+GL.items.length)+"枚"+(GL.items.length?"・うち"+GL.items.length+"枚はみんなが作ったもの":"")+"）";
+      if(GL.items.length&&base)document.getElementById("sergrid").insertAdjacentHTML("beforeend",`<div class="gsep" style="grid-column:1/-1;margin:14px 0 2px;padding:10px 14px;background:var(--bg2,#f7f3ee);border-radius:10px;font-size:15px;line-height:1.7"><b>ここから下は、みんなが作った${esc(k)}</b><br>このサイトの「つくる」で作られて、保存・印刷されたプリントです。古い順に、その${base+1}から並んでいます。</div>`);
+      gMore();}).catch(()=>{});}
+  // 拡大して見る（問題・答えの切りかえ、保存・印刷）
+  function gView(i){const it=GL.items[i];if(!it)return;const na=gNoAns(it);let ans=false;
+    const ov=document.createElement("div");ov.className="gview";ov.innerHTML=`<div class="gvb"><div class="gvh"><b>${esc(gTitle(i))}</b><button class="btn g" data-gx aria-label="閉じる">✕</button></div>${na?"":`<div class="seg" role="group" style="margin:6px 0 10px"><button data-ga="0" aria-pressed="true">問題</button><button data-ga="1" aria-pressed="false">答え</button></div>`}<div class="gvc"><canvas></canvas></div><div class="acts" style="margin-top:12px"><button class="btn p" data-gsave="${i}">${ico("down",17)}${na?"保存する":"問題と答えを保存"}</button>${RK.PT?`<button class="btn" data-gprint="${i}">${ico("print",17)}直接印刷する</button>`:""}</div></div>`;
+    document.body.appendChild(ov);const cv=ov.querySelector("canvas");const dr=()=>gDraw(cv,GL.k,it,.9,ans).catch(()=>{});dr();
+    ov.addEventListener("click",e=>{const t=e.target;if(t===ov||t.closest("[data-gx]")){ov.remove();return;}const a=t.closest("[data-ga]");if(a){ans=a.dataset.ga==="1";ov.querySelectorAll("[data-ga]").forEach(b=>b.setAttribute("aria-pressed",String(b===a)));dr();return;}
+      const sv=t.closest("[data-gsave]");if(sv){gSave(i,false);return;}const pr=t.closest("[data-gprint]");if(pr)gSave(i,true);});}
+  function gSave(i,print){const it=GL.items[i];if(!it)return;const o=gObj(GL.k,it),name=gTitle(i);
+    const w=print?window.open("","_blank"):null;if(w)w.document.write('<p style="font:16px sans-serif;padding:24px">印刷用のPDFを作成しています…</p>');
+    const mk=o.ng?ngLoad().then(()=>NG.pdf({t:o.t,lv:o.lv,o:o.o,seed:o.seed})):kd().then(()=>RKK.pdf({title:o.title,ct:o.ct,qs:o.qs}));
+    mk.then(d=>{if(print){d.autoPrint();const u=d.output("bloburl");if(w)w.location.href=u;else location.href=u;}else{d.save(name+".pdf");RK.toast&&RK.toast(gNoAns(it)?"PDFで保存しました":"問題と答えをPDFで保存しました");}
+      try{if(o.ng)RK.logSave("gen:ng:"+o.t+":"+o.lv+":"+(o.o||"-"),print?"print":"gen",{sd:String(o.seed),lp:"ser"});else RK.logSave("gen:ks:"+o.op+":"+o.lv+":"+o.ct,print?"print":"gen",{lp:"ser"});}catch(e){}})
+    .catch(()=>{if(w)w.close();RK.toast&&RK.toast("PDFを作れませんでした。時間をおいて試してください");});}
   function makeSrc(m){const h=/^m-/.test(m);m=m.replace(/^m-/,"");const u=m==="keisan"?"/keisan.html?embed=1":m==="mk"?"/keisan.html?embed=1&op=mk":"/noutore-gen.html?embed=1"+(m&&m!=="1"?"&t="+encodeURIComponent(m):"");return u+(h?"#minna":"");}
   function setMake(m,silent){st.make=m||"";st.ser="";try{const u=new URL(location.href);if(st.make)u.searchParams.set("make",st.make);else u.searchParams.delete("make");u.searchParams.delete("ser");history.pushState({make:st.make},"",u);}catch(e){}if(!silent){render();const f=main.querySelector(".fl");if(f&&st.make){const hd=document.querySelector(".hd");scrollTo({top:f.getBoundingClientRect().top+scrollY-(hd?hd.offsetHeight:0)-12});}}}
   function renderMake(){
@@ -154,10 +214,10 @@
     if(e.data.rkToast&&RK.toast)RK.toast(e.data.rkToast);});
   function renderSer(){
     let g=serSort(filtered().filter(n=>serKey(n)===st.ser));if(!NSER[st.ser]){const nw=g.filter(n=>RK.isNew&&RK.isNew(n)).sort((a,b)=>String(b.date||b.added||"").localeCompare(String(a.date||a.added||""))||serNo(b)-serNo(a));g=nw.concat(g.filter(n=>!nw.includes(n)));}
-    if(!g.length){st.ser="";return render0();}
+    if(!g.length&&!GSER[st.ser]){st.ser="";return render0();}
     const ns=NSER[st.ser];
     const cd=n=>{const c=card(n);if(!ns||!n.desc)return c;const i=c.lastIndexOf("</article>");return c.slice(0,i)+`<div class="gdesc" style="margin:4px 14px 14px;padding:10px 12px;background:var(--bg2,#f7f3ee);border-radius:10px;font-size:15px;line-height:1.7"><b style="display:block;font-size:14px;color:var(--sub,#6b6b6b)">${/日本地図/.test(n.title)?"使い方":"描かれているもの"}</b>${esc(n.desc)}</div>`+c.slice(i);};
-    main.innerHTML=(ns?`<div style="height:24px"></div>`:head())+`<div class="serhd"><button class="btn g" data-serback>← ${K==="nurie"?"塗り絵":"脳トレ"}一覧にもどる</button><h2>${esc(st.ser)}<small>（全${g.length}枚）</small></h2></div>${ns?`<div class="wabout"><h3>${esc(st.ser)}とは？</h3><p>${[].concat(ns.intro).map(esc).join("<br>")}</p>${ns.uses?`<ul style="margin:10px 0 0 1.4em;line-height:1.9">${ns.uses.map(u=>`<li>${esc(u)}</li>`).join("")}</ul>`:""}${ns.tail?`<p style="margin-top:8px">${esc(ns.tail)}</p>`:""}</div>`:""}${ns?prefNav(g):""}<div class="grid" id="sergrid" style="margin-top:20px">${genCard(st.ser)}${(ns?prefFilter(g):g).map(cd).join("")}</div>`;fillMinna(st.ser);
+    main.innerHTML=(ns?`<div style="height:24px"></div>`:head())+`<div class="serhd"><button class="btn g" data-serback>← ${K==="nurie"?"塗り絵":"脳トレ"}一覧にもどる</button><h2>${esc(st.ser)}<small>（全${g.length}枚）</small></h2></div>${ns?`<div class="wabout"><h3>${esc(st.ser)}とは？</h3><p>${[].concat(ns.intro).map(esc).join("<br>")}</p>${ns.uses?`<ul style="margin:10px 0 0 1.4em;line-height:1.9">${ns.uses.map(u=>`<li>${esc(u)}</li>`).join("")}</ul>`:""}${ns.tail?`<p style="margin-top:8px">${esc(ns.tail)}</p>`:""}</div>`:""}${ns?prefNav(g):""}<div class="grid" id="sergrid" style="margin-top:20px">${genCard(st.ser).split('<article class="card wk v ser" id="mncard"')[0]}${(ns?prefFilter(g):g).map(cd).join("")}</div>`;if(GSER[st.ser])fillGen(st.ser,g.length);else fillMinna(st.ser);
   }
   const REGIONS=[["北海道・東北",0,7],["関東",7,14],["中部",14,23],["近畿",23,30],["中国・四国",30,39],["九州・沖縄",39,47]];
   const prefOfN=n=>{const t=String(n.title);if(/日本地図/.test(t))return "";return PREFS.find(p=>t.includes(p))||"";};
@@ -243,7 +303,7 @@
     parts.filter(Boolean).forEach(p=>p.classList.toggle("fhide",!fopen));
   }
   function render(){
-    render0();ftoggle();drawThumbs();
+    render0();ftoggle();drawThumbs();drawGenSerThumbs();
     if(K!=="fav"&&K!=="cal"){
       const btn=main.querySelectorAll(".pg button[data-pg]");if(btn.length){const mx=Math.max(...[...btn].map(b=>+b.dataset.pg).filter(n=>n>0));if(st.page>mx&&mx>0){st.page=mx;return render();}}
       try{const u=new URL(location.href);if(st.page>1)u.searchParams.set("p",st.page);else u.searchParams.delete("p");if(u.href!==location.href)history.replaceState(history.state,"",u);}catch(e){}
@@ -255,12 +315,13 @@
     if(K==="cal")return renderCal();
     if(K==="noutore"&&st.make)return renderMake();
     if((K==="noutore"||K==="nurie")&&st.ser)return renderSer();
-    const a=filtered(),tot=a.length;
-    let units=K==="noutore"?groupSeries(a).sort((x,y)=>(y[0]==="絵の間違い探し")-(x[0]==="絵の間違い探し")):(K==="nurie"&&!st.q)?groupNurie(a):a.map(n=>[null,[n]]);if(K==="nurie")units=units.filter(u=>u[0]&&NSER[u[0]]).concat(units.filter(u=>!(u[0]&&NSER[u[0]])));
+    if(K==="noutore"&&!GC)loadGC().then(()=>{if(K==="noutore"&&!st.ser&&!st.make)render();});
+    const a=filtered(),tot=a.length+(K==="noutore"?genOnlyUnits().length:0);
+    let units=K==="noutore"?genOnlyUnits().concat(groupSeries(a)).sort((x,y)=>(y[0]==="絵の間違い探し")-(x[0]==="絵の間違い探し")):(K==="nurie"&&!st.q)?groupNurie(a):a.map(n=>[null,[n]]);if(K==="nurie")units=units.filter(u=>u[0]&&NSER[u[0]]).concat(units.filter(u=>!(u[0]&&NSER[u[0]])));
     const pages=Math.max(1,Math.ceil(units.length/PER));if(st.page>pages)st.page=pages;
     const pageItems=units.slice((st.page-1)*PER,st.page*PER);
     main.innerHTML=head()+(K==="wall"?`<div class="wabout"><h3>分割塗り絵とは？</h3><p>1枚の大きな絵を、何枚かのA4用紙に分けた塗り絵です。一人1枚ずつ塗って、番号どおりにつなげると、壁一面の大きな作品になります。</p><p>保存・印刷すると、色を相談するための<b>全体図</b>と<b>分けた塗り絵</b>がまとめて出てきます。A4・実際のサイズ（100%）で印刷してください。</p><p><b>推奨人数</b>は、分けた紙の枚数と同じです（一人1枚）。</p><p>印刷すると紙のまわりに白いふちが出ます。<b>白いふちは、のりしろに使うか、切り取るかして</b>貼り合わせてください。</p><p class="wtry">壁紙作りはお試し中のコーナーです。使ってみた感想を、ぜひ<a href="/contact.html?type=壁紙作りの感想">お聞かせください</a>。仕上がった作品の写真も大歓迎です。</p></div>`:"")+filters()+`<div class="bar">${countLine(tot)}<div class="seg" role="group" aria-label="並び順">${(st.sort==="yotei"&&preItems().length)?"":[["new","新着順"],["pop","人気順"],["rand","ランダム"]].map(([v,t])=>`<button data-sort="${v}" aria-pressed="${st.sort===v}">${v==="rand"&&st.sort==="rand"?"もう一度まぜる":t}</button>`).join("")}</div>${(K==="nurie"||K==="noutore")&&preItems().length&&st.sort!=="yotei"?`<button class="prebtn" data-sort="yotei">公開予定<span>${preItems().length}</span></button>`:""}</div>`+
-      (tot?`<div class="grid">${K==="noutore"&&st.page===1&&st.sort!=="yotei"?makeCards():""}${pageItems.map(([k,g])=>(k&&(g.length>1||NSER[k]))?serCard(k,g):card(g[0])).join("")}</div>${pager(units.length,K==="noutore"?"件":"枚")}`:
+      (tot?`<div class="grid">${K==="noutore"&&st.page===1&&st.sort!=="yotei"?makeCards():""}${pageItems.map(([k,g,v])=>v?genSerCard(k):(k&&(g.length>1||NSER[k]||gcN(k)))?serCard(k,g):card(g[0])).join("")}</div>${pager(units.length,K==="noutore"?"件":"枚")}`:
       `<div class="empty"><div class="ic">${ico("search",34)}</div><h3>条件に合う${KIND}は見つかりませんでした</h3><p style="color:var(--sub)">条件を減らすと見つかるかもしれません。</p><div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><button class="btn p" data-reset>条件をリセット</button>${st.q&&st.q.trim()?`<button class="btn o" data-req="${esc(st.q.trim())}" data-reqk="${K==="noutore"?"脳トレ":"塗り絵"}">「${esc(st.q.trim())}」をリクエストする</button>`:""}</div></div>`);
   }
   function renderCal(){
@@ -280,6 +341,10 @@ ${arc.includes(st.month)?`<div class="archrow"><span>過去のカレンダー：
   }
   main.addEventListener("click",async e=>{
     const t=e.target.closest("button,[data-chk]");if(!t)return;
+    if(t.dataset.gview!==undefined){gView(+t.dataset.gview);return;}
+    if(t.dataset.gsave!==undefined){gSave(+t.dataset.gsave,false);return;}
+    if(t.dataset.gprint!==undefined){gSave(+t.dataset.gprint,true);return;}
+    if(t.dataset.gmore!==undefined){gMore();return;}
     if(t.dataset.ser!==undefined){openSer(t.dataset.ser,true);}
     else if(t.dataset.pref!==undefined){st.pref=t.dataset.pref;render();const gr=document.getElementById("sergrid");if(gr){const hd=document.querySelector(".hd");const off=(hd&&getComputedStyle(hd).position==="sticky"?hd.offsetHeight:0)+16;scrollTo({top:gr.getBoundingClientRect().top+scrollY-off,behavior:"smooth"});}}
     else if(t.dataset.serback!==undefined){if(history.state&&history.state.ser)history.back();else openSer("",true);}

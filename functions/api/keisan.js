@@ -75,21 +75,62 @@ const ghHeaders = env => ({
 });
 function b64enc(str) { let bin = ""; new TextEncoder().encode(str).forEach(b => { bin += String.fromCharCode(b); }); return btoa(bin); }
 function b64dec(b64) { const bin = atob(String(b64).replace(/\n/g, "")); const a = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) a[i] = bin.charCodeAt(i); return new TextDecoder().decode(a); }
-async function ghRead(env) {
-  const r = await fetch("https://api.github.com/repos/" + cleanRepo(env.MEMBER_REPO) + "/contents/" + FILE_PATH, { headers: ghHeaders(env) });
-  if (r.status === 404) return { sha: null, items: [] };
-  if (!r.ok) throw new Error("gh_get_" + r.status);
-  const j = await r.json();
-  let items = [];
-  try { items = JSON.parse(b64dec(j.content || "")); } catch (e) {}
-  return { sha: j.sha, items: Array.isArray(items) ? items : [] };
-}
+async function ghRead(env) { return ghReadPath(env, FILE_PATH); }
 function ghWrite(env, sha, items) {
   const body = { message: "計算プリント投稿", content: b64enc(JSON.stringify(items)) };
   if (sha) body.sha = sha;
   return fetch("https://api.github.com/repos/" + cleanRepo(env.MEMBER_REPO) + "/contents/" + FILE_PATH, {
     method: "PUT", headers: Object.assign(ghHeaders(env), { "Content-Type": "application/json" }), body: JSON.stringify(body)
   });
+}
+// ---- 作られたプリントを全部残す（種類ごとのファイル。1MB を超えても読めるように） ----
+const ARCH = "data/keisan/";
+async function ghReadPath(env, path) {
+  const base = "https://api.github.com/repos/" + cleanRepo(env.MEMBER_REPO) + "/contents/" + path;
+  const r = await fetch(base, { headers: ghHeaders(env) });
+  if (r.status === 404) return { sha: null, items: [] };
+  if (!r.ok) throw new Error("gh_get_" + r.status);
+  const j = await r.json();
+  let txt = "";
+  if (j.content && j.encoding === "base64") txt = b64dec(j.content);
+  else {
+    const rr = await fetch(base, { headers: Object.assign(ghHeaders(env), { "Accept": "application/vnd.github.raw" }) });
+    if (!rr.ok) throw new Error("gh_raw_" + rr.status);
+    txt = await rr.text();
+  }
+  let items = [];
+  try { items = JSON.parse(txt); } catch (e) {}
+  return { sha: j.sha, items: Array.isArray(items) ? items : [] };
+}
+function ghWritePath(env, path, sha, items, msg) {
+  const body = { message: msg, content: b64enc(JSON.stringify(items)) };
+  if (sha) body.sha = sha;
+  return fetch("https://api.github.com/repos/" + cleanRepo(env.MEMBER_REPO) + "/contents/" + path, {
+    method: "PUT", headers: Object.assign(ghHeaders(env), { "Content-Type": "application/json" }), body: JSON.stringify(body)
+  });
+}
+const SAME = rec => x => x.qs && x.qs.join("|") === rec.qs.join("|");
+async function archive(env, k, rec) {
+  for (let i = 0; i < 4; i++) {
+    try {
+      const cur = await ghReadPath(env, ARCH + k + ".json");
+      if (cur.items.some(x => x.id === rec.id)) return true;
+      if (cur.items.some(SAME(rec))) return "dup";
+      cur.items.push(rec);
+      const r = await ghWritePath(env, ARCH + k + ".json", cur.sha, cur.items, "脳トレ投稿（全部残す）");
+      if (r.ok) return true;
+      if (r.status !== 409 && r.status !== 422) return false;
+    } catch (e) { return false; }
+  }
+  return false;
+}
+// 読み出しは少しのあいだ覚えておく（GitHub への問い合わせを減らす）
+async function cached(request, sec, make) {
+  const c = typeof caches !== "undefined" ? caches.default : null, k = new Request(request.url, { method: "GET" });
+  if (c) { const hit = await c.match(k); if (hit) return hit; }
+  const res = await make();
+  if (c && res.status === 200) { const cp = new Response(res.body, res); cp.headers.set("Cache-Control", "public, max-age=" + sec); await c.put(k, cp.clone()); return cp; }
+  return res;
 }
 const json = (obj, status, cache) => new Response(JSON.stringify(obj), {
   status: status || 200,
@@ -100,6 +141,19 @@ const pub = it => ({ id: it.id, t: it.t, op: it.op, lv: it.lv, ct: it.ct, ti: it
 export async function onRequest({ request, env }) {
   if (!env || !env.GITHUB_TOKEN || !env.MEMBER_REPO) return json({ ok: false, error: "config" }, 500);
   if (request.method === "GET") {
+    const u = new URL(request.url), qo = u.searchParams.get("op");
+    // 種類ごとに、作られたプリントを全部（古い順）
+    if (qo) {
+      if (!LV[qo]) return json({ ok: false, items: [] }, 400);
+      return cached(request, 60, async () => { try { return json({ ok: true, items: (await ghReadPath(env, ARCH + qo + ".json")).items.map(pub) }, 200); } catch (e) { return json({ ok: false, items: [] }, 500); } });
+    }
+    if (u.searchParams.get("counts")) {
+      return cached(request, 300, async () => {
+        const out = {};
+        await Promise.all(Object.keys(LV).map(async o => { try { const a = (await ghReadPath(env, ARCH + o + ".json")).items; out[o] = { n: a.length, last: a.length ? pub(a[a.length - 1]) : null }; } catch (e) {} }));
+        return json({ ok: true, counts: out }, 200);
+      });
+    }
     try {
       const items = (await ghRead(env)).items.slice().reverse().map(pub);
       return json({ ok: true, items }, 200, "public, max-age=60");
@@ -124,7 +178,9 @@ export async function onRequest({ request, env }) {
       const key = qs.join("|");
       if (cur.items.some(x => x.qs && x.qs.join("|") === key)) return json({ ok: true, added: false });
       if (did !== "unknown" && cur.items.some(x => x.d === did && now - Date.parse(x.t) < GAP_MS)) return json({ ok: true, added: false });
-      cur.items.push({ id: now.toString(36) + Math.random().toString(36).slice(2, 5), t: new Date(now).toISOString(), op, lv, ct, ti: title(op, lv), qs, d: did });
+      const rec = { id: now.toString(36) + Math.random().toString(36).slice(2, 5), t: new Date(now).toISOString(), op, lv, ct, ti: title(op, lv), qs, d: did };
+      if (!i) { const ar = await archive(env, op, rec); if (ar === "dup") return json({ ok: true, added: false }); }
+      cur.items.push(rec);
       const grp = x => x.op === "mk" ? "mk" : "calc";
       const g0 = grp({ op });
       const same = cur.items.filter(x => grp(x) === g0);
