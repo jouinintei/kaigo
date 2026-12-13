@@ -414,13 +414,14 @@
   function genCal(lv, R) {
     var out = [], seen = {}, g = 0, kinds = lv === "1" ? ["wa", "wa", "wb"] : lv === "2" ? ["wa", "wb", "da", "m1"] : ["wa", "da", "db", "m1", "wk"];
     while (out.length < 8 && g++ < 500) {
-      var k = kinds[out.length % kinds.length], w = R.int(0, 6), q, a, M = R.int(1, 12), D, n, r;
+      var k = kinds[out.length % kinds.length], w = R.int(0, 6), q, a, M = R.int(1, 12), D, n, r = null;
       if (k === "wa") { n = lv === "1" ? R.int(1, 6) : R.int(2, 20); q = "今日は" + WD[w] + "曜日。" + n + "日後は何曜日？"; a = WD[(w + n) % 7] + "曜日"; }
       else if (k === "wb") { n = lv === "1" ? R.int(1, 6) : R.int(2, 15); q = "今日は" + WD[w] + "曜日。" + n + "日前は何曜日？"; a = WD[((w - n) % 7 + 7) % 7] + "曜日"; }
       else if (k === "da") { D = R.int(1, ML[M - 1]); n = lv === "2" ? R.int(2, 10) : R.int(5, 25); r = addDays(M, D, n); if (lv === "2" && r[0] !== M) continue; q = M + "月" + D + "日の " + n + "日後は 何月何日？"; a = r[0] + "月" + r[1] + "日"; }
       else if (k === "db") { D = R.int(1, ML[M - 1]); n = R.int(3, 20); r = addDays(M, D, -n); q = M + "月" + D + "日の " + n + "日前は 何月何日？"; a = r[0] + "月" + r[1] + "日"; }
       else if (k === "m1") { D = R.int(5, ML[M - 1]); q = M + "月1日が" + WD[w] + "曜日。" + M + "月" + D + "日は何曜日？"; a = WD[(w + D - 1) % 7] + "曜日"; }
       else { D = R.int(1, ML[M - 1]); n = R.int(1, 3); r = addDays(M, D, n * 7); q = "今日は" + M + "月" + D + "日。" + n + "週間後は 何月何日？"; a = r[0] + "月" + r[1] + "日"; }
+      if (r && r[0] !== M && (M === 2 || r[0] === 2)) continue;
       if (seen[q]) continue; seen[q] = 1; out.push({ q: q, a: a });
     }
     return { r: out };

@@ -2624,7 +2624,7 @@ window.NURIE_LIST = [
   { kind: "脳トレ", season: "通年", genre: "言葉遊び", title: "3文字しりとり その37", file: "shiritori_3moji37.png", answer: "shiritori_3moji37_ans.png", added: "2026-12", date: "2026-12-13", open: "2026-12-13", v: "1797168836294" },
   { kind: "脳トレ", season: "通年", genre: "言葉遊び", title: "3文字しりとり その38", file: "shiritori_3moji38.png", answer: "shiritori_3moji38_ans.png", added: "2026-12", date: "2026-12-13", open: "2026-12-13", v: "1797168836294" },
   { kind: "脳トレ", season: "通年", genre: "言葉遊び", title: "3文字しりとり その39", file: "shiritori_3moji39.png", answer: "shiritori_3moji39_ans.png", added: "2026-12", date: "2026-12-13", open: "2026-12-13", v: "1797168836294" },
-  { kind: "脳トレ", season: "通年", genre: "言葉遊び", title: "3文字しりとり その40", file: "shiritori_3moji40.png", answer: "shiritori_3moji40_ans.png", added: "2026-12", date: "2026-12-13", open: "2026-12-13", v: "1797168836294" },
+  { kind: "脳トレ", season: "通年", genre: "言葉遊び", title: "3文字しりとり その40", file: "shiritori_3moji40.png", answer: "shiritori_3moji40_ans.png", added: "2026-12", date: "2026-12-13", open: "2026-12-13", v: "1797170629620" },
   { kind: "脳トレ", season: "通年", genre: "言葉遊び", title: "3文字しりとり その41", file: "shiritori_3moji41.png", answer: "shiritori_3moji41_ans.png", added: "2026-12", date: "2026-12-13", open: "2026-12-13", v: "1797168836294" },
   { kind: "脳トレ", season: "通年", genre: "言葉遊び", title: "3文字しりとり その42", file: "shiritori_3moji42.png", answer: "shiritori_3moji42_ans.png", added: "2026-12", date: "2026-12-13", open: "2026-12-13", v: "1797168836294" },
   { kind: "脳トレ", season: "通年", genre: "言葉遊び", title: "3文字しりとり その43", file: "shiritori_3moji43.png", answer: "shiritori_3moji43_ans.png", added: "2026-12", date: "2026-12-13", open: "2026-12-13", v: "1797168836294" },
