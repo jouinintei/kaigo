@@ -47,12 +47,16 @@ function ghWritePath(env, path, sha, items, msg) {
   });
 }
 const SAME = rec => x => x.t === rec.t && x.lv === rec.lv && (x.o || "") === (rec.o || "") && x.s === rec.s;
+const DAY_MAX = 10;
 async function archive(env, k, rec) {
   for (let i = 0; i < 4; i++) {
     try {
       const cur = await ghReadPath(env, ARCH + k + ".json");
       if (cur.items.some(x => x.id === rec.id)) return true;
       if (cur.items.some(SAME(rec))) return "dup";
+      // 1日（日本時間）に残すのは、種類ごとに{DAY_MAX}枚まで
+      const jd = v => new Date(new Date(v).getTime() + 9 * 3600e3).toISOString().slice(0, 10), today = jd(rec.t2);
+      if (cur.items.filter(x => { try { return jd(x.t2) === today; } catch (e) { return false; } }).length >= DAY_MAX) return "cap";
       cur.items.push(rec);
       const r = await ghWritePath(env, ARCH + k + ".json", cur.sha, cur.items, "脳トレ投稿（全部残す）");
       if (r.ok) return true;
