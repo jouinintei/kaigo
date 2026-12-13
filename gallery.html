@@ -73,8 +73,9 @@
 <main class="wrap" id="main"></main>
 <div id="ft"></div>
 <script src="/data.js"></script>
+<script src="/gen/count.js"></script>
 <script src="/notice.js?v=2"></script>
-<script src="/rk.js?v=1797100001"></script>
+<script src="/rk.js?v=1797100002"></script>
 <script src="/hame.js?v=8"></script>
 <script>
 (function(){
@@ -83,7 +84,7 @@
   const K=qs.get("k")||({noutore:"noutore",calendar:"cal",wall:"wall",fav:"fav"})[qs.get("page")]||"nurie";
   window.RK_SRC=window.RK_PAGE=({nurie:"list",noutore:"noutore",cal:"calendar",wall:"wall",fav:"fav"})[K];
   const KIND={nurie:"塗り絵",noutore:"脳トレ",cal:"カレンダー",wall:"壁紙作り"}[K];
-  (()=>{const cnt=k=>RK.LIST.filter(n=>RK.kindOf(n)===k).length;
+  (()=>{const cnt=k=>RK.LIST.filter(n=>RK.kindOf(n)===k).length+(k==="脳トレ"?RK.genTotal(window.RK_GC||{ng:{},ks:{}}):0);
     const M={nurie:[`塗り絵を探す（${cnt("塗り絵")}枚）｜高齢者向け 無料の塗り絵一覧｜介護のレクプリ`,`高齢者向けの無料塗り絵${cnt("塗り絵")}枚。季節・ジャンル・難しさで絞り込んで、A4サイズでそのまま印刷できます。色見本つき。`,"gallery.html"],
       noutore:[`高齢者向け 無料の脳トレプリント一覧（${cnt("脳トレ")}枚）｜答えつき・A4印刷｜介護のレクプリ`,`漢字・計算・言葉遊び・クイズなど、高齢者向けの無料脳トレプリント${cnt("脳トレ")}枚。すべて答えつきで、A4でそのまま印刷できます。`,"gallery.html?page=noutore"],
       cal:[`塗って飾れる 無料の月間カレンダー（${cnt("カレンダー")}種類）｜高齢者向け｜介護のレクプリ`,`塗り絵になった月間カレンダーを無料で配布しています。毎月の行事に合わせた絵柄を、A4でそのまま印刷できます。`,"gallery.html?page=calendar"],
@@ -156,7 +157,7 @@
     "点図形":{ng:"tenzu",only:1,genre:"クイズ"},"迷路":{ng:"meiro",only:1,genre:"クイズ"},"ミニ数独":{ng:"sudoku",only:1,genre:"計算"},"足した数さがし":{ng:"juu",only:1,genre:"計算"},"違う文字さがし":{ng:"chigau",only:1,genre:"クイズ"},"ことば作り":{ng:"kotoba",only:1,genre:"言葉遊び"},
     "たし算":{ks:"a",only:1,genre:"計算"},"ひき算":{ks:"s",only:1,genre:"計算"},"かけ算":{ks:"m",only:1,genre:"計算"},"わり算":{ks:"d",only:1,genre:"計算"}};
   Object.keys(GSER).forEach(k=>{const s=GSER[k];if(GEN[k])return;GEN[k]=s.ng?{ng:s.ng,t:k+"をつくる",m:"みんなが作った"+k}:{g:s.ks==="mk"?"mk":"calc",op:s.ks,th:"/keisan-thumb.jpg",t:"計算プリントをつくる",m:"みんなが作った"+k};});
-  let GC=null,gcP=null;
+  let GC=window.RK_GC||{ng:{},ks:{}},gcP=null;
   const loadGC=()=>gcP||(gcP=RK.genCount().then(v=>{GC=v;}).catch(()=>{GC={ng:{},ks:{}};}));
   // 一覧の枚数に足す、みんなが作った枚数（いまの絞り込みに合うシリーズの分）
   function genSum(a){if(!GC||st.sort==="yotei"||st.diff||st.unused||st.req||st.pick)return 0;const ks=new Set(a.map(serKey));let n=0;
@@ -205,8 +206,8 @@
     gMore();}
   function fillGen(k,base){const s=GSER[k];if(!s)return;if(GL.k===k&&GL.ok&&GL.base===base){const h=document.querySelector(".serhd small");if(h)h.textContent="（全"+(base+GL.items.length)+"枚"+(GL.items.length?"・うち"+GL.items.length+"枚はみんなが作ったもの":"")+"）";showGen();return;}
     GL={k,items:[],base,shown:0,view:[],ok:false};
-    const u=s.ng?"/api/nougen?t="+s.ng:"/api/keisan?op="+s.ks;
-    Promise.all([fetch(u).then(r=>r.json()),s.ng?ngLoad().then(()=>window.NG&&NG.ready()):Promise.resolve()]).then(([j])=>{if(st.ser!==k)return;GL.items=(j&&j.items)||[];GL.ok=true;
+    const u=s.ng?"/gen/nougen/"+s.ng+".json":"/gen/keisan/"+s.ks+".json";
+    Promise.all([fetch(u).then(r=>r.ok?r.json():{items:[]}),s.ng?ngLoad().then(()=>window.NG&&NG.ready()):Promise.resolve()]).then(([j])=>{if(st.ser!==k)return;GL.items=(j&&j.items)||[];GL.ok=true;
       const h=document.querySelector(".serhd small");if(h)h.textContent="（全"+(base+GL.items.length)+"枚"+(GL.items.length?"・うち"+GL.items.length+"枚はみんなが作ったもの":"")+"）";
       showGen();}).catch(()=>{});}
   // 拡大して見る（問題・答えの切りかえ、保存・印刷）

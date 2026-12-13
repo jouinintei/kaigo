@@ -47,16 +47,19 @@ function ghWritePath(env, path, sha, items, msg) {
   });
 }
 const SAME = rec => x => x.t === rec.t && x.lv === rec.lv && (x.o || "") === (rec.o || "") && x.s === rec.s;
-const DAY_MAX = 10;
+// ここは「その日の候補」置き場。夜中の集計（.github/scripts/gen_daily.py）が1日10枚まで選んでサイトに載せる
+const DAY_MAX = 60, KEEP_DAYS = 4;
 async function archive(env, k, rec) {
   for (let i = 0; i < 4; i++) {
     try {
       const cur = await ghReadPath(env, ARCH + k + ".json");
       if (cur.items.some(x => x.id === rec.id)) return true;
       if (cur.items.some(SAME(rec))) return "dup";
-      // 1日（日本時間）に残すのは、種類ごとに{DAY_MAX}枚まで
-      const jd = v => new Date(new Date(v).getTime() + 9 * 3600e3).toISOString().slice(0, 10), today = jd(rec.t2);
-      if (cur.items.filter(x => { try { return jd(x.t2) === today; } catch (e) { return false; } }).length >= DAY_MAX) return "cap";
+      // 候補は種類ごとに1日{DAY_MAX}件まで、{KEEP_DAYS}日より前のものは消す
+      const jd = v => { try { return new Date(new Date(v).getTime() + 9 * 3600e3).toISOString().slice(0, 10); } catch (e) { return ""; } }, today = jd(rec.t2);
+      const cut = jd(Date.parse(rec.t2) - (KEEP_DAYS - 1) * 864e5);
+      cur.items = cur.items.filter(x => jd(x.t2) >= cut);
+      if (cur.items.filter(x => jd(x.t2) === today).length >= DAY_MAX) return "cap";
       cur.items.push(rec);
       const r = await ghWritePath(env, ARCH + k + ".json", cur.sha, cur.items, "脳トレ投稿（全部残す）");
       if (r.ok) return true;

@@ -134,9 +134,9 @@ ${cur === "" ? "" : `<a class="favbtn" href="${ROOT}contact.html">${ico("mail", 
   }
   function tabs(cur) {
     const t = [["塗り絵", "nurie", "pen", "COLORING"], ["脳トレ", "noutore", "brain", "BRAIN"], ["カレンダー", "cal", "cal", "CALENDAR"], ["お気に入り", "fav", "star", "FAVORITE"]];
-    const cnt = k => k === "fav" ? favs().length : LIST.filter(n => kindOf(n) === { nurie: "塗り絵", noutore: "脳トレ", cal: "カレンダー", wall: "壁紙作り" }[k]).length;
+    const cnt = k => k === "fav" ? favs().length : LIST.filter(n => kindOf(n) === { nurie: "塗り絵", noutore: "脳トレ", cal: "カレンダー", wall: "壁紙作り" }[k]).length + (k === "noutore" ? genTotal(GCV()) : 0);
     const v = new URLSearchParams(location.search).get("tab") || "bc";
-    return `<nav class="tabs tabs-${v}" aria-label="素材の種類"><div class="wrap">${t.map(([n, k, i, en]) => `<a href="${L(k)}${!PROD && v !== "bc" ? "&tab=" + v : ""}"${cur === k ? ' aria-current="page"' : ""}><span class="ti">${ico(i, 22)}</span><span class="tl"><span class="en">${en}</span><span class="jp">${n}</span></span><span class="tc"${k === "fav" ? " data-favtab" : k === "noutore" ? ` data-ntab="${cnt(k)}"` : ""}>${cnt(k)}</span></a>`).join("")}</div></nav>`;
+    return `<nav class="tabs tabs-${v}" aria-label="素材の種類"><div class="wrap">${t.map(([n, k, i, en]) => `<a href="${L(k)}${!PROD && v !== "bc" ? "&tab=" + v : ""}"${cur === k ? ' aria-current="page"' : ""}><span class="ti">${ico(i, 22)}</span><span class="tl"><span class="en">${en}</span><span class="jp">${n}</span></span><span class="tc"${k === "fav" ? " data-favtab" :""}>${cnt(k)}</span></a>`).join("")}</div></nav>`;
   }
   function footer(cur) {
     const b = [["塗り絵", "nurie", "pen"], ["脳トレ", "noutore", "brain"], ["カレンダー", "cal", "cal"], ["お気に入り", "fav", "star"]];
@@ -666,16 +666,10 @@ ${hasReq ? `<a class="rqlink" href="${L(b.kind === "脳トレ" ? "noutore" : "nu
     };
     if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", () => setTimeout(show, 0)); else setTimeout(show, 0);
   })();
-  // みんなが作ったプリントの枚数（10分だけ端末に覚えておく）
-  let gcP = null;
-  function genCount() {
-    if (gcP) return gcP;
-    try { const c = JSON.parse(localStorage.getItem("rk_gc") || "null"); if (c && Date.now() - c.at < 6e5) return (gcP = Promise.resolve(c.v)); } catch (e) {}
-    return (gcP = Promise.all(["/api/nougen?counts=1", "/api/keisan?counts=1"].map(u => fetch(u).then(r => r.json()).catch(() => ({}))))
-      .then(([a, b]) => { const v = { ng: (a && a.counts) || {}, ks: (b && b.counts) || {} }; try { localStorage.setItem("rk_gc", JSON.stringify({ at: Date.now(), v })); } catch (e) {} return v; }));
-  }
+  // みんなが作ったプリントの枚数（/gen/count.js。毎晩まとめて書きかわる）
+  const GCV = () => window.RK_GC || { ng: {}, ks: {} };
+  const genCount = () => Promise.resolve(GCV());
   const genTotal = v => [v.ng, v.ks].reduce((s, m) => s + Object.values(m || {}).reduce((t, x) => t + ((x && x.n) || 0), 0), 0);
-  function fillGenTab() { const es = document.querySelectorAll("[data-ntab]"); if (!es.length) return; genCount().then(v => { const n = genTotal(v); es.forEach(e => { e.textContent = (+e.dataset.ntab) + n; }); }).catch(() => {}); }
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", () => setTimeout(fillGenTab, 0)); else setTimeout(fillGenTab, 0);
+  const fillGenTab = () => {};
   window.RK = { genCount, genTotal, fillGenTab, SUBS, subHit, ALL, PRE, isPre, openLabel, logSave, flushLogs, markUsed, markPrinted, refreshCard, loadPdf, PT, resetHist, isUsed, sthumb, srcs, LIST, kindOf, card, skeleton, header, tabs, footer, ico, esc, thumb, full, isFav, favs, save, toast, updFavCount, openReq, seasonNow, isNew, metaOf, openMd };
 })();

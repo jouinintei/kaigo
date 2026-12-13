@@ -1,0 +1,44 @@
+name: つくるで作られたプリントを1日ぶんまとめて載せる
+
+on:
+  schedule:
+    - cron: "15 15 * * *"   # 毎日 0:15（日本時間）。前の日の分から、種類ごとに最大10枚をシリーズに足す
+    # GitHub の予約実行は遅れたり飛ばされたりするので、念のため何度か走らせる（済んだ日は何もしない）
+    - cron: "40 16 * * *"
+    - cron: "10 19 * * *"
+    - cron: "10 22 * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: gen-daily
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+  actions: write
+
+jobs:
+  gen:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            /*
+            !/images/
+          sparse-checkout-cone-mode: false
+      - name: Collect
+        run: python3 .github/scripts/gen_daily.py
+      - name: Commit
+        run: |
+          if [ -s gen_changed.txt ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+            git add -A gen
+            if ! git diff --cached --quiet; then
+              git commit -m "つくるで作られたプリントを1日ぶんシリーズに追加"
+              for i in 1 2 3; do git pull -q --rebase origin main && git push -q origin HEAD:main && break; sleep 5; done
+              # ボットの push ではサイトの公開（Pages deploy）が動かないので、ここで呼ぶ
+              GH_TOKEN=${{ github.token }} gh workflow run pages-deploy.yml --ref main -R ${{ github.repository }} || echo "::warning::deploy dispatch failed"
+            fi
+          fi
