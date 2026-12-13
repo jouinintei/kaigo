@@ -579,7 +579,7 @@
   function pdf(o) {
     return ready().then(loadPdf).then(function (P) {
       var d = new P({ orientation: "p", unit: "mm", format: "a4" }), data = make(o.t, o.lv, o.seed, o.o);
-      (type(o.t).noAns ? [false] : [false, true]).forEach(function (a, i) { var c = document.createElement("canvas"); draw(c, { t: o.t, lv: o.lv, seed: o.seed, o: o.o, data: data, ans: a }); if (i) d.addPage("a4", "p"); d.addImage(c.toDataURL("image/jpeg", .92), "JPEG", 0, 0, 210, 297); });
+      (type(o.t).noAns ? [false] : o.mode === "q" ? [false] : o.mode === "a" ? [true] : [false, true]).forEach(function (a, i) { var c = document.createElement("canvas"); draw(c, { t: o.t, lv: o.lv, seed: o.seed, o: o.o, data: data, ans: a }); if (i) d.addPage("a4", "p"); d.addImage(c.toDataURL("image/jpeg", .92), "JPEG", 0, 0, 210, 297); });
       return d;
     });
   }

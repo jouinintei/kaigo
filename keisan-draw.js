@@ -82,7 +82,7 @@
   function pdf(o) {
     return ready().then(loadPdf).then(function (P) {
       var d = new P({ orientation: "p", unit: "mm", format: "a4" });
-      [false, true].forEach(function (a, i) { var c = document.createElement("canvas"); draw(c, { title: o.title, ct: o.ct, qs: o.qs, ans: a }); if (i) d.addPage("a4", "p"); d.addImage(c.toDataURL("image/jpeg", .92), "JPEG", 0, 0, 210, 297); });
+      (o.mode === "q" ? [false] : o.mode === "a" ? [true] : [false, true]).forEach(function (a, i) { var c = document.createElement("canvas"); draw(c, { title: o.title, ct: o.ct, qs: o.qs, ans: a }); if (i) d.addPage("a4", "p"); d.addImage(c.toDataURL("image/jpeg", .92), "JPEG", 0, 0, 210, 297); });
       return d;
     });
   }

@@ -144,9 +144,9 @@
 <div class="tt"><b>脳トレをつくる</b><span>点図形・迷路・ミニ数独など13種類</span></div><div class="acts one"><a class="btn p" href="${u1}">問題をつくる →</a></div></article>
 <article class="card wk v gencard"><div style="position:relative"><a class="ph" style="cursor:pointer" href="${u2}" aria-label="計算プリントをつくる"><img loading="lazy" decoding="async" alt="" src="/keisan-thumb.jpg"></a><span class="new">NEW</span></div>
 <div class="tt"><b>計算プリントをつくる</b><span>たし算〜わり算・虫食い算</span></div><div class="acts one"><a class="btn p" href="${u2}">問題をつくる →</a></div></article>`;}
-  let ngP=null;const ngLoad=()=>ngP||(ngP=new Promise(r=>{if(window.NG)return r();const s=document.createElement("script");s.src="/nougen.js?v=9";s.onload=()=>r();s.onerror=()=>r();document.head.appendChild(s);}));
+  let ngP=null;const ngLoad=()=>ngP||(ngP=new Promise(r=>{if(window.NG)return r();const s=document.createElement("script");s.src="/nougen.js?v=10";s.onload=()=>r();s.onerror=()=>r();document.head.appendChild(s);}));
   function drawThumbs(){const cs=document.querySelectorAll("canvas.gthumb");if(!cs.length)return;ngLoad().then(()=>window.NG&&NG.ready()).then(()=>{cs.forEach(c=>{try{NG.draw(c,{t:c.dataset.ngt,lv:"1",seed:20261206,ans:false,scale:.3});}catch(e){}});});}
-  let kdP=null;const kd=()=>kdP||(kdP=new Promise(r=>{if(window.RKK)return r();const s=document.createElement("script");s.src="/keisan-draw.js?v=2";s.onload=()=>r();s.onerror=()=>r();document.head.appendChild(s);}));
+  let kdP=null;const kd=()=>kdP||(kdP=new Promise(r=>{if(window.RKK)return r();const s=document.createElement("script");s.src="/keisan-draw.js?v=3";s.onload=()=>r();s.onerror=()=>r();document.head.appendChild(s);}));
   function fillMinna(k){const G=GEN[k];if(!G)return;drawThumbs();const api=G.ng?"/api/nougen":"/api/keisan";fetch(api).then(r=>r.json()).then(j=>{const it=((j&&j.items)||[]).filter(x=>G.ng?x.t===G.ng:(x.op==="mk"?"mk":"calc")===G.g);const c=document.getElementById("mncard");if(!c||!it.length)return;document.getElementById("mnct").textContent="全"+it.length+"枚";document.getElementById("mnbtn").textContent=it.length+"枚を見る →";c.style.display="";
     if(G.ng)return ngLoad().then(()=>window.NG&&NG.ready()).then(()=>{const cv=document.getElementById("mncv");if(cv&&window.NG)NG.draw(cv,{t:it[0].t,lv:it[0].lv,o:it[0].o||"",seed:it[0].s,ans:false,scale:.3});});
     return kd().then(()=>window.RKK&&RKK.ready()).then(()=>{const cv=document.getElementById("mncv");if(cv&&window.RKK)RKK.draw(cv,{title:it[0].ti,ct:it[0].ct,qs:it[0].qs,ans:false,scale:.3});});}).catch(()=>{});}
@@ -177,7 +177,7 @@
   const gNoAns=it=>GSER[GL.k].ng&&window.NG&&NG.type(it.t)&&NG.type(it.t).noAns;
   function gCard(i){const it=GL.items[i],ti=gTitle(i),na=gNoAns(it);
     return `<article class="card wk v gcd"><div style="position:relative"><button class="ph" data-gview="${i}" aria-label="${esc(ti)}を拡大" style="display:flex;align-items:center;justify-content:center;aspect-ratio:1.414;background:#fff"><canvas class="gcv" data-gi="${i}" style="height:100%;width:auto;max-width:100%;display:block"></canvas></button><span class="mtag">みんなが作った</span></div>
-<div class="tt"><b>${esc(ti)}</b><span>${esc(gSub(it))}</span></div><div class="acts one"><button class="btn p" data-gsave="${i}">${ico("down",17)}${na?"保存する":"問題と答えを保存"}</button></div>${RK.PT?`<button class="btn ptb" data-gprint="${i}">${ico("print",17)}直接印刷する</button>`:""}</article>`;}
+<div class="tt"><b>${esc(ti)}</b><span>${esc(gSub(it))}</span></div><div class="acts${na?" one":""}"><button class="btn p" data-gsave="${i}">${ico("down",17)}${na?"保存する":"問題と答えを保存"}</button>${na?"":`<button class="btn o" data-gans="${i}">答えを見る</button>`}</div>${RK.PT?`<button class="btn ptb" data-gprint="${i}">${ico("print",17)}直接印刷する</button>`:""}</article>`;}
   let gIO=null;
   function gObserve(){const cs=document.querySelectorAll("canvas.gcv:not([data-dr])");if(!("IntersectionObserver" in window)){cs.forEach(c=>{c.dataset.dr=1;gDraw(c,GL.k,GL.items[+c.dataset.gi],.3,false).catch(()=>{});});return;}
     if(!gIO)gIO=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;const c=e.target;gIO.unobserve(c);c.dataset.dr=1;const it=GL.items[+c.dataset.gi];if(it)gDraw(c,GL.k,it,.3,false).catch(()=>{});}),{rootMargin:"300px"});
@@ -193,16 +193,19 @@
       if(GL.items.length&&base)document.getElementById("sergrid").insertAdjacentHTML("beforeend",`<div class="gsep" style="grid-column:1/-1;margin:14px 0 2px;padding:10px 14px;background:var(--bg2,#f7f3ee);border-radius:10px;font-size:15px;line-height:1.7"><b>ここから下は、みんなが作った${esc(k)}</b><br>このサイトの「つくる」で作られて、保存・印刷されたプリントです。古い順に、その${base+1}から並んでいます。</div>`);
       gMore();}).catch(()=>{});}
   // 拡大して見る（問題・答えの切りかえ、保存・印刷）
-  function gView(i){const it=GL.items[i];if(!it)return;const na=gNoAns(it);let ans=false;
-    const ov=document.createElement("div");ov.className="gview";ov.innerHTML=`<div class="gvb"><div class="gvh"><b>${esc(gTitle(i))}</b><button class="btn g" data-gx aria-label="閉じる">✕</button></div>${na?"":`<div class="seg" role="group" style="margin:6px 0 10px"><button data-ga="0" aria-pressed="true">問題</button><button data-ga="1" aria-pressed="false">答え</button></div>`}<div class="gvc"><canvas></canvas></div><div class="acts" style="margin-top:12px"><button class="btn p" data-gsave="${i}">${ico("down",17)}${na?"保存する":"問題と答えを保存"}</button>${RK.PT?`<button class="btn" data-gprint="${i}">${ico("print",17)}直接印刷する</button>`:""}</div></div>`;
+  function gView(i,a0){const it=GL.items[i];if(!it)return;const na=gNoAns(it);let ans=!!a0&&!na;
+    const ov=document.createElement("div");ov.className="gview";ov.innerHTML=`<div class="gvb"><div class="gvh"><b>${esc(gTitle(i))}</b><button class="btn g" data-gx aria-label="閉じる">✕</button></div>${na?"":`<div class="seg" role="group" style="margin:6px 0 10px"><button data-ga="0" aria-pressed="${!ans}">問題</button><button data-ga="1" aria-pressed="${ans}">答え</button></div>`}<div class="gvc"><canvas></canvas></div><div class="acts" style="margin-top:12px"><button class="btn p" data-gsave="${i}">${ico("down",17)}${na?"保存する":"問題と答えを保存"}</button>${RK.PT?`<button class="btn" data-gprint="${i}">${ico("print",17)}直接印刷する</button>`:""}</div></div>`;
     document.body.appendChild(ov);const cv=ov.querySelector("canvas");const dr=()=>gDraw(cv,GL.k,it,.9,ans).catch(()=>{});dr();
     ov.addEventListener("click",e=>{const t=e.target;if(t===ov||t.closest("[data-gx]")){ov.remove();return;}const a=t.closest("[data-ga]");if(a){ans=a.dataset.ga==="1";ov.querySelectorAll("[data-ga]").forEach(b=>b.setAttribute("aria-pressed",String(b===a)));dr();return;}
-      const sv=t.closest("[data-gsave]");if(sv){gSave(i,false);return;}const pr=t.closest("[data-gprint]");if(pr)gSave(i,true);});}
-  function gSave(i,print){const it=GL.items[i];if(!it)return;const o=gObj(GL.k,it),name=gTitle(i);
+      const sv=t.closest("[data-gsave]");if(sv){gSave(i,false);return;}const pr=t.closest("[data-gprint]");if(pr){gPrint(i,pr);return;}const pm=t.closest("[data-gpm]");if(pm){gSave(i,true,pm.dataset.gpm);const g=pm.closest(".gpc");if(g)g.remove();}});}
+  function gPrint(i,btn){const it=GL.items[i];if(!it)return;if(gNoAns(it))return gSave(i,true,"q");
+    const old=document.querySelector(".gpc");if(old){const same=old.previousElementSibling===btn;old.remove();if(same)return;}
+    btn.insertAdjacentHTML("afterend",`<div class="gpc" style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px"><b style="width:100%;font-size:14px">どれを印刷しますか？</b><button class="btn" data-gpm="q" data-gi="${i}">問題だけ</button><button class="btn" data-gpm="a" data-gi="${i}">答えだけ</button><button class="btn" data-gpm="b" data-gi="${i}">問題と答え</button></div>`);}
+  function gSave(i,print,mode){const it=GL.items[i];if(!it)return;const o=gObj(GL.k,it),name=gTitle(i);mode=mode||"b";
     const w=print?window.open("","_blank"):null;if(w)w.document.write('<p style="font:16px sans-serif;padding:24px">印刷用のPDFを作成しています…</p>');
-    const mk=o.ng?ngLoad().then(()=>NG.pdf({t:o.t,lv:o.lv,o:o.o,seed:o.seed})):kd().then(()=>RKK.pdf({title:o.title,ct:o.ct,qs:o.qs}));
+    const mk=o.ng?ngLoad().then(()=>NG.pdf({t:o.t,lv:o.lv,o:o.o,seed:o.seed,mode:print?mode:"b"})):kd().then(()=>RKK.pdf({title:o.title,ct:o.ct,qs:o.qs,mode:print?mode:"b"}));
     mk.then(d=>{if(print){d.autoPrint();const u=d.output("bloburl");if(w)w.location.href=u;else location.href=u;}else{d.save(name+".pdf");RK.toast&&RK.toast(gNoAns(it)?"PDFで保存しました":"問題と答えをPDFで保存しました");}
-      try{if(o.ng)RK.logSave("gen:ng:"+o.t+":"+o.lv+":"+(o.o||"-"),print?"print":"gen",{sd:String(o.seed),lp:"ser"});else RK.logSave("gen:ks:"+o.op+":"+o.lv+":"+o.ct,print?"print":"gen",{lp:"ser"});}catch(e){}})
+      try{if(o.ng)RK.logSave("gen:ng:"+o.t+":"+o.lv+":"+(o.o||"-"),print?"print":"gen",Object.assign({sd:String(o.seed),lp:"ser"},print&&!gNoAns(it)?{pm:mode}:{}));else RK.logSave("gen:ks:"+o.op+":"+o.lv+":"+o.ct,print?"print":"gen",Object.assign({lp:"ser"},print?{pm:mode}:{}));}catch(e){}})
     .catch(()=>{if(w)w.close();RK.toast&&RK.toast("PDFを作れませんでした。時間をおいて試してください");});}
   function makeSrc(m){const h=/^m-/.test(m);m=m.replace(/^m-/,"");const u=m==="keisan"?"/keisan.html?embed=1":m==="mk"?"/keisan.html?embed=1&op=mk":"/noutore-gen.html?embed=1"+(m&&m!=="1"?"&t="+encodeURIComponent(m):"");return u+(h?"#minna":"");}
   function setMake(m,silent){st.make=m||"";st.ser="";try{const u=new URL(location.href);if(st.make)u.searchParams.set("make",st.make);else u.searchParams.delete("make");u.searchParams.delete("ser");history.pushState({make:st.make},"",u);}catch(e){}if(!silent){render();const f=main.querySelector(".fl");if(f&&st.make){const hd=document.querySelector(".hd");scrollTo({top:f.getBoundingClientRect().top+scrollY-(hd?hd.offsetHeight:0)-12});}}}
@@ -343,7 +346,9 @@ ${arc.includes(st.month)?`<div class="archrow"><span>過去のカレンダー：
     const t=e.target.closest("button,[data-chk]");if(!t)return;
     if(t.dataset.gview!==undefined){gView(+t.dataset.gview);return;}
     if(t.dataset.gsave!==undefined){gSave(+t.dataset.gsave,false);return;}
-    if(t.dataset.gprint!==undefined){gSave(+t.dataset.gprint,true);return;}
+    if(t.dataset.gprint!==undefined){gPrint(+t.dataset.gprint,t);return;}
+    if(t.dataset.gpm!==undefined){const g=t.closest(".gpc");gSave(+t.dataset.gi,true,t.dataset.gpm);if(g)g.remove();return;}
+    if(t.dataset.gans!==undefined){gView(+t.dataset.gans,true);return;}
     if(t.dataset.gmore!==undefined){gMore();return;}
     if(t.dataset.ser!==undefined){openSer(t.dataset.ser,true);}
     else if(t.dataset.pref!==undefined){st.pref=t.dataset.pref;render();const gr=document.getElementById("sergrid");if(gr){const hd=document.querySelector(".hd");const off=(hd&&getComputedStyle(hd).position==="sticky"?hd.offsetHeight:0)+16;scrollTo({top:gr.getBoundingClientRect().top+scrollY-off,behavior:"smooth"});}}
