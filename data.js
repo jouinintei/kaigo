@@ -1262,7 +1262,7 @@ window.NURIE_LIST = [
   { kind: "脳トレ", season: "通年", genre: "計算", title: "時間の計算 その10", file: "jikan_keisan10.png", answer: "jikan_keisan10_ans.png", added: "2026-11", date: "2026-11-01" },
   { kind: "脳トレ", season: "通年", genre: "言葉遊び", title: "反対語クイズ その6", file: "hantaigo6.png", answer: "hantaigo6_ans.png", added: "2026-11", date: "2026-11-01", v: "1797168375371" },
   { kind: "脳トレ", season: "通年", genre: "言葉遊び", title: "反対語クイズ その7", file: "hantaigo7.png", answer: "hantaigo7_ans.png", added: "2026-11", date: "2026-11-01", v: "1797168375371" },
-  { kind: "脳トレ", season: "通年", genre: "言葉遊び", title: "反対語クイズ その8", file: "hantaigo8.png", answer: "hantaigo8_ans.png", added: "2026-11", date: "2026-11-01", v: "1797168375371" },
+  { kind: "脳トレ", season: "通年", genre: "言葉遊び", title: "反対語クイズ その8", file: "hantaigo8.png", answer: "hantaigo8_ans.png", added: "2026-11", date: "2026-11-01", v: "1797172679104" },
   { kind: "脳トレ", season: "通年", genre: "言葉遊び", title: "反対語クイズ その9", file: "hantaigo9.png", answer: "hantaigo9_ans.png", added: "2026-11", date: "2026-11-01" },
   { kind: "脳トレ", season: "通年", genre: "言葉遊び", title: "反対語クイズ その10", file: "hantaigo10.png", answer: "hantaigo10_ans.png", added: "2026-11", date: "2026-11-01" },
   { kind: "脳トレ", season: "通年", genre: "言葉遊び", title: "4文字しりとり その6", file: "shiritori_4moji6.png", answer: "shiritori_4moji6_ans.png", added: "2026-11", date: "2026-11-01", v: "1797171948554" },
