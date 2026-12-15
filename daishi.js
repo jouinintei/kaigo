@@ -7,8 +7,10 @@
 
   /* ---------- 台紙の中身 ----------
      大きさの単位は 0.1mm（A4たて = 2100 × 2970）。作品・文字・飾りは「中心・幅・高さ・回転」で持つ */
+  var HAGAKI = window.DAISHI_MODE === "hagaki", SW = HAGAKI ? 1000 : 2100, SL = HAGAKI ? 1480 : 2970; // はがき 100×148mm / A4 210×297mm
   var doc = { land: false, bg: "#FFFFFF", pat: "none", fr: "none", items: [] }, sel = null, nid = 1;
-  var PW = function () { return doc.land ? 2970 : 2100; }, PH = function () { return doc.land ? 2100 : 2970; };
+  var PW = function () { return doc.land ? SL : SW; }, PH = function () { return doc.land ? SW : SL; };
+  var U = SW / 2100; // A4を1としたときの大きさの倍率（枠・模様・飾りの太さに使う）
   var FONTS = { mincho: "'Zen Antique Soft', 'Hiragino Mincho ProN', serif", gothic: "'Hiragino Kaku Gothic ProN','Hiragino Sans','BIZ UDPGothic','Yu Gothic','Meiryo',sans-serif", maru: "'M PLUS Rounded 1c','Hiragino Maru Gothic ProN',sans-serif" };
   var TCOL = ["#3A2A21", "#222222", "#C0392B", "#D35400", "#2F6FB5", "#3C8A4E", "#8E44AD", "#FFFFFF"];
   var BGCOL = ["#FFFFFF", "#FFF8E7", "#FDEDF0", "#EAF4FB", "#EEF6E9", "#FFF9D6", "#E9D8BF", "#F2F2F2"];
@@ -57,6 +59,38 @@
     } },
     { k: "free", n: "白紙", f: function () { return []; } }
   ];
+  /* ---------- 年賀状（はがき）のひな形 ---------- */
+  function kanjiNum(n) { var d = "〇一二三四五六七八九"; if (n < 10) return d[n]; if (n < 20) return "十" + (n % 10 ? d[n % 10] : ""); return d[Math.floor(n / 10)] + "十" + (n % 10 ? d[n % 10] : ""); }
+  function newYear() { var d = new Date(); return d.getMonth() >= 9 ? d.getFullYear() + 1 : d.getFullYear(); }
+  function gantan() { var r = newYear() - 2018; return "令和" + (r === 1 ? "元" : kanjiNum(r)) + "年　元旦"; }
+  var RED = "#C0392B";
+  function deco(kind, x, y, w, rot) { return mk({ type: "deco", kind: kind, color: null, x: x, y: y, w: w, h: w, rot: rot || 0 }); }
+  if (HAGAKI) TPLS = [
+    { k: "kinga", n: "謹賀新年", f: function (W, H, L) {
+      if (L) return [textItem("謹賀新年", W * .5, H * .12, 120, { font: "mincho", color: RED }), slot(W * .5, H * .53, W * .6, H * .6),
+        textItem("本年もよろしくお願いいたします", W * .5, H * .875, 40, { font: "gothic" }), textItem(gantan(), W * .5, H * .94, 36, { font: "gothic" }),
+        deco("ume", W * .1, H * .14, 110, -12), deco("ume", W * .9, H * .14, 90, 18)];
+      return [textItem("謹賀新年", W / 2, H * .1, 140, { font: "mincho", color: RED }), slot(W / 2, H * .5, W * .8, H * .6),
+        textItem("本年もよろしくお願いいたします", W / 2, H * .86, 46, { font: "gothic" }), textItem(gantan(), W / 2, H * .92, 42, { font: "gothic" }),
+        deco("ume", W * .1, H * .065, 120, -12), deco("ume", W * .9, H * .065, 100, 18)];
+    } },
+    { k: "akeome", n: "あけまして", f: function (W, H, L) {
+      if (L) return [textItem("あけまして おめでとうございます", W * .5, H * .11, 64, { color: RED }), slot(W * .5, H * .52, W * .62, H * .6),
+        textItem(gantan(), W * .5, H * .9, 40, { font: "gothic" }), deco("matsu", W * .09, H * .84, 190), deco("hinode", W * .91, H * .84, 170)];
+      return [textItem("あけまして\nおめでとうございます", W / 2, H * .1, 70, { color: RED }), slot(W / 2, H * .5, W * .8, H * .56),
+        textItem(gantan(), W / 2, H * .87, 44, { font: "gothic" }), deco("matsu", W * .15, H * .92, 200), deco("hinode", W * .85, H * .92, 170)];
+    } },
+    { k: "gasho", n: "賀正", f: function (W, H, L) {
+      if (L) return [textItem("賀正", W * .16, H * .45, 170, { font: "mincho", color: RED }), slot(W * .6, H * .47, W * .66, H * .8),
+        textItem(gantan(), W * .16, H * .78, 34, { font: "gothic" }), deco("fuji", W * .16, H * .16, 200)];
+      return [textItem("賀正", W / 2, H * .1, 190, { font: "mincho", color: RED }), slot(W / 2, H * .53, W * .84, H * .66),
+        textItem(gantan(), W / 2, H * .93, 42, { font: "gothic" })];
+    } },
+    { k: "big", n: "作品を大きく", f: function (W, H, L) {
+      return [slot(W / 2, H * .45, W * .9, H * .8), textItem("謹賀新年", W / 2, H * .92, L ? 70 : 80, { font: "mincho", color: RED })];
+    } },
+    { k: "free", n: "白紙", f: function () { return []; } }
+  ];
 
   /* ---------- 飾りの形（-1〜1 の中に描く） ---------- */
   var DECOS = {
@@ -67,6 +101,10 @@
     heart: { n: "ハート", c: "#E5677D", f: function (x) { x.beginPath(); x.moveTo(0, .85); x.bezierCurveTo(-1.1, .05, -.75, -.95, 0, -.4); x.bezierCurveTo(.75, -.95, 1.1, .05, 0, .85); x.fill(); } },
     flower: { n: "花", c: "#F0A830", f: function (x) { for (var i = 0; i < 6; i++) { var a = i * Math.PI / 3; x.beginPath(); x.arc(Math.cos(a) * .5, Math.sin(a) * .5, .42, 0, 7); x.fill(); } x.fillStyle = "#FFF3C4"; x.beginPath(); x.arc(0, 0, .32, 0, 7); x.fill(); } },
     icho: { n: "いちょう", c: "#F2C230", f: function (x) { x.beginPath(); x.moveTo(0, .55); x.lineTo(-.9, -.35); x.quadraticCurveTo(-.5, -.95, -.05, -.7); x.lineTo(0, -.5); x.lineTo(.05, -.7); x.quadraticCurveTo(.5, -.95, .9, -.35); x.closePath(); x.fill(); x.lineWidth = .07; x.strokeStyle = x.fillStyle; x.beginPath(); x.moveTo(0, .5); x.lineTo(0, 1); x.stroke(); } },
+    ume: { n: "梅", c: "#D9475A", f: function (x) { for (var i = 0; i < 5; i++) { var a = -Math.PI / 2 + i * Math.PI * 2 / 5; x.beginPath(); x.arc(Math.cos(a) * .52, Math.sin(a) * .52, .45, 0, 7); x.fill(); } x.fillStyle = "#FFE9A8"; x.beginPath(); x.arc(0, 0, .26, 0, 7); x.fill(); x.fillStyle = "#B8860B"; for (var j = 0; j < 8; j++) { var b = j * Math.PI / 4; x.beginPath(); x.arc(Math.cos(b) * .17, Math.sin(b) * .17, .045, 0, 7); x.fill(); } } },
+    matsu: { n: "松", c: "#3C7A4A", f: function (x) { [[0, -.45, .55, .26], [-.38, .02, .6, .27], [.38, .02, .6, .27], [0, .45, .72, .3]].forEach(function (q) { x.beginPath(); x.ellipse(q[0], q[1], q[2], q[3], 0, Math.PI, 0); x.closePath(); x.fill(); }); x.strokeStyle = "rgba(255,255,255,.55)"; x.lineWidth = .05; [[0, -.45, .55], [-.38, .02, .6], [.38, .02, .6], [0, .45, .72]].forEach(function (q) { for (var t = -2; t <= 2; t++) { x.beginPath(); x.moveTo(q[0] + t * q[2] * .28, q[1] - .02); x.lineTo(q[0] + t * q[2] * .22, q[1] - .2); x.stroke(); } }); } },
+    hinode: { n: "日の出", c: "#D9472B", f: function (x) { x.beginPath(); x.arc(0, -.05, .62, 0, 7); x.fill(); x.fillStyle = "#F4E7D0"; [[-.35, .55, .7, .16], [.42, .72, .58, .14]].forEach(function (q) { x.beginPath(); x.ellipse(q[0], q[1], q[2], q[3], 0, 0, 7); x.fill(); }); } },
+    fuji: { n: "富士山", c: "#4F7FB5", f: function (x) { x.beginPath(); x.moveTo(-1, .7); x.lineTo(-.22, -.62); x.lineTo(.22, -.62); x.lineTo(1, .7); x.closePath(); x.fill(); x.fillStyle = "#fff"; x.beginPath(); x.moveTo(-.22, -.62); x.lineTo(.22, -.62); x.lineTo(.47, -.2); x.lineTo(.3, -.28); x.lineTo(.15, -.12); x.lineTo(0, -.3); x.lineTo(-.17, -.12); x.lineTo(-.3, -.28); x.lineTo(-.47, -.2); x.closePath(); x.fill(); } },
     note: { n: "音符", c: "#8E6BB8", f: function (x) { x.save(); x.translate(-.25, .55); x.rotate(-.35); x.beginPath(); x.ellipse(0, 0, .3, .21, 0, 0, 7); x.fill(); x.restore(); x.fillRect(.0, -.9, .09, 1.45); x.beginPath(); x.moveTo(.09, -.9); x.quadraticCurveTo(.6, -.6, .45, -.1); x.quadraticCurveTo(.45, -.45, .09, -.5); x.fill(); } }
   };
 
@@ -87,24 +125,25 @@
     // 模様
     if (doc.pat !== "none") {
       x.save(); x.fillStyle = doc.bg === "#FFFFFF" ? "rgba(184,138,94,.12)" : "rgba(0,0,0,.06)"; x.strokeStyle = x.fillStyle;
-      if (doc.pat === "dots") { for (var yy = 45, r = 0; yy < H; yy += 90, r++) for (var xx = r % 2 ? 90 : 45; xx < W; xx += 90) { x.beginPath(); x.arc(xx, yy, 13, 0, 7); x.fill(); } }
-      if (doc.pat === "stripe") { x.lineWidth = 34; for (var t = -H; t < W + H; t += 110) { x.beginPath(); x.moveTo(t, 0); x.lineTo(t + H, H); x.stroke(); } }
-      if (doc.pat === "check") { for (var y2 = 0, r2 = 0; y2 < H; y2 += 120, r2++) for (var x2 = r2 % 2 ? 120 : 0; x2 < W; x2 += 240) x.fillRect(x2, y2, 120, 120); }
+      var u = U;
+      if (doc.pat === "dots") { for (var yy = 45 * u, r = 0; yy < H; yy += 90 * u, r++) for (var xx = r % 2 ? 90 * u : 45 * u; xx < W; xx += 90 * u) { x.beginPath(); x.arc(xx, yy, 13 * u, 0, 7); x.fill(); } }
+      if (doc.pat === "stripe") { x.lineWidth = 34 * u; for (var t = -H; t < W + H; t += 110 * u) { x.beginPath(); x.moveTo(t, 0); x.lineTo(t + H, H); x.stroke(); } }
+      if (doc.pat === "check") { for (var y2 = 0, r2 = 0; y2 < H; y2 += 120 * u, r2++) for (var x2 = r2 % 2 ? 120 * u : 0; x2 < W; x2 += 240 * u) x.fillRect(x2, y2, 120 * u, 120 * u); }
       x.restore();
     }
     // まわりの枠
-    var fc = frameCol();
-    if (doc.fr === "line") { x.strokeStyle = fc; x.lineWidth = 9; x.strokeRect(70, 70, W - 140, H - 140); }
-    if (doc.fr === "double") { x.strokeStyle = fc; x.lineWidth = 9; x.strokeRect(60, 60, W - 120, H - 120); x.lineWidth = 4; x.strokeRect(92, 92, W - 184, H - 184); }
-    if (doc.fr === "band") { x.fillStyle = fc; x.fillRect(0, 0, W, 62); x.fillRect(0, H - 62, W, 62); x.fillRect(0, 0, 62, H); x.fillRect(W - 62, 0, 62, H); x.strokeStyle = "#fff"; x.lineWidth = 5; x.strokeRect(80, 80, W - 160, H - 160); }
-    if (doc.fr === "sakura" || doc.fr === "momiji" || doc.fr === "snow") {
-      var kd = doc.fr === "momiji" ? ["momiji", "icho"] : doc.fr === "snow" ? ["snow", "snow"] : ["sakura", "sakura"];
-      x.strokeStyle = DECOS[kd[0]].c; x.globalAlpha = .55; x.lineWidth = 6; x.strokeRect(70, 70, W - 140, H - 140); x.globalAlpha = 1;
+    var fc = frameCol(), q = Math.max(U, .6); // はがきでも枠が細くなりすぎないように
+    if (doc.fr === "line") { x.strokeStyle = fc; x.lineWidth = 9 * q; x.strokeRect(70 * q, 70 * q, W - 140 * q, H - 140 * q); }
+    if (doc.fr === "double") { x.strokeStyle = fc; x.lineWidth = 9 * q; x.strokeRect(60 * q, 60 * q, W - 120 * q, H - 120 * q); x.lineWidth = 4 * q; x.strokeRect(92 * q, 92 * q, W - 184 * q, H - 184 * q); }
+    if (doc.fr === "band") { x.fillStyle = fc; x.fillRect(0, 0, W, 62 * q); x.fillRect(0, H - 62 * q, W, 62 * q); x.fillRect(0, 0, 62 * q, H); x.fillRect(W - 62 * q, 0, 62 * q, H); x.strokeStyle = "#fff"; x.lineWidth = 5 * q; x.strokeRect(80 * q, 80 * q, W - 160 * q, H - 160 * q); }
+    if (doc.fr === "sakura" || doc.fr === "momiji" || doc.fr === "snow" || doc.fr === "ume") {
+      var kd = doc.fr === "momiji" ? ["momiji", "icho"] : doc.fr === "snow" ? ["snow", "snow"] : doc.fr === "ume" ? ["ume", "ume"] : ["sakura", "sakura"];
+      x.strokeStyle = DECOS[kd[0]].c; x.globalAlpha = .55; x.lineWidth = 6 * q; x.strokeRect(70 * q, 70 * q, W - 140 * q, H - 140 * q); x.globalAlpha = 1;
       [[0, 0], [W, 0], [W, H], [0, H]].forEach(function (c, i) {
         var sx = c[0] ? -1 : 1, sy = c[1] ? -1 : 1;
-        drawDeco(x, kd[0], null, c[0] + sx * 105, c[1] + sy * 105, 78, i);
-        drawDeco(x, kd[1], null, c[0] + sx * 235, c[1] + sy * 70, 46, i + 2);
-        drawDeco(x, kd[1], null, c[0] + sx * 70, c[1] + sy * 235, 40, i + 4);
+        drawDeco(x, kd[0], null, c[0] + sx * 105 * q, c[1] + sy * 105 * q, 78 * q, i);
+        drawDeco(x, kd[1], null, c[0] + sx * 235 * q, c[1] + sy * 70 * q, 46 * q, i + 2);
+        drawDeco(x, kd[1], null, c[0] + sx * 70 * q, c[1] + sy * 235 * q, 40 * q, i + 4);
       });
     }
     // 空いている枠はいつもいちばん下に描く（作品を重ねても隠れないように）
@@ -162,12 +201,13 @@
     if (!c) return Promise.resolve(null); if (blobs && blobs.has(c)) return Promise.resolve(blobs.get(c));
     return new Promise(function (res) { c.toBlob(function (b) { if (blobs && b) blobs.set(c, b); res(b); }, "image/jpeg", q); });
   }
+  var DKEY = HAGAKI ? "draft-hagaki" : "draft";
   function autosave() { if (restoring || typeof indexedDB === "undefined") return; clearTimeout(saveT); saveT = setTimeout(saveNow, 1200); }
   function saveNow() {
     var items = doc.items.slice();
     Promise.all(items.map(function (o) { return o.type === "photo" ? Promise.all([jpg(o.bmp, .9), jpg(o.src, .85)]) : null; })).then(function (bl) {
       var data = { v: 1, t: Date.now(), land: doc.land, bg: doc.bg, pat: doc.pat, fr: doc.fr, edited: edited, items: items.map(function (o, i) { var c = Object.assign({}, o); delete c.bmp; delete c.src; if (bl[i]) { c.bmpB = bl[i][0]; c.srcB = bl[i][1]; } return c; }) };
-      return kv("put", "draft", data);
+      return kv("put", DKEY, data);
     }).catch(function () {});
   }
   function toCanvas(b) {
@@ -184,13 +224,13 @@
   }
   function offerResume() {
     if (typeof indexedDB === "undefined") { restoring = false; return; }
-    kv("get", "draft").then(function (d) {
+    kv("get", DKEY).then(function (d) {
       if (!d || !d.items || !(d.edited || d.items.some(function (o) { return o.type === "photo"; }))) { restoring = false; return; }
       var bar = document.createElement("div"), n = d.items.filter(function (o) { return o.type === "photo"; }).length, dt = new Date(d.t);
-      bar.className = "resume"; bar.innerHTML = "<span>前に作っていた台紙があります（" + (dt.getMonth() + 1) + "/" + dt.getDate() + " " + dt.getHours() + ":" + ("0" + dt.getMinutes()).slice(-2) + "・作品" + n + "枚）</span>";
+      bar.className = "resume"; bar.innerHTML = "<span>前に作っていた" + (HAGAKI ? "年賀状" : "台紙") + "があります（" + (dt.getMonth() + 1) + "/" + dt.getDate() + " " + dt.getHours() + ":" + ("0" + dt.getMinutes()).slice(-2) + "・作品" + n + "枚）</span>";
       var go = document.createElement("button"), no = document.createElement("button"); go.type = no.type = "button"; go.textContent = "続きから"; no.textContent = "新しく始める"; go.className = "p";
-      go.onclick = function () { bar.remove(); restore(d).then(function () { restoring = false; toast("前の台紙を開きました"); }); };
-      no.onclick = function () { bar.remove(); restoring = false; kv("del", "draft").catch(function () {}); render(); };
+      go.onclick = function () { bar.remove(); restore(d).then(function () { restoring = false; toast(HAGAKI ? "前の年賀状を開きました" : "前の台紙を開きました"); }); };
+      no.onclick = function () { bar.remove(); restoring = false; kv("del", DKEY).catch(function () {}); render(); };
       bar.appendChild(go); bar.appendChild(no); $("board").parentNode.insertBefore(bar, $("board"));
     }).catch(function () { restoring = false; });
   }
@@ -354,7 +394,7 @@
   }
   $("orient").onclick = function (e) {
     var b = e.target.closest("button"); if (!b) return; var land = b.dataset.o === "l"; if (land === doc.land) return;
-    var ed0 = edited; push(); edited = ed0; var sx = (land ? 2970 : 2100) / PW(), sy = (land ? 2100 : 2970) / PH(), s = Math.min(sx, sy);
+    var ed0 = edited; push(); edited = ed0; var sx = (land ? SL : SW) / PW(), sy = (land ? SW : SL) / PH(), s = Math.min(sx, sy);
     doc.items.forEach(function (o) { o.x *= sx; o.y *= sy; if (o.type === "text") o.size *= s; else { o.w *= s; o.h *= s; } });
     doc.land = land; press($("orient"), "o", land ? "l" : "p"); tplThumbs(); fit();
   };
@@ -431,10 +471,17 @@
   document.querySelectorAll("[data-add]").forEach(function (b) {
     b.onclick = function () {
       var W = PW(), H = PH(), k = b.dataset.add, o;
+      if (HAGAKI) {
+        if (k === "title") o = textItem("謹賀新年", W / 2, H * .12, 120, { font: "mincho", color: RED });
+        if (k === "name") o = textItem("　　　", W / 2, H * .5, 50, { font: "gothic" });
+        if (k === "date") o = textItem(gantan(), W / 2, H * .55, 42, { font: "gothic" });
+        if (k === "msg") o = textItem("本年もよろしく\nお願いいたします", W / 2, H * .6, 46, { font: "gothic" });
+      } else {
       if (k === "title") o = textItem(month() + "の作品", W / 2, H * .1, 150);
       if (k === "name") o = textItem("　　　さん", W / 2, H * .5, 100);
       if (k === "date") o = textItem(today(), W / 2, H * .55, 70, { font: "gothic" });
       if (k === "msg") o = textItem("ひとことを\nここに書きます", W / 2, H * .6, 80, { font: "gothic" });
+      }
       push(); doc.items.push(o); sel = o; syncUI(); render(); setTimeout(function () { $("tval").focus(); $("tval").select(); }, 60);
     };
   });
@@ -443,10 +490,11 @@
   var decoCol = null;
   swatches($("dcol"), DCOL, function (c) { decoCol = c; if (sel && sel.type === "deco") { push(); sel.color = c; render(); } });
   swPress($("dcol"), null);
-  Object.keys(DECOS).forEach(function (kd) {
+  var dkeys = Object.keys(DECOS); if (HAGAKI) dkeys = ["ume", "matsu", "hinode", "fuji"].concat(dkeys.filter(function (k) { return ["ume", "matsu", "hinode", "fuji"].indexOf(k) < 0; }));
+  dkeys.forEach(function (kd) {
     var b = document.createElement("button"), c = document.createElement("canvas"); c.width = 80; c.height = 80; drawDeco(c.getContext("2d"), kd, null, 40, 40, 32, 0);
     b.type = "button"; b.title = DECOS[kd].n; b.appendChild(c);
-    b.onclick = function () { var W = PW(), H = PH(), o = mk({ type: "deco", kind: kd, color: decoCol, x: W * (.3 + Math.random() * .4), y: H * (.3 + Math.random() * .4), w: 220, h: 220, rot: Math.round(Math.random() * 40 - 20) }); push(); doc.items.push(o); sel = o; syncUI(); render(); };
+    b.onclick = function () { var W = PW(), H = PH(), o = mk({ type: "deco", kind: kd, color: decoCol, x: W * (.3 + Math.random() * .4), y: H * (.3 + Math.random() * .4), w: 220 * Math.max(U, .55), h: 220 * Math.max(U, .55), rot: Math.round(Math.random() * 40 - 20) }); push(); doc.items.push(o); sel = o; syncUI(); render(); };
     $("decos").appendChild(b);
   });
 
@@ -456,17 +504,17 @@
   $("bgfr").onclick = function (e) { var b = e.target.closest("button"); if (!b) return; push(); doc.fr = b.dataset.v; press($("bgfr"), "v", doc.fr); render(); };
 
   /* ---------- 保存・印刷 ---------- */
-  function full() { var k = (doc.land ? 3508 : 2480) / PW(), c = document.createElement("canvas"); c.width = Math.round(PW() * k); c.height = Math.round(PH() * k); drawPage(c.getContext("2d"), k, false); return c; }
+  function full() { var k = 300 / 254, c = document.createElement("canvas"); c.width = Math.round(PW() * k); c.height = Math.round(PH() * k); drawPage(c.getContext("2d"), k, false); return c; }
   function emptySlots() { return doc.items.filter(function (o) { return o.type === "slot"; }).length; }
   function log(pr, added) {
-    try { if (added) return; RK.logSave("gen:daishi:-", pr ? "print" : "gen", { q: doc.items.filter(function (o) { return o.type === "photo"; }).length + "作品" }); } catch (e) {}
+    try { if (added) return; RK.logSave(HAGAKI ? "gen:nenga:-" : "gen:daishi:-", pr ? "print" : "gen", { q: doc.items.filter(function (o) { return o.type === "photo"; }).length + "作品" }); } catch (e) {}
   }
-  function fname() { var d = new Date(); return "作品の台紙_" + d.getFullYear() + ("0" + (d.getMonth() + 1)).slice(-2) + ("0" + d.getDate()).slice(-2) + ".jpg"; }
+  function fname() { var d = new Date(); return (HAGAKI ? "年賀状_" : "作品の台紙_") + d.getFullYear() + ("0" + (d.getMonth() + 1)).slice(-2) + ("0" + d.getDate()).slice(-2) + ".jpg"; }
   function ready() { if (emptySlots()) toast("作品が入っていない枠は、保存・印刷には写りません"); return document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve(); }
   $("save").onclick = function () {
     var was = sel; sel = null; render();
     ready().then(function () {
-      full().toBlob(function (b) { var a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = fname(); document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000); toast("台紙を画像で保存しました"); log(false); }, "image/jpeg", .92);
+      full().toBlob(function (b) { var a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = fname(); document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000); toast(HAGAKI ? "年賀状を画像で保存しました" : "台紙を画像で保存しました"); log(false); }, "image/jpeg", .92);
       sel = was; render();
     });
   };
@@ -474,8 +522,8 @@
     log(true); try { RK.flushLogs(); } catch (e) {}
     var w = window.open("", "_blank"); if (w) w.document.write('<p style="font:16px sans-serif;padding:24px">印刷用のPDFを作成しています…</p>');
     Promise.all([ready(), RK.loadPdf()]).then(function (r) {
-      var Pd = r[1], c = full(), d = new Pd({ orientation: doc.land ? "l" : "p", unit: "mm", format: "a4" });
-      d.addImage(c.toDataURL("image/jpeg", .92), "JPEG", 0, 0, doc.land ? 297 : 210, doc.land ? 210 : 297); d.autoPrint();
+      var Pd = r[1], c = full(), mw = SW / 10, ml = SL / 10, d = new Pd({ orientation: doc.land ? "l" : "p", unit: "mm", format: [mw, ml] });
+      d.addImage(c.toDataURL("image/jpeg", .92), "JPEG", 0, 0, doc.land ? ml : mw, doc.land ? mw : ml); d.autoPrint();
       var u = d.output("bloburl"); if (w) w.location.href = u; else location.href = u;
     }).catch(function () { if (w) w.close(); toast("印刷用のPDFを作れませんでした", "画像で保存してから印刷してください"); });
   };
@@ -486,5 +534,5 @@
   // はじめは「1枚」のひな形
   doc.items = TPLS[0].f(PW(), PH(), false); linkCaps();
   tplThumbs(); syncUI(); fit(); ensureFonts(); offerResume();
-  window.DAISHI = { doc: doc, get sel() { return sel; }, render: render, full: full, applyTpl: function (k) { applyTpl(TPLS.find(function (t) { return t.k === k; })); } };
+  window.DAISHI = { mode: HAGAKI ? "hagaki" : "a4", doc: doc, get sel() { return sel; }, render: render, full: full, applyTpl: function (k) { applyTpl(TPLS.find(function (t) { return t.k === k; })); } };
 })();
