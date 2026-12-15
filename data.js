@@ -801,7 +801,6 @@ window.NURIE_LIST = [
   { kind: "脳トレ", season: "通年", genre: "計算", title: "たし算・ひき算", file: "tashizan_hikizan.png", answer: "tashizan_hikizan_ans.png", added: "2026-10" },
   { kind: "脳トレ", season: "冬", genre: "漢字", title: "難読漢字 冬編", file: "nandoku_fuyu.png", answer: "nandoku_fuyu_ans.png", added: "2026-10" },
   { season: "冬", genre: "花", title: "冬の花壇", diff: "中級", file: "up_1791979070743_26.png", sample: "up_1791979070743_26_sample.jpg", added: "2026-10", v: "1792390788193" },
-  { season: "冬", genre: "動物", title: "動物達とスノードーム", diff: "上級", file: "up_1791979205050_27.png", sample: "up_1791979205050_27_sample.jpg", added: "2026-10", v: "1792387162894" },
   { season: "冬", genre: "花", title: "椿と木の実", diff: "初級", file: "up_1791979330102_28.png", sample: "up_1791979330102_28_sample.jpg", added: "2026-10", v: "1792387162894" },
   { season: "冬", genre: "その他", title: "冬", diff: "初級", file: "up_1791979440733_29.png", sample: "up_1791979440733_29_sample.jpg", added: "2026-10", v: "1792387162894" },
   { season: "冬", genre: "風物詩", title: "ミトン", diff: "初級", file: "up_1791979555989_30.png", sample: "up_1791979555989_30_sample.jpg", added: "2026-10", v: "1792387162894" },
