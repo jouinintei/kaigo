@@ -988,7 +988,7 @@ window.NURIE_LIST = [
   { season: "冬", genre: "動物", title: "雪の結晶に乗るシマエナガ", diff: "初級", file: "up_1793128273114_30.png", sample: "up_1793128273114_30_sample.jpg", added: "2026-10", date: "2026-10-28", v: "1793129986551" },
   { season: "秋", genre: "動物", title: "りんごの家とハリネズミ", diff: "初級", file: "up_1793128274114_31.png", sample: "up_1793128274114_31_sample.jpg", added: "2026-10", date: "2026-10-28", v: "1793129321484" },
   { season: "通年", genre: "動物", title: "くまのパン屋さん", diff: "初級", file: "up_1793128275114_32.png", sample: "up_1793128275114_32_sample.jpg", added: "2026-10", date: "2026-10-28", v: "1793129986551" },
-  { season: "通年", genre: "動物", title: "猫たちの汽車旅", diff: "中級", file: "up_1793128277114_34.png", sample: "up_1793128277114_34_sample.jpg", added: "2026-10", date: "2026-10-28", v: "1793130214645" },
+  { season: "通年", genre: "動物", title: "猫たちの汽車旅", diff: "中級", file: "up_1793128277114_34.png", sample: "up_1793128277114_34_sample.jpg", added: "2026-10", date: "2026-10-28", v: "1797330487039" },
   { season: "冬", genre: "動物", title: "動物たちの露天風呂", diff: "中級", file: "up_1793128278114_35.png", sample: "up_1793128278114_35_sample.jpg", added: "2026-10", date: "2026-10-28", v: "1793130214645" },
   { season: "冬", genre: "動物", title: "くまの毛糸屋さん", diff: "中級", file: "up_1793128279114_36.png", sample: "up_1793128279114_36_sample.jpg", added: "2026-10", date: "2026-10-28", v: "1796803401722" },
   { season: "秋", genre: "動物", title: "きつねの紅葉染め屋さん", diff: "中級", file: "up_1793128280114_37.png", sample: "up_1793128280114_37_sample.jpg", added: "2026-10", date: "2026-10-28", v: "1793128243114" },
