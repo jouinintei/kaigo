@@ -11,8 +11,9 @@
   function ready() {
     return rp || (rp = Promise.all([
       logo.decode ? logo.decode().catch(function () {}) : Promise.resolve(),
+      pics.decode ? pics.decode().catch(function () {}) : Promise.resolve(),
       document.fonts ? Promise.all([
-        document.fonts.load('700 48px "Noto Sans JP"', "0123456789時分何円曜日月火水木金土答え点図形迷路数独記号文字探し並びスタートゴール見本大犬木本日目ぬめわれはほ田由末未土士シツソン人入ねパン"),
+        document.fonts.load('700 48px "Noto Sans JP"', "0123456789時分何円曜日月火水木金土答え点図形迷路数独記号文字探し並びスタートゴール見本大犬木本日目ぬめわれはほ田由末未土士シツソン人入ねパン" + GJ.join("") + DK1 + HD1 + "゛゜→←↑↓「」からつ年以降前偶奇数けたわりきれる足すヒント誕生さんのお誕生日は（）ことわざ季節の言葉食べもの花例入っていませんカレンダーいちばん上段下週間後同じ中です" + Object.keys(AW).map(function (k) { return AW[k].replace(/[|\n]/g, ""); }).join("")),
         document.fonts.load('400 30px "Noto Sans JP"', "0123456789"),
         document.fonts.load('700 48px "Noto Sans JP"', CHALL + "○●◎△▲▽▼□■☆★◇◆（）＝の数「」足した数さがしとなりの向きたてよこななめ組全部あります")
       ]).catch(function () {}) : Promise.resolve()
@@ -536,6 +537,244 @@
     }
   }
 
+  var AW = {
+    kw: "さるもきからおちる|猿も木から落ちる|名人でも失敗することがある\nねこのてもかりたい|猫の手も借りたい|とても忙しいこと\nいぬもあるけばぼうにあたる|犬も歩けば棒に当たる|出歩くと思わぬ幸運や災難にあう\nはなよりだんご|花より団子|見た目より実際に役立つものを選ぶ\nいしのうえにもさんねん|石の上にも三年|がまんして続ければ報われる\nいそがばまわれ|急がば回れ|急ぐときほど確実な方法をとるのがよい\nねこにこばん|猫に小判|値打ちがわからない人には役に立たない\nうまのみみにねんぶつ|馬の耳に念仏|いくら言っても効き目がない\nわらうかどにはふくきたる|笑う門には福来る|いつも笑っている家には幸せが来る\nちりもつもればやまとなる|塵も積もれば山となる|小さなことも積み重なれば大きくなる\nななころびやおき|七転び八起き|何度失敗しても立ち上がる\nはやおきはさんもんのとく|早起きは三文の徳|早起きするとよいことがある\nときはかねなり|時は金なり|時間はお金と同じくらい大切\nえびでたいをつる|えびで鯛を釣る|少しの元手で大きな得をする\nおににかなぼう|鬼に金棒|強い者がさらに強くなる\nたなからぼたもち|棚からぼた餅|思いがけない幸運\nなきつらにはち|泣き面に蜂|悪いことが重なる\nこうぼうもふでのあやまり|弘法も筆の誤り|名人でも失敗することがある\nのうあるたかはつめをかくす|能ある鷹は爪を隠す|実力のある人はそれを見せびらかさない\nいのなかのかわずたいかいをしらず|井の中の蛙大海を知らず|せまい世界にいて広い世界を知らない\nかえるのこはかえる|蛙の子は蛙|子は親に似る\nふくすいぼんにかえらず|覆水盆に返らず|一度したことは取り返しがつかない\nほとけのかおもさんど|仏の顔も三度|やさしい人も何度もされれば怒る\nくちはわざわいのもと|口は災いの元|うっかり言ったことが災いを招く\nみからでたさび|身から出たさび|自分の行いのせいで苦しむ\nころばぬさきのつえ|転ばぬ先の杖|失敗しないよう前もって用心する\nそなえあればうれいなし|備えあれば憂いなし|準備しておけば心配ない\nあんずるよりうむがやすし|案ずるより産むが易し|心配するより、やってみると案外たやすい\nらくあればくあり|楽あれば苦あり|楽なことのあとには苦しいこともある\nたびはみちづれよはなさけ|旅は道連れ世は情け|旅も世の中も、助け合いが大切\nとうだいもとくらし|灯台下暗し|身近なことはかえって気づきにくい\nわたるせけんにおにはなし|渡る世間に鬼はなし|世の中には親切な人もいる\nるいはともをよぶ|類は友を呼ぶ|似た者どうしは自然に集まる\nすめばみやこ|住めば都|住み慣れればどこでもよい所になる\nかほうはねてまて|果報は寝て待て|幸運はあせらず待つのがよい\nまてばかいろのひよりあり|待てば海路の日和あり|待っていればよい機会が来る\nまけるがかち|負けるが勝ち|相手に勝ちをゆずるほうが結局は得になる\nしらぬがほとけ|知らぬが仏|知らなければ平気でいられる\nいわぬがはな|言わぬが花|はっきり言わないほうがおもむきがある\nかめのこうよりとしのこう|亀の甲より年の功|年長者の経験は大切\nしたしきなかにもれいぎあり|親しき仲にも礼儀あり|仲がよくても礼儀は大切\nひとのふりみてわがふりなおせ|人のふり見て我がふり直せ|人の行いを見て自分を直す\nなさけはひとのためならず|情けは人のためならず|人への親切はめぐって自分に返ってくる\nでるくいはうたれる|出る杭は打たれる|目立つ人はねたまれやすい\nぜんはいそげ|善は急げ|よいことはすぐにやるのがよい\nせんどうおおくしてふねやまにのぼる|船頭多くして船山に上る|指図する人が多いとまとまらない\nうえにはうえがある|上には上がある|上を見ればきりがない\nにかいからめぐすり|二階から目薬|思うようにいかずもどかしい\nあばたもえくぼ|あばたもえくぼ|好きになると欠点もよく見える\nおびにみじかしたすきにながし|帯に短したすきに長し|中途半端で役に立たない\nはなにあらし|花に嵐|よいことにはじゃまが入りやすい\nこういんやのごとし|光陰矢のごとし|月日がたつのはとても早い\nあとのまつり|後の祭り|時機をのがして手おくれ\nいしばしをたたいてわたる|石橋をたたいて渡る|とても用心深い\nうおごころあればみずごころ|魚心あれば水心|相手の出方しだいでこちらも応じる\nおにのめにもなみだ|鬼の目にも涙|冷たい人にも情けはある\nかわいいこにはたびをさせよ|かわいい子には旅をさせよ|子どもには世の中の苦労をさせるほうがよい\nきをみてもりをみず|木を見て森を見ず|細かい所にとらわれて全体を見ない\nくさいものにふた|臭い物にふた|都合の悪いことを一時しのぎで隠す\nげいはみをたすける|芸は身を助ける|身につけた技がいざという時に役立つ\nころんでもただではおきない|転んでもただでは起きない|失敗しても何か得をしようとする\nさわらぬかみにたたりなし|さわらぬ神にたたりなし|関わらなければ災いを受けない\nじごくでほとけ|地獄で仏|苦しいときに思わぬ助けに会う\nたでくうむしもすきずき|たで食う虫も好き好き|人の好みはさまざま\nたつとりあとをにごさず|立つ鳥跡を濁さず|去るときはきれいに後始末をする\nつるはせんねんかめはまんねん|鶴は千年亀は万年|長生きでめでたいこと\nてんはにぶつをあたえず|天は二物を与えず|一人の人に多くの長所はない\nとおくのしんるいよりちかくのたにん|遠くの親類より近くの他人|いざという時は近所の人が頼りになる\nところかわればしなかわる|所変われば品変わる|土地によって風習がちがう\nとしよりのひやみず|年寄りの冷や水|お年寄りが年に合わない無理をすること\nながいものにはまかれろ|長い物には巻かれろ|力のある人には従ったほうが得\nにどあることはさんどある|二度あることは三度ある|同じことはくり返し起こる\nねみみにみず|寝耳に水|突然の知らせにおどろく\nねこをかぶる|猫をかぶる|本当の性格を隠しておとなしくする\nのどもとすぎればあつさをわすれる|喉元過ぎれば熱さを忘れる|苦しいことも過ぎれば忘れる\nはなをもたせる|花を持たせる|相手に手柄をゆずる\nひのないところにけむりはたたない|火のない所に煙は立たない|うわさには何かしら原因がある\nへたのよこずき|下手の横好き|下手なのにそのことが大好き\nまかぬたねははえぬ|まかぬ種は生えぬ|何もしなければよい結果は出ない\nめはくちほどにものをいう|目は口ほどに物を言う|目は言葉と同じくらい気持ちを伝える\nももくりさんねんかきはちねん|桃栗三年柿八年|何事も実を結ぶまで時間がかかる\nやけいしにみず|焼け石に水|少しの助けでは役に立たない\nやすものかいのぜにうしない|安物買いの銭失い|安物はかえって損をする\nゆだんたいてき|油断大敵|油断はいちばんの敵\nらいねんのことをいうとおにがわらう|来年のことを言うと鬼が笑う|先のことはわからない\nわたりにふね|渡りに船|ちょうどよい時に助けが来る\nあまだれいしをうがつ|雨垂れ石をうがつ|小さな努力も続ければ大きな成果になる\nえんのしたのちからもち|縁の下の力持ち|目立たない所で支える人\nおなじかまのめしをくう|同じ釜の飯を食う|生活を共にした親しい仲\nおぼれるものはわらをもつかむ|おぼれる者はわらをもつかむ|困った時は頼りないものにもすがる\nかねはてんかのまわりもの|金は天下の回り物|お金は人から人へめぐるもの\nきいてごくらくみてじごく|聞いて極楽見て地獄|話と実際は大ちがい\nけんえんのなか|犬猿の仲|とても仲が悪い\nこうかいさきにたたず|後悔先に立たず|済んだことは悔やんでも戻らない\nすてるかみあればひろうかみあり|捨てる神あれば拾う神あり|見捨てる人もいれば助ける人もいる\nせにはらはかえられぬ|背に腹はかえられぬ|大切なことのためには多少の損はしかたない\nたまにきず|玉にきず|ほぼ完全なのに小さな欠点がある\nたんきはそんき|短気は損気|怒りっぽいと損をする\nてしおにかける|手塩にかける|自分で世話をして大切に育てる\nとなりのはなはあかい|隣の花は赤い|他人の物はよく見える\nとらぬたぬきのかわざんよう|捕らぬたぬきの皮算用|手に入る前からあてにする\nないそではふれない|無い袖は振れない|持っていないものは出せない\nにのあしをふむ|二の足を踏む|ためらう\nぬれてであわ|ぬれ手で粟|苦労せずに大もうけする\nねこのひたい|猫の額|とてもせまい\nひとのくちにとはたてられない|人の口に戸は立てられない|うわさは止められない\nふえふけどもおどらず|笛吹けども踊らず|さそっても人が乗ってこない\nふくろのねずみ|袋のねずみ|逃げ場がない\nほねおりぞんのくたびれもうけ|骨折り損のくたびれもうけ|苦労ばかりで得がない\nみのるほどこうべをたれるいなほかな|実るほど頭を垂れる稲穂かな|立派な人ほど謙虚である\nめからうろこがおちる|目からうろこが落ちる|急に物事がよくわかる\nもとのもくあみ|元の木阿弥|元の状態に戻ること\nやぶからぼう|やぶから棒|突然なこと\nよわりめにたたりめ|弱り目にたたり目|困った時に悪いことが重なる\nたていたにみず|立て板に水|すらすらと話す\nおいてはこにしたがえ|老いては子に従え|年を取ったら子に任せるのがよい\nひくれてみちとおし|日暮れて道遠し|年を取ったのに、やることがまだ多い\nどろぼうをとらえてなわをなう|泥棒を捕らえて縄をなう|事が起きてからあわてて準備する\nあたまかくしてしりかくさず|頭隠して尻隠さず|悪事の一部を隠して全部隠したつもりでいる\nいわしのあたまもしんじんから|いわしの頭も信心から|つまらない物も信じれば尊く思える\nうそもほうべん|うそも方便|うそも時には役に立つ\nかぜがふけばおけやがもうかる|風が吹けば桶屋がもうかる|思わぬところに影響が出る\nはらはちぶんめ|腹八分目|食べすぎないのが体によい\nひとはみかけによらぬもの|人は見かけによらぬもの|人は見た目だけではわからない\nみずにながす|水に流す|過去のことをなかったことにする\nまくらをたかくしてねる|枕を高くして寝る|安心して眠る",
+    ks: "はつもうで|初詣|冬\nおおみそか|大晦日|冬\nかどまつ|門松|冬\nかがみもち|鏡餅|冬\nおとしだま|お年玉|冬\nななくさがゆ|七草がゆ|冬\nかきぞめ|書き初め|冬\nたこあげ|たこあげ|冬\nはねつき|羽根つき|冬\nすごろく|すごろく|冬\nかるたとり|かるた取り|冬\nゆきだるま|雪だるま|冬\nこたつ|こたつ|冬\nとしこし|年越し|冬\nもちつき|もちつき|冬\nやきいも|焼きいも|冬\nこがらし|木枯らし|冬\nはつゆき|初雪|冬\nしもばしら|霜柱|冬\nゆずゆ|ゆず湯|冬\nとうじ|冬至|冬\nせつぶん|節分|春\nまめまき|豆まき|春\nひなまつり|ひな祭り|春\nひしもち|ひし餅|春\nさくらもち|桜餅|春\nおはなみ|お花見|春\nはなふぶき|花吹雪|春\nたんぽぽ|たんぽぽ|春\nうぐいす|うぐいす|春\nつくし|つくし|春\nなのはな|菜の花|春\nはるかぜ|春風|春\nはるがすみ|春霞|春\nおぼろづき|おぼろ月|春\nしおひがり|潮干狩り|春\nこいのぼり|こいのぼり|春\nかしわもち|かしわ餅|春\nたうえ|田植え|夏\nつゆ|梅雨|夏\nさみだれ|五月雨|夏\nあじさい|あじさい|夏\nほたるがり|ほたる狩り|夏\nたなばた|七夕|夏\nささかざり|笹飾り|夏\nふうりん|風鈴|夏\nすいかわり|すいか割り|夏\nはなびたいかい|花火大会|夏\nぼんおどり|盆踊り|夏\nうちわ|うちわ|夏\nかきごおり|かき氷|夏\nなつまつり|夏祭り|夏\nあさがお|朝顔|夏\nひまわり|ひまわり|夏\nゆうだち|夕立|夏\nゆかた|浴衣|夏\nかとりせんこう|蚊取り線香|夏\nどようのうしのひ|土用の丑の日|夏\nうみびらき|海開き|夏\nなつやすみ|夏休み|夏\nおぼん|お盆|夏\nおつきみ|お月見|秋\nつきみだんご|月見団子|秋\nすすき|すすき|秋\nもみじがり|紅葉狩り|秋\nくりごはん|栗ご飯|秋\nいもほり|芋掘り|秋\nうんどうかい|運動会|秋\nあきまつり|秋祭り|秋\nあかとんぼ|赤とんぼ|秋\nしちごさん|七五三|秋\nいわしぐも|いわし雲|秋\nあきかぜ|秋風|秋\nゆうやけ|夕焼け|秋\nすずむし|鈴虫|秋\nちとせあめ|千歳あめ|秋\nけいろうのひ|敬老の日|秋\nひがんばな|彼岸花|秋\nしんまい|新米|秋\nきのこがり|きのこ狩り|秋\nおちば|落ち葉|秋",
+    tb: "おにぎり|おにぎり\nてんぷら|天ぷら\nすきやき|すき焼き\nおこのみやき|お好み焼き\nたこやき|たこ焼き\nみそしる|みそ汁\nちらしずし|ちらし寿司\nいなりずし|いなり寿司\nおはぎ|おはぎ\nぜんざい|ぜんざい\nたいやき|たい焼き\nみたらしだんご|みたらし団子\nきんぴらごぼう|きんぴらごぼう\nとろろそば|とろろそば\nきつねうどん|きつねうどん\nたまごやき|卵焼き\nやきざかな|焼き魚\nぶりだいこん|ぶり大根\nさばのみそに|さばのみそ煮\nおでん|おでん\nちくぜんに|筑前煮\nひじきのにもの|ひじきの煮物\nうめぼし|梅干し\nつけもの|漬物\nたくあん|たくあん\nゆどうふ|湯豆腐\nそうめん|そうめん\nおしるこ|おしるこ\nあんみつ|あんみつ\nどらやき|どら焼き\nかしわもち|かしわ餅\nせきはん|赤飯\nからあげ|から揚げ\nなべやきうどん|鍋焼きうどん\nざるそば|ざるそば\nかまめし|釜飯",
+    hn: "さくら|桜\nうめ|梅\nもものはな|桃の花\nつばき|椿\nすみれ|すみれ\nあじさい|あじさい\nあさがお|朝顔\nひまわり|ひまわり\nなでしこ|なでしこ\nすずらん|すずらん\nりんどう|りんどう\nなのはな|菜の花\nたんぽぽ|たんぽぽ\nれんげそう|れんげ草\nふじのはな|藤の花\nかきつばた|かきつばた\nすいせん|水仙\nゆり|百合\nばら|ばら\nきく|菊\nほおずき|ほおずき\nひがんばな|彼岸花\nさざんか|さざんか\nろうばい|ろうばい\nぼたん|ぼたん\nはなみずき|はなみずき\nはぎ|萩\nおみなえし|おみなえし"
+  };
+  var PICN = "いぬ ねこ うさぎ くま パンダ さる ぞう きりん ライオン とら うし ぶた うま ひつじ にわとり ひよこ ペンギン かめ かえる さかな たこ かに くじら いるか ちょうちょ はち かたつむり てんとうむし きつね ねずみ ふくろう あひる りす へび しまうま わに コアラ しか りんご みかん バナナ ぶどう いちご すいか もも さくらんぼ レモン メロン トマト にんじん とうもろこし なす きゅうり きのこ くり やきいも おにぎり だんご ケーキ パン たまご おちゃ ソフトクリーム ドーナツ すし ラーメン ぎゅうにゅう パイナップル さくら ひまわり チューリップ ばら もみじ サボテン たいよう つき ほし くも にじ ゆきだるま かみなり かさ ふうせん ピアノ かぎ めがね めざましどけい カメラ テレビ でんわ ラジオ はさみ えんぴつ ほん プレゼント ベル リボン ぼうし くつ てぶくろ マフラー ギター たいこ ラッパ ボール こいのぼり ふうりん かどまつ ひなにんぎょう かぼちゃ クリスマスツリー ちょうちん かなづち でんきゅう ろうそく ほうき ポスト うでどけい くつした きもの いす おふろ かご フライパン ふじさん いえ おしろ とりい タワー くるま じてんしゃ でんしゃ ひこうき ふね バス しょうぼうしゃ きゅうきゅうしゃ ロケット いかり トラクター ヨット きしゃ".split(" ");
+
+  /* ---------- 50音表の暗号 ---------- */
+  // 列は右から あ=1 … わ=10 ん=11、段は上から 1〜5
+  var GJ = ["あいうえお", "かきくけこ", "さしすせそ", "たちつてと", "なにぬねの", "はひふへほ", "まみむめも", "や　ゆ　よ", "らりるれろ", "わ　　　を", "ん　　　　"];
+  var GPOS = {}; GJ.forEach(function (s, c) { for (var r = 0; r < 5; r++) if (s[r] !== "　") GPOS[s[r]] = [c + 1, r + 1]; });
+  var DK1 = "がぎぐげござじずぜぞだぢづでどばびぶべぼ", DK0 = "かきくけこさしすせそたちつてとはひふへほ", HD1 = "ぱぴぷぺぽ", HD0 = "はひふへほ";
+  function gCode(ch) {
+    var i = DK1.indexOf(ch); if (i >= 0) return GPOS[DK0[i]].concat("゛");
+    i = HD1.indexOf(ch); if (i >= 0) return GPOS[HD0[i]].concat("゜");
+    return GPOS[ch] ? GPOS[ch].concat("") : null;
+  }
+  var AWC = { kw: "ことわざ", ks: "季節の言葉", tb: "食べもの", hn: "花" }, AWL = null;
+  function awList() {
+    if (AWL) return AWL; AWL = {};
+    Object.keys(AW).forEach(function (k) { AWL[k] = AW[k].split("\n").map(function (l) { var p = l.split("|"); return { y: p[0], k: p[1], m: p[2] || "", c: k }; }).filter(function (w) { return w.y.split("").every(gCode); }); });
+    return AWL;
+  }
+  var AWK = [{ id: "mix", name: "まぜる" }, { id: "kw", name: "ことわざ" }, { id: "ks", name: "季節の言葉" }, { id: "tb", name: "食べもの" }, { id: "hn", name: "花" }];
+  function genAngou(lv, R, o) {
+    var L = awList(), k = (o && o.cat) || "mix", keys = k === "mix" ? Object.keys(L) : [k];
+    var all = []; keys.forEach(function (kk) { all = all.concat(L[kk]); });
+    var dak = function (w) { return /[がぎぐげござじずぜぞだぢづでどばびぶべぼぱぴぷぺぽ]/.test(w.y); };
+    var rules = lv === "1" ? [function (w) { return !dak(w) && w.y.length >= 4 && w.y.length <= 8; }, function (w) { return w.y.length <= 8; }, function () { return true; }]
+      : lv === "2" ? [function (w) { return dak(w) && w.y.length >= 5 && w.y.length <= 11; }, function (w) { return w.y.length >= 4 && w.y.length <= 12; }, function () { return true; }]
+      : [function (w) { return w.y.length >= 10; }, function (w) { return w.y.length >= 8; }, function () { return true; }];
+    var out = [], seen = {};
+    // まぜるときは、種類がかたよらないように1問ずつ種類を変える
+    var order = k === "mix" ? (lv === "3" ? ["kw", "kw", R.pick(["ks", "tb", "hn"])] : R.shuffle(["kw", R.pick(["ks", "tb", "hn"]), R.pick(["kw", "ks", "tb", "hn"])].concat(lv === "1" ? [R.pick(["ks", "tb", "hn"])] : []))) : lv === "1" ? [k, k, k, k] : [k, k, k];
+    var near = function (w) { return out.some(function (o) { return o.y.indexOf(w.y) >= 0 || w.y.indexOf(o.y) >= 0 || o.k === w.k; }); };
+    order.forEach(function (ck) {
+      var src = L[ck] || all;
+      for (var ri = 0; ri < rules.length; ri++) {
+        var c = src.filter(function (w) { return !seen[w.y] && !near(w) && rules[ri](w); });
+        if (c.length) { var w = R.pick(c); seen[w.y] = 1; out.push(w); return; }
+      }
+    });
+    return { q: out };
+  }
+  function cnum(x, c, r, mark, cx, y, f) {
+    var a = String(c), b = String(r), sep = "-";
+    x.font = "700 " + f + "px " + FONT; var wa = x.measureText(a).width, ws = x.measureText(sep).width, wb = x.measureText(b).width, wm = mark ? x.measureText(mark).width * .8 : 0, tw = wa + ws + wb + wm;
+    var sx = cx - tw / 2; x.textAlign = "left"; x.textBaseline = "alphabetic";
+    x.fillStyle = "#A0522D"; x.fillText(a, sx, y); x.fillStyle = "#333"; x.fillText(sep, sx + wa, y); x.fillStyle = "#2E6DA4"; x.fillText(b, sx + wa + ws, y);
+    if (mark) { x.fillStyle = "#111"; x.fillText(mark, sx + wa + ws + wb - 2, y); }
+  }
+  function drawAngou(x, d, ans) {
+    // 50音表
+    var cw = 92, rh = 70, cols = 11, tx = (W - (cols + 1) * cw) / 2 + cw, ty = 420;
+    x.textAlign = "center"; x.textBaseline = "middle";
+    for (var c = 0; c < cols; c++) { var X = tx + (cols - 1 - c) * cw; x.fillStyle = "#A0522D"; x.font = "700 36px " + FONT; x.fillText(String(c + 1), X + cw / 2, ty + 22); }
+    for (var r = 0; r < 5; r++) {
+      var Y = ty + 46 + r * rh; x.fillStyle = "#2E6DA4"; x.font = "700 36px " + FONT; x.fillText(String(r + 1), tx - cw / 2 + 10, Y + rh / 2);
+      for (var c2 = 0; c2 < cols; c2++) {
+        var X2 = tx + (cols - 1 - c2) * cw, ch = GJ[c2][r];
+        x.fillStyle = c2 % 2 ? "#fff" : "#fbf6ee"; x.fillRect(X2, Y, cw, rh); x.strokeStyle = "#999"; x.lineWidth = 2; x.strokeRect(X2, Y, cw, rh);
+        if (ch !== "　") { x.fillStyle = "#111"; x.font = "700 40px " + FONT; x.fillText(ch, X2 + cw / 2, Y + rh / 2 + 2); }
+      }
+    }
+    var top = ty + 46 + 5 * rh + 50, n = d.q.length, RW = d.q.map(function (w) { return w.y.length > 12 ? 2 : 1; }), tr = RW.reduce(function (a, b) { return a + b; }, 0);
+    var bs = Math.min(90, (H - 110 - top - n * 84) / tr - 52), pad = (H - 110 - top - n * 84 - tr * (bs + 52)) / n, y0 = top;
+    d.q.forEach(function (w, i) {
+      if (i) y0 += 84 + RW[i - 1] * (bs + 52) + pad;
+      var chars = w.y.split(""), rows = RW[i], per = Math.ceil(chars.length / rows);
+      numCircle(x, 110, y0 + 24, i + 1, 26);
+      x.fillStyle = "#555"; x.textAlign = "left"; x.textBaseline = "middle"; x.font = "700 30px " + FONT; x.fillText("（" + AWC[w.c] + "）", 150, y0 + 26);
+      if (ans) { var t = w.c === "kw" ? w.k + "　… " + w.m : w.k + (w.m ? "（" + w.m + "）" : ""); var f = fitText(x, t, W - 420, 32); x.fillStyle = RED; x.font = "700 " + f + "px " + FONT; x.fillText(t, 150 + x.measureText("（" + AWC[w.c] + "）").width + 0, y0 + 26); }
+      var gap = 8;
+      for (var rr = 0; rr < rows; rr++) {
+        var seg = chars.slice(rr * per, rr * per + per), rowW = seg.length * (bs + gap) - gap, ox = (W - rowW) / 2, by = y0 + 84 + rr * (bs + 52) + 6;
+        seg.forEach(function (ch, j) {
+          var bx = ox + j * (bs + gap), cd = gCode(ch);
+          cnum(x, cd[0], cd[1], cd[2], bx + bs / 2, by - 10, 30);
+          x.lineWidth = 3; x.strokeStyle = "#111"; x.strokeRect(bx, by, bs, bs);
+          if (ans) { x.fillStyle = RED; x.textAlign = "center"; x.textBaseline = "middle"; x.font = "700 " + Math.round(bs * .62) + "px " + FONT; x.fillText(ch, bx + bs / 2, by + bs / 2 + 3); }
+        });
+      }
+    });
+    x.textAlign = "left";
+  }
+  function angouIns(d) {
+    var dk = d && d.q.some(function (w) { return /[がぎぐげござじずぜぞだぢづでどばびぶべぼ]/.test(w.y); }), hd = d && d.q.some(function (w) { return /[ぱぴぷぺぽ]/.test(w.y); });
+    var l = ["▶数字は50音表の場所です。茶色の数字が上の列、青色の数字が左の段。", "　例：2-3は「く」。マスにひらがなを書くと、言葉が出てきます。"];
+    if (dk || hd) l.push("　" + (dk ? "「゛」がついていたら にごる字（2-1゛＝が）" : "") + (dk && hd ? "、" : "") + (hd ? "「゜」は ぱ行（6-1゜＝ぱ）" : "") + "です。");
+    return l;
+  }
+
+  /* ---------- やじるし道たどり ---------- */
+  var pics = new Image(), PS = 128, PC = 12; pics.src = "/nougen-pics.webp?v=1";
+  function pic(x, i, cx, cy, s) { if (pics.complete && pics.naturalWidth) x.drawImage(pics, (i % PC) * PS, Math.floor(i / PC) * PS, PS, PS, cx - s / 2, cy - s / 2, s, s); }
+  var DIRV = { "→": [0, 1], "←": [0, -1], "↑": [-1, 0], "↓": [1, 0] }, HOME = PICN.indexOf("いえ");
+  function genMichi(lv, R) {
+    var n = { "1": 4, "2": 5, "3": 6 }[lv], nq = lv === "1" ? 3 : 4, mv = { "1": [2, 2], "2": [3, 3], "3": [4, 5] }[lv];
+    var pool = []; for (var i = 0; i < PICN.length; i++) if (i !== HOME) pool.push(i);
+    var g = R.shuffle(pool).slice(0, n * n), st = null;
+    if (lv !== "3") { st = R.int(0, n * n - 1); g[st] = HOME; }
+    var qs = [], used = {}, tries = 0;
+    while (qs.length < nq && tries++ < 3000) {
+      var s = lv === "3" ? R.int(0, n * n - 1) : st, r = Math.floor(s / n), c = s % n, steps = [], prev = null, path = [s], ok = true;
+      var m = R.int(mv[0], mv[1]);
+      for (var k = 0; k < m; k++) {
+        var ds = Object.keys(DIRV).filter(function (dd) {
+          if (prev && (DIRV[dd][0] === 0) === (DIRV[prev][0] === 0)) return false;
+          var v = DIRV[dd]; return r + v[0] >= 0 && r + v[0] < n && c + v[1] >= 0 && c + v[1] < n;
+        });
+        if (!ds.length) { ok = false; break; }
+        var dd = R.pick(ds), v = DIRV[dd], room = 0;
+        while (r + v[0] * (room + 1) >= 0 && r + v[0] * (room + 1) < n && c + v[1] * (room + 1) >= 0 && c + v[1] * (room + 1) < n) room++;
+        var cnt = R.int(1, Math.min(room, n - 1));
+        for (var z = 0; z < cnt; z++) { r += v[0]; c += v[1]; path.push(r * n + c); }
+        steps.push([dd, cnt]); prev = dd;
+      }
+      var e = r * n + c;
+      if (!ok || e === s || used[e]) continue;
+      if (lv === "3" && qs.some(function (q) { return q.s === s; })) continue;
+      used[e] = 1; qs.push({ s: s, m: steps, e: e, p: path });
+    }
+    return { n: n, g: g, st: st, q: qs };
+  }
+  function drawMichi(x, d, ans) {
+    var n = d.n, gs = Math.min(1060, 1040), cs = gs / n, ox = (W - gs) / 2, oy = 400;
+    for (var i = 0; i < n * n; i++) {
+      var X = ox + (i % n) * cs, Y = oy + Math.floor(i / n) * cs;
+      x.fillStyle = i === d.st ? "#FFF3C4" : "#fff"; x.fillRect(X, Y, cs, cs);
+      x.strokeStyle = "#555"; x.lineWidth = 3; x.strokeRect(X, Y, cs, cs);
+      pic(x, d.g[i], X + cs / 2, Y + cs / 2 - (i === d.st ? cs * .06 : 0), cs * (i === d.st ? .6 : .72));
+      if (i === d.st) { x.fillStyle = "#A0522D"; x.font = "700 " + Math.round(cs * .15) + "px " + FONT; x.textAlign = "center"; x.textBaseline = "middle"; x.fillText("スタート", X + cs / 2, Y + cs * .88); }
+    }
+    var QC = ["rgba(215,38,46,.8)", "rgba(46,109,164,.8)", "rgba(39,140,72,.8)", "rgba(200,97,42,.85)"];
+    if (ans) d.q.forEach(function (q, qi) {
+      var off = (qi - 1.5) * 6; x.save(); x.translate(off, off);
+      x.strokeStyle = QC[qi]; x.lineWidth = 7; x.lineJoin = "round"; x.lineCap = "round"; x.beginPath();
+      q.p.forEach(function (c, j) { var px = ox + (c % n + .5) * cs, py = oy + (Math.floor(c / n) + .5) * cs; if (j) x.lineTo(px, py); else x.moveTo(px, py); }); x.stroke();
+      x.restore(); var ex = ox + (q.e % n + .5) * cs, ey = oy + (Math.floor(q.e / n) + .5) * cs;
+      x.lineWidth = 6; x.strokeStyle = QC[qi]; x.beginPath(); x.arc(ex, ey, cs * .44, 0, Math.PI * 2); x.stroke(); x.lineCap = "butt";
+      x.fillStyle = QC[qi]; x.beginPath(); x.arc(ex + cs * .34, ey - cs * .34, 22, 0, Math.PI * 2); x.fill(); x.fillStyle = "#fff"; x.font = "700 30px " + FONT; x.textAlign = "center"; x.textBaseline = "middle"; x.fillText(String(qi + 1), ex + cs * .34, ey - cs * .34 + 1);
+    });
+    var top = oy + gs + 40, gap = Math.min(125, (H - 90 - top) / d.q.length);
+    d.q.forEach(function (q, i) {
+      var y = top + gap * i + gap / 2; numCircle(x, 110, y, i + 1, 28);
+      var bw = d.st == null ? 250 : 300, bx = W - 90 - bw, cx = 160, sp = d.st == null ? 22 : 40, f = d.st == null ? 40 : 46;
+      x.textAlign = "left"; x.textBaseline = "middle"; x.fillStyle = "#111";
+      var wid = function (ff) { var w0 = 0; x.font = "700 " + (ff + 8) + "px " + FONT; q.m.forEach(function (s) { w0 += x.measureText(s[0]).width + 6; }); x.font = "700 " + ff + "px " + FONT; q.m.forEach(function (s) { w0 += x.measureText(s[1] + "つ").width + sp; }); return w0; };
+      var room = bx - 30 - cx - (d.st == null ? 180 : 0); while (f > 26 && wid(f) > room) { f -= 2; sp = Math.max(12, sp - 2); }
+      if (d.st == null) { x.font = "700 34px " + FONT; x.fillText("「", cx, y + 2); cx += 30; pic(x, d.g[q.s], cx + 34, y, 66); cx += 72; x.fillText("」から", cx, y + 2); cx += x.measureText("」から").width + 18; }
+      q.m.forEach(function (s) { x.font = "700 " + (f + 8) + "px " + FONT; x.fillText(s[0], cx, y + 2); cx += x.measureText(s[0]).width + 6; x.font = "700 " + f + "px " + FONT; var t = s[1] + "つ"; x.fillText(t, cx, y + 4); cx += x.measureText(t).width + sp; }); ansBox(x, bx, y, bw, Math.min(104, gap - 14), null);
+      if (ans) { pic(x, d.g[q.e], bx + 48, y, 70); x.fillStyle = RED; var nm = PICN[d.g[q.e]], ff = fitText(x, nm, bw - 104, 34); x.font = "700 " + ff + "px " + FONT; x.fillText(nm, bx + 92, y + 2); }
+    });
+    x.textAlign = "left";
+  }
+  function michiIns(d) {
+    return d && d.st == null ? ["▶「 」の絵のマスから出発して、やじるしの向きに書いてある数だけ", "　マスを進みます。最後に着いたマスの絵を、右の枠に書きましょう。"]
+      : ["▶「スタート」のマスから出発して、やじるしの向きに書いてある数だけ", "　マスを進みます。最後に着いたマスの絵を、右の枠に書きましょう。"];
+  }
+
+  /* ---------- お誕生日推理 ---------- */
+  var BNAME = ["はなこ", "たろう", "よしこ", "ひろし", "かずこ", "まさお", "ふみこ", "しげる", "きよこ", "いさむ", "みちこ", "すすむ", "せつこ", "まもる", "ひさこ", "たけし", "えいこ", "あきら", "のりこ", "かずお"];
+  function bHints(Y, M, nd) {
+    var wd = function (dd) { return new Date(Y, M - 1, dd).getDay(); }, H = [];
+    var add = function (lv, t, f) { H.push({ lv: lv, t: t, f: f }); };
+    WD.forEach(function (w, i) { add(1, w + "曜日です。", function (dd) { return wd(dd) === i; }); add(1, w + "曜日ではありません。", function (dd) { return wd(dd) !== i; }); });
+    add(1, "土曜日と日曜日ではありません。", function (dd) { var k = wd(dd); return k !== 0 && k !== 6; });
+    add(1, "土曜日か日曜日です。", function (dd) { var k = wd(dd); return k === 0 || k === 6; });
+    [5, 8, 10, 12, 15, 18, 20, 22, 25].forEach(function (v) { add(1, v + "日以降です（" + v + "日も入ります）。", function (dd) { return dd >= v; }); add(1, v + "日以前です（" + v + "日も入ります）。", function (dd) { return dd <= v; }); });
+    add(1, "偶数の日です（2・4・6…）。", function (dd) { return dd % 2 === 0; });
+    add(1, "奇数の日です（1・3・5…）。", function (dd) { return dd % 2 === 1; });
+    [1, 2, 3, 5].forEach(function (k) { add(2, "日にちに「" + k + "」の数字が入っています。", function (dd) { return String(dd).indexOf(String(k)) >= 0; }); add(2, "日にちに「" + k + "」の数字は入っていません。", function (dd) { return String(dd).indexOf(String(k)) < 0; }); });
+    add(2, "1けたの日です（1日〜9日）。", function (dd) { return dd < 10; });
+    add(2, "2けたの日です（10日〜）。", function (dd) { return dd >= 10; });
+    add(2, "5でわりきれる日ではありません。", function (dd) { return dd % 5 !== 0; });
+    add(2, "カレンダーのいちばん上の段にも、いちばん下の段にもありません。", function (dd) { var f = new Date(Y, M - 1, 1).getDay(), row = Math.floor((f + dd - 1) / 7), last = Math.floor((f + nd - 1) / 7); return row !== 0 && row !== last; });
+    add(3, "3でわりきれる日です。", function (dd) { return dd % 3 === 0; });
+    add(3, "3でわりきれない日です。", function (dd) { return dd % 3 !== 0; });
+    add(3, "4でわりきれる日です。", function (dd) { return dd % 4 === 0; });
+    for (var s = 2; s <= 10; s++) (function (s) { add(3, "日にちの数字を足すと " + s + " になります（例：23日なら 2＋3＝5）。", function (dd) { return String(dd).split("").reduce(function (a, b) { return a + +b; }, 0) === s; }); })(s);
+    add(3, "日にちの数字を足すと、5より大きくなります（例：23日なら 2＋3＝5）。", function (dd) { return String(dd).split("").reduce(function (a, b) { return a + +b; }, 0) > 5; });
+    add(3, "その日の1週間後も、同じ月の中です。", function (dd) { return dd + 7 <= nd; });
+    add(3, "その日の1週間前は、前の月です。", function (dd) { return dd - 7 < 1; });
+    return H;
+  }
+  function genTanjou(lv, R) {
+    var k = { "1": 3, "2": 4, "3": 5 }[lv], L = +lv;
+    for (var tr = 0; tr < 60; tr++) {
+      var Y = R.int(2026, 2030), M = R.int(1, 12), nd = new Date(Y, M, 0).getDate(), T = R.int(1, nd), all = bHints(Y, M, nd);
+      var cand = all.filter(function (h) { return h.lv <= L && h.f(T) && !(L > 1 && /曜日です。$/.test(h.t)); });
+      var days = []; for (var dd = 1; dd <= nd; dd++) days.push(dd);
+      for (var it = 0; it < 400; it++) {
+        var set = R.shuffle(cand.slice()).slice(0, k);
+        if (L > 1 && !set.some(function (h) { return h.lv === L; })) continue;
+        var left = days.filter(function (dd) { return set.every(function (h) { return h.f(dd); }); });
+        if (left.length !== 1) continue;
+        var need = set.every(function (h) { return days.filter(function (dd) { return set.every(function (g) { return g === h || g.f(dd); }); }).length > 1; });
+        if (!need) continue;
+        // ヒントの順番：かんたんなものから
+        set.sort(function (a, b) { return a.lv - b.lv; });
+        return { Y: Y, M: M, nd: nd, T: T, nm: R.pick(BNAME), h: set.map(function (h) { return all.indexOf(h); }) };
+      }
+    }
+    return null;
+  }
+  function drawTanjou(x, d, ans) {
+    var all = bHints(d.Y, d.M, d.nd), hs = d.h.map(function (i) { return all[i]; }), f = new Date(d.Y, d.M - 1, 1).getDay(), rows = Math.ceil((f + d.nd) / 7);
+    var cw = 160, rh = rows > 5 ? 112 : 132, ox = (W - cw * 7) / 2, oy = 500;
+    x.fillStyle = "#111"; x.textAlign = "center"; x.textBaseline = "middle"; x.font = "700 54px " + FONT; x.fillText(d.Y + "年 " + d.M + "月", W / 2, oy - 34);
+    var hy = oy + 20;
+    "日月火水木金土".split("").forEach(function (w, i) { x.fillStyle = i === 0 ? "#C0392B" : i === 6 ? "#2E6DA4" : "#333"; x.font = "700 36px " + FONT; x.fillText(w, ox + cw * (i + .5), hy + 22); });
+    var gy = hy + 50, left = [];
+    for (var dd = 1; dd <= d.nd; dd++) {
+      var p = f + dd - 1, c = p % 7, r = Math.floor(p / 7), X = ox + c * cw, Y = gy + r * rh, out = !hs.every(function (h) { return h.f(dd); });
+      x.fillStyle = ans && dd === d.T ? "#FDE2E2" : "#fff"; x.fillRect(X, Y, cw, rh);
+      x.fillStyle = c === 0 ? "#C0392B" : c === 6 ? "#2E6DA4" : "#111"; x.font = "700 48px " + FONT; x.fillText(String(dd), X + cw / 2, Y + rh / 2 + 2);
+      if (ans && out) { x.strokeStyle = "rgba(215,38,46,.45)"; x.lineWidth = 4; x.beginPath(); x.moveTo(X + 30, Y + 18); x.lineTo(X + cw - 30, Y + rh - 18); x.moveTo(X + cw - 30, Y + 18); x.lineTo(X + 30, Y + rh - 18); x.stroke(); }
+      if (ans && dd === d.T) { x.strokeStyle = RED; x.lineWidth = 6; x.beginPath(); x.arc(X + cw / 2, Y + rh / 2, rh * .42, 0, Math.PI * 2); x.stroke(); }
+    }
+    x.strokeStyle = "#888"; x.lineWidth = 2;
+    for (var r2 = 0; r2 <= rows; r2++) { x.beginPath(); x.moveTo(ox, gy + r2 * rh); x.lineTo(ox + cw * 7, gy + r2 * rh); x.stroke(); }
+    for (var c2 = 0; c2 <= 7; c2++) { x.beginPath(); x.moveTo(ox + c2 * cw, gy); x.lineTo(ox + c2 * cw, gy + rows * rh); x.stroke(); }
+    var ty = gy + rows * rh + 75, lg = Math.min(90, (H - 340 - ty) / hs.length);
+    x.textAlign = "left";
+    hs.forEach(function (h, i) {
+      var y = ty + i * lg; x.fillStyle = "#fff8ec"; x.fillRect(100, y - lg / 2 + 6, W - 200, lg - 12);
+      x.fillStyle = "#A0522D"; x.font = "700 36px " + FONT; x.fillText("ヒント" + (i + 1), 125, y + 2);
+      x.fillStyle = "#111"; var ff = fitText(x, h.t, W - 200 - 200, 38); x.font = "700 " + ff + "px " + FONT; x.fillText(h.t, 290, y + 2);
+    });
+    var ay = H - 190; x.fillStyle = "#111"; x.font = "700 42px " + FONT; x.textBaseline = "middle";
+    var lab = d.nm + "さんのお誕生日は"; x.fillText(lab, 120, ay);
+    var lx = 120 + x.measureText(lab).width + 20; x.fillText(d.M + "月", lx, ay); lx += x.measureText(d.M + "月").width + 10;
+    ansBox(x, lx, ay, 140, 96, ans ? String(d.T) : null, 52); lx += 150; x.fillStyle = "#111"; x.font = "700 42px " + FONT; x.fillText("日（", lx, ay); lx += x.measureText("日（").width + 6;
+    ansBox(x, lx, ay, 120, 96, ans ? WD[new Date(d.Y, d.M - 1, d.T).getDay()] : null, 52); lx += 130; x.fillStyle = "#111"; x.font = "700 42px " + FONT; x.fillText("曜日）", lx, ay);
+  }
+  function tanjouIns(d) { return ["▶" + (d ? d.nm : "") + "さんのお誕生日は、" + (d ? d.M : "") + "月のどこかです。", "　ヒントを全部使って、カレンダーから1日を見つけましょう。", "　（ちがう日に×をつけていくと、分かりやすいです）"]; }
+
   var LV3 = [{ id: "1", name: "初級" }, { id: "2", name: "中級" }, { id: "3", name: "上級" }];
   var TYPES = [
     { id: "tenzu", name: "点図形", fresh: 1, lv: LV3, gen: genTenzu, draw: drawTenzu, ins: "▶左の見本と同じ形を、右の点をつないで写しましょう。" },
@@ -546,6 +785,9 @@
     { id: "juu", name: "足した数さがし", fresh: 1, lv: [{ id: "1", name: "6×6" }, { id: "2", name: "8×8" }, { id: "3", name: "10×10" }], opts: [{ id: "sum", name: "足して", items: SUMS }, { id: "dir", name: "となりの向き", items: DIRS }], gen: genJuu, draw: drawJuu, ins: function (o) { return ["▶となり合う2つの数（" + ((o && o.dir) === "all" ? "たて・よこ・ななめ" : "たて・よこ") + "）で、足して" + ((o && o.sum) || 10) + "になる組を", "　○で囲みましょう。"]; }, tt: function (l, o) { return "足した数さがし（足して" + ((o && o.sum) || 10) + "）"; } },
     { id: "chigau", name: "違う文字さがし", fresh: 1, lv: LV3, opts: [{ id: "ch", name: "文字の種類", items: CHK }], gen: genChigau, draw: drawChigau, ins: "▶1つだけ違う文字があります。見つけて○で囲みましょう。" },
     { id: "kotoba", name: "ことば作り", fresh: 1, lv: [{ id: "1", name: "初級（10文字）" }, { id: "2", name: "中級（9文字）" }, { id: "3", name: "上級（8文字）" }], gen: genKotoba, draw: drawKotoba, ins: ["▶上のひらがなを使って、3文字以上の言葉を6つ作りましょう。", "　1つの言葉の中で、同じ字は1回ずつしか使えません。"], tt: function (l) { return "ことば作り " + l.name.replace(/（.*/, ""); } },
+    { id: "angou", name: "50音表の暗号", fresh: 1, lv: LV3, opts: [{ id: "cat", name: "出てくる言葉", items: AWK }], gen: genAngou, draw: drawAngou, ins: "", insD: angouIns, tt: function (l) { return "50音表の暗号（" + l.name + "）"; } },
+    { id: "michi", name: "やじるし道たどり", fresh: 1, lv: [{ id: "1", name: "初級（4×4）" }, { id: "2", name: "中級（5×5）" }, { id: "3", name: "上級（6×6）" }], gen: genMichi, draw: drawMichi, ins: "", insD: michiIns, tt: function (l) { return "やじるし道たどり " + l.name.replace(/（.*/, ""); } },
+    { id: "tanjou", name: "お誕生日推理", fresh: 1, lv: [{ id: "1", name: "初級（ヒント3つ）" }, { id: "2", name: "中級（ヒント4つ）" }, { id: "3", name: "上級（ヒント5つ）" }], gen: genTanjou, draw: drawTanjou, ins: "", insD: tanjouIns, tt: function (l) { return "お誕生日推理 " + l.name.replace(/（.*/, ""); } },
     { id: "tokei", name: "時計クイズ", lv: LV3, gen: genTokei, draw: drawTokei, ins: "▶何時何分か、時計の下に書きましょう。" },
     { id: "okaimono", name: "お買い物計算", lv: LV3, gen: genOkaimono, draw: function (x, d, a) { textRows(x, d.r, a, 230); }, ins: "▶いくらになるか、右の枠に書きましょう。" },
     { id: "jikan", name: "時間の計算", lv: LV3, gen: genJikan, draw: function (x, d, a) { textRows(x, d.r, a, 260); }, ins: "▶何時何分になるか、右の枠に書きましょう。" },

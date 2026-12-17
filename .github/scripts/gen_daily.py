@@ -12,7 +12,7 @@ import json, os, sys, time, urllib.request, datetime as D
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 SRC = os.environ.get("GEN_SRC", "https://rekupuri.com")
 DAY_MAX = 10
-NG = ["tenzu", "meiro", "sudoku", "kigou", "kigoujo", "juu", "chigau", "kotoba", "tokei", "okaimono", "jikan", "cal", "tsugi", "ana", "suuji"]
+NG = ["tenzu", "meiro", "sudoku", "kigou", "kigoujo", "juu", "chigau", "kotoba", "angou", "michi", "tanjou", "tokei", "okaimono", "jikan", "cal", "tsugi", "ana", "suuji"]
 KS = ["a", "s", "m", "d", "as", "mk"]
 JST = D.timezone(D.timedelta(hours=9))
 today = os.environ.get("GEN_TODAY") or D.datetime.now(JST).strftime("%Y-%m-%d")
