@@ -796,6 +796,10 @@
     { id: "ana", name: "数の並び 穴あき", lv: LV3, gen: function (l, R) { return genNarabi(l, R, true); }, draw: drawNarabi, ins: "▶きまりを見つけて、□に入る数を書きましょう。" },
     { id: "suuji", name: "数字探し", lv: [{ id: "1", name: "1〜30" }, { id: "2", name: "1〜50" }, { id: "3", name: "1〜80" }], gen: genSuuji, draw: drawSuuji, noAns: 1, ins: "▶1から順番に、数字を指でたどりましょう。", tt: function (l) { return "数字探し " + l.name; } }
   ];
+  var GRP = { kotoba: "kotoba", angou: "kotoba", chigau: "kotoba", tenzu: "miru", meiro: "miru", kigou: "miru", kigoujo: "miru", suuji: "miru", tokei: "miru", sudoku: "kangae", michi: "kangae", tanjou: "kangae", juu: "keisan", okaimono: "keisan", jikan: "keisan", cal: "keisan", tsugi: "keisan", ana: "keisan" };
+  var GROUPS = [{ id: "kotoba", name: "ことば" }, { id: "miru", name: "見る・さがす" }, { id: "kangae", name: "考える" }, { id: "keisan", name: "計算・数" }];
+  var NEWS = { angou: "2027-01-17", michi: "2027-01-17", tanjou: "2027-01-17" };
+  TYPES.forEach(function (t) { t.grp = GRP[t.id] || "miru"; t.fresh = NEWS[t.id] && Date.now() < Date.parse(NEWS[t.id]) ? 1 : 0; });
   function type(id) { return TYPES.find(function (t) { return t.id === id; }) || TYPES[0]; }
   function lvOf(t, id) { return t.lv.find(function (l) { return l.id === id; }) || t.lv[0]; }
   function opt(t, os) {
@@ -826,5 +830,5 @@
       return d;
     });
   }
-  window.NG = { TYPES: TYPES, type: type, title: title, describe: describe, make: make, opt: opt, optStr: optStr, draw: draw, pdf: pdf, ready: ready, rng: rng, _: { sdkSolve: sdkSolve, mazePath: mazePath, juuPairs: juuPairs } };
+  window.NG = { TYPES: TYPES, GROUPS: GROUPS, type: type, title: title, describe: describe, make: make, opt: opt, optStr: optStr, draw: draw, pdf: pdf, ready: ready, rng: rng, _: { sdkSolve: sdkSolve, mazePath: mazePath, juuPairs: juuPairs } };
 })();

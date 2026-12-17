@@ -36,6 +36,7 @@
 .acts{display:flex;flex-direction:column;gap:10px;margin-top:22px}
 .acts .btn{height:50px;font-size:16px;width:100%;justify-content:center}
 .acts .sub2{display:flex;gap:10px}.acts .sub2 .btn{height:44px;font-size:15px}
+.chips button .nw{display:inline-block;font-size:10px;font-weight:700;color:#fff;background:var(--acc);border-radius:4px;padding:0 4px;margin-left:5px;vertical-align:2px;line-height:1.5}.chips button[aria-pressed="true"] .nw{background:#fff;color:var(--btn)}
 .note{font-size:13.5px;color:var(--mute);margin:14px 0 0;line-height:1.7}
 .pv{position:sticky;top:84px}
 .ktabs{display:flex;gap:8px;margin-bottom:12px}
@@ -53,13 +54,15 @@
 <body>
 <div id="hd"></div>
 <main class="kw">
-<div class="ph1"><div class="ey">CALCULATION</div><h1>計算プリントをつくる</h1><p>種類と桁を選ぶと、押すたびに新しい問題の計算プリントができます。答えも自動でつくので、そのまま丸付けに使えます。</p></div>
+<div class="ph1"><div class="ey">CALCULATION</div><h1>計算プリントをつくる</h1><p>種類と桁を選ぶと、押すたびに新しい問題の計算プリントができます。お買い物計算・時間の計算など、暮らしの計算もつくれます。答えも自動でつくので、そのまま丸付けに使えます。</p></div>
 <div class="kg">
 <section class="kc" aria-label="問題の設定">
 <h2>問題をえらぶ</h2>
 <div class="grp"><div class="lb">計算の種類</div><div class="chips" id="op"></div></div>
-<div class="grp"><div class="lb">桁・難しさ</div><div class="chips" id="lv"></div></div>
-<div class="grp"><div class="lb">問題の数</div><div class="chips" id="ct"></div></div>
+<div class="grp"><div class="lb">暮らしの計算・数</div><div class="chips" id="op2"></div></div>
+<div class="grp"><div class="lb" id="lvlb">桁・難しさ</div><div class="chips" id="lv"></div></div>
+<div id="nopts"></div>
+<div class="grp" id="ctg"><div class="lb">問題の数</div><div class="chips" id="ct"></div></div>
 <div class="acts">
 <button class="btn p" id="regen" type="button">別の問題にする</button>
 <div class="sub2"><button class="btn" id="save" type="button">保存する（PDF）</button><button class="btn" id="prt" type="button">印刷する</button></div>
@@ -76,6 +79,7 @@
 <div id="ft"></div>
 <script src="/rk.js?v=1797100002"></script>
 <script src="/keisan-draw.js?v=3"></script>
+<script src="/nougen.js?v=15"></script>
 <script>
 (function(){
 if(!window.RK_EMBED)try{document.getElementById("hd").innerHTML=RK.header("noutore");document.getElementById("ft").innerHTML=RK.footer("noutore");}catch(e){}
@@ -192,7 +196,51 @@ function showMinna(){LG=grp0();var g=document.getElementById("mgrid"),c=document
   g.appendChild(a);});});}
 var _render=render;render=function(){if(st.view){RKK.draw(cv,{title:st.view.title,ct:st.view.ct,qs:st.view.qs,ans:st.ans});return;}_render();};
 
-ui();gen();RKK.ready().then(render);render();loadMinna();
+/* 暮らしの計算・数（脳トレの自動生成のうち計算系）をこのページで作る */
+var NGK=window.NG?NG.TYPES.filter(function(t){return t.grp==="keisan";}):[],nseed=function(){return 1+Math.floor(Math.random()*2147483000);};
+st.ng=null;st.o="";st.seed=nseed();
+(function(){var q=new URLSearchParams(location.search),sv2=null;try{sv2=JSON.parse(localStorage.getItem("rk_keisan")||"null");}catch(e){}
+ if(q.get("ng")&&NGK.some(function(t){return t.id===q.get("ng");})){st.ng=q.get("ng");st.lv=q.get("lv")||"1";}
+ else if(!q.get("op")&&sv2&&sv2.ng&&NGK.some(function(t){return t.id===sv2.ng;})){st.ng=sv2.ng;st.lv=sv2.lv;st.o=sv2.o||"";}
+ if(st.ng&&!NG.type(st.ng).lv.some(function(l){return l.id===st.lv;}))st.lv=NG.type(st.ng).lv[0].id;})();
+function nty(){return NG.type(st.ng);}
+function ncur(){return st.view&&st.view.t?st.view:{t:st.ng,lv:st.lv,o:st.o,seed:st.seed};}
+function nchips(el,items,c,on){el.innerHTML="";items.forEach(function(it){var b=document.createElement("button");b.type="button";b.setAttribute("aria-pressed",String(it.id===c));b.innerHTML=it.name+(it.fresh?'<span class="nw">NEW</span>':"");b.onclick=function(){on(it.id);};el.appendChild(b);});}
+function pickNg(id){st.ng=id;st.lv=NG.type(id).lv[0].id;st.o="";refresh();}
+var ui0=ui;
+ui=function(){var box=document.getElementById("nopts");box.innerHTML="";
+ if(!st.ng){ui0();nchips(document.getElementById("op2"),NGK,null,pickNg);document.getElementById("ctg").style.display="";document.getElementById("lvlb").textContent="桁・難しさ";return;}
+ chips(document.getElementById("op"),OPS,null,function(id){st.ng=null;st.op=id;st.lv=curOp().lv[0].id;refresh();});
+ nchips(document.getElementById("op2"),NGK,st.ng,pickNg);
+ nchips(document.getElementById("lv"),nty().lv,st.lv,function(id){st.lv=id;refresh();});
+ document.getElementById("ctg").style.display="none";document.getElementById("lvlb").textContent=st.ng==="juu"?"マスの数":"難しさ";
+ var om=NG.opt(nty(),st.o);st.o=NG.optStr(nty(),om);(nty().opts||[]).forEach(function(g){var d=document.createElement("div");d.className="grp";d.innerHTML='<div class="lb"></div><div class="chips"></div>';d.querySelector(".lb").textContent=g.name;nchips(d.querySelector(".chips"),g.items,om[g.id],function(id){om[g.id]=id;st.o=NG.optStr(nty(),om);refresh();});box.appendChild(d);});};
+grp0=function(){return st.ng?"ng:"+st.ng:(st.op==="mk"?"mk":"calc");};
+var refresh0=refresh;
+refresh=function(){if(!st.ng){refresh0();return;}st.view=null;st.seed=nseed();try{localStorage.setItem("rk_keisan",JSON.stringify({op:st.op,lv:st.lv,ct:st.ct,ng:st.ng,o:st.o}));}catch(e){}ui();render();if(LG!==grp0()){LG=grp0();showMinna();}};
+var render1=render;
+render=function(){if(st.ng||(st.view&&st.view.t)){var o=ncur();NG.draw(cv,{t:o.t,lv:o.lv,o:o.o,seed:o.seed,ans:st.ans});return;}render1();};
+function nshare(o){if(!PROD)return;var k=o.t+o.lv+(o.o||"")+o.seed;if(posted[k])return;posted[k]=1;try{fetch("/api/nougen",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({t:o.t,lv:o.lv,o:o.o||"",s:o.seed,did:did()}),keepalive:true}).then(function(r){return r.json();}).then(function(j){if(j&&j.added)setTimeout(function(){NMN=null;showMinna();},1500);}).catch(function(){});}catch(e){}}
+function nglog(o,pr){try{if(window.RK&&RK.logSave)RK.logSave("gen:ng:"+o.t+":"+o.lv+":"+(o.o||"-"),pr?"print":"gen",{sd:String(o.seed),lp:o.minna?"minna":"make"});}catch(e){}}
+function nsave(o,own){NG.pdf(o).then(function(d){d.save(NG.title(o.t,o.lv,o.o)+".pdf");nglog(o,false);toast("問題と答えをPDFで保存しました");if(own)nshare(o);}).catch(function(){toast("PDFを作れませんでした。時間をおいて試してください");});}
+function nprint(o,own){var w=window.open("","_blank");if(w)w.document.write('<p style="font:16px sans-serif;padding:24px">印刷用のPDFを作成しています…</p>');NG.pdf(o).then(function(d){d.autoPrint();var u=d.output("bloburl");if(w)w.location.href=u;else location.href=u;nglog(o,true);if(own)nshare(o);}).catch(function(){if(w)w.close();toast("印刷用のPDFを作れませんでした");});}
+document.getElementById("regen").onclick=function(){st.view=null;if(st.ng){st.seed=nseed();render();}else{gen();render();}};
+document.getElementById("save").onclick=function(){if(st.ng||(st.view&&st.view.t))nsave(ncur(),!st.view);else savePdf(cur(),true);};
+document.getElementById("prt").onclick=function(){if(st.ng||(st.view&&st.view.t))nprint(ncur(),!st.view);else printPdf(cur(),true);};
+var NMN=null,show0=showMinna;
+showMinna=function(){if(!st.ng){show0();return;}LG=grp0();var g=document.getElementById("mgrid"),c=document.getElementById("mcnt"),t=st.ng;document.getElementById("mtl").textContent="みんなが作った"+nty().name;
+ if(!NMN){fetch("/api/nougen",{cache:"no-store"}).then(function(r){return r.json();}).then(function(j){NMN=(j&&j.items)||[];if(st.ng===t)showMinna();}).catch(function(){NMN=[];if(st.ng===t)showMinna();});return;}
+ var L=NMN.filter(function(it){return it.t===t;});c.textContent=L.length?"（最新"+L.length+"枚）":"";
+ if(!L.length){g.innerHTML='<p class="mempty">まだありません。作って保存・印刷したプリントが、ここに並んでいきます。</p>';return;}
+ g.innerHTML="";NG.ready().then(function(){L.forEach(function(it){var a=document.createElement("article");a.className="mc";var ti=NG.title(it.t,it.lv,it.o);
+  a.innerHTML='<button type="button" class="mth"><canvas></canvas></button><div class="mtt"><b></b><span>'+ago(it.t2)+'</span></div><div class="mac"><button type="button" class="btn p" data-s>保存する</button><button type="button" class="btn" data-p>印刷する</button></div>';
+  a.querySelector(".mtt b").textContent=ti;a.querySelector(".mth").setAttribute("aria-label",ti+"を表示");
+  var o={t:it.t,lv:it.lv,o:it.o||"",seed:it.s,minna:1};NG.draw(a.querySelector("canvas"),{t:o.t,lv:o.lv,o:o.o,seed:o.seed,ans:false,scale:.22});
+  a.querySelector(".mth").onclick=function(){st.view=o;tab(false);window.scrollTo({top:document.querySelector(".kg").offsetTop-80,behavior:"smooth"});};
+  a.querySelector("[data-s]").onclick=function(){nsave(o,false);};a.querySelector("[data-p]").onclick=function(){nprint(o,false);};
+  g.appendChild(a);});});};
+
+ui();gen();RKK.ready().then(render);if(window.NG)NG.ready().then(render);render();loadMinna();
 if(location.hash==="#minna")setTimeout(function(){var m=document.getElementById("minna");if(m)m.scrollIntoView();},400);
 })();
 </script>
