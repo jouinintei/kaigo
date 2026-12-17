@@ -1603,7 +1603,7 @@ window.NURIE_LIST = [
   { season: "通年", genre: "その他", title: "色鉛筆立て", diff: "初級", file: "iroenpitsu_sho.png", sample: "iroenpitsu_sho_sample.jpg", added: "2026-11", date: "2026-11-19", desc: "筆立ていっぱいの色鉛筆と、クレヨン・消しゴム", v: "1795069653534" },
   { season: "通年", genre: "動物", title: "ウミガメ", diff: "初級", file: "umigame_sho.png", sample: "umigame_sho_sample.jpg", added: "2026-11", date: "2026-11-19", desc: "泡と海藻のそばを、ゆったり泳ぐウミガメ", v: "1795059152284" },
   { season: "通年", genre: "風物詩", title: "かざぐるま", diff: "初級", file: "kazaguruma_sho.png", sample: "kazaguruma_sho_sample.jpg", added: "2026-11", date: "2026-11-19", desc: "リボンで束ねて花瓶にさした、5本のかざぐるま", v: "1795069653534" },
-  { season: "通年", genre: "行事", title: "くす玉と水引の祝い飾り", diff: "中級", file: "kusudama_mizuhiki_chu.png", sample: "kusudama_mizuhiki_chu_sample.jpg", added: "2026-11", date: "2026-11-19", v: "1795018392099" },
+  { season: "通年", genre: "行事", title: "くす玉と水引の祝い飾り", diff: "中級", file: "kusudama_mizuhiki_chu.png", sample: "kusudama_mizuhiki_chu_sample.jpg", added: "2026-11", date: "2026-11-19", v: "1797500296202" },
   { season: "通年", genre: "食べ物", title: "ドロップ缶", diff: "初級", file: "drop_kan_sho.png", sample: "drop_kan_sho_sample.jpg", added: "2026-11", date: "2026-11-19", desc: "ふたを開けたドロップ缶と、こぼれた包み飴", v: "1795069653534" },
   { season: "通年", genre: "その他", title: "続きを描く湯のみと風呂敷", diff: "初級", file: "tsuzuki_yunomi_sho.png", sample: "tsuzuki_yunomi_sho_sample.jpg", added: "2026-11", date: "2026-11-19", v: "1795018392099" },
   { season: "通年", genre: "動物", title: "ベタの水槽", diff: "初級", file: "betta_suisou_sho.png", sample: "betta_suisou_sho_sample.jpg", added: "2026-11", date: "2026-11-19", desc: "ひれの大きなベタが2匹泳ぐ、丸いガラスの金魚鉢", v: "1795069653534" },
