@@ -651,15 +651,15 @@ ${hasReq ? `<a class="rqlink" href="${L(b.kind === "脳トレ" ? "noutore" : "nu
     const seen = id => { try { return localStorage.getItem("rk_ntc_" + id) === "1"; } catch (e) { return true; } };
     const done = id => { try { localStorage.setItem("rk_ntc_" + id, "1"); } catch (e) {} };
     let pick = ""; try { pick = new URLSearchParams(location.search).get("pick") || ""; } catch (e) {}
-    const n = N.find(x => x.to === me && !(x.until && x.until < day) && !seen(x.id) && x.id !== pick && (x.files || []).some(f => LIST.some(m => m.file === f)));
+    const n = N.find(x => x.to === me && !(x.until && x.until < day) && !seen(x.id) && x.id !== pick && (x.href || (x.files || []).some(f => LIST.some(m => m.file === f))));
     if (pick && N.some(x => x.id === pick && x.to === me)) done(pick);
     if (!n) return;
-    const cnt = n.files.filter(f => LIST.some(m => m.file === f)).length;
+    const cnt = (n.files || []).filter(f => LIST.some(m => m.file === f)).length;
     const show = () => {
       if (document.getElementById("rkntc")) return;
       const el = document.createElement("div"); el.id = "rkntc";
       el.style.cssText = "position:fixed;left:50%;bottom:18px;transform:translateX(-50%);width:min(760px,calc(100% - 24px));z-index:60;box-sizing:border-box;box-shadow:0 8px 28px rgba(80,40,10,.22);border-radius:12px";
-      el.innerHTML = `<div role="status" style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:14px 18px;border:2px solid #C8612A;border-radius:12px;background:#FBF3EC">${ico("pen", 22)}<div style="flex:1;min-width:220px"><b style="display:block;font-size:17px;color:#C8612A">${esc(n.title)}</b><span style="font-size:15px">${esc(n.text)}（${cnt}枚）</span></div><a href="/gallery.html?pick=${encodeURIComponent(n.id)}" data-ntcgo style="display:inline-flex;align-items:center;height:44px;padding:0 20px;border-radius:999px;background:#C8612A;color:#fff;font-weight:700;text-decoration:none">見てみる</a><button type="button" data-ntcx aria-label="お知らせを閉じる" style="border:0;background:none;font-size:22px;line-height:1;color:#8a7b70;cursor:pointer;padding:6px">×</button></div>`;
+      el.innerHTML = `<div role="status" style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:14px 18px;border:2px solid #C8612A;border-radius:12px;background:#FBF3EC">${ico("pen", 22)}<div style="flex:1;min-width:220px"><b style="display:block;font-size:17px;color:#C8612A">${esc(n.title)}</b><span style="font-size:15px">${esc(n.text)}${n.href ? "" : "（" + cnt + "枚）"}</span></div><a href="${n.href ? esc(n.href) : "/gallery.html?pick=" + encodeURIComponent(n.id)}" data-ntcgo style="display:inline-flex;align-items:center;height:44px;padding:0 20px;border-radius:999px;background:#C8612A;color:#fff;font-weight:700;text-decoration:none">見てみる</a><button type="button" data-ntcx aria-label="お知らせを閉じる" style="border:0;background:none;font-size:22px;line-height:1;color:#8a7b70;cursor:pointer;padding:6px">×</button></div>`;
       el.querySelector("[data-ntcx]").onclick = () => { done(n.id); el.remove(); };
       el.querySelector("[data-ntcgo]").onclick = () => done(n.id);
       document.body.appendChild(el);

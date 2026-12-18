@@ -1,5 +1,13 @@
 window.RK_NOTICES = [
   {
+    id: "req-2612-cross-061g",
+    to: "fff612f7",
+    until: "2027-02-28",
+    title: "リクエストいただいたクロスワードができました",
+    text: "絵がヒントのクロスワードです。マスと文字を大きくして、押すたびに新しい問題が作れます。",
+    href: "/gallery.html?page=noutore&make=cross"
+  },
+  {
     id: "req-2612-fuyu-b",
     to: "405dcc53",
     until: "2027-02-28",

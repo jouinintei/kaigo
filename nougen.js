@@ -775,6 +775,115 @@
   }
   function tanjouIns(d) { return ["▶" + (d ? d.nm : "") + "さんのお誕生日は、" + (d ? d.M : "") + "月のどこかです。", "　ヒントを全部使って、カレンダーから1日を見つけましょう。", "　（ちがう日に×をつけていくと、分かりやすいです）"]; }
 
+
+  /* ---------- 絵ヒントのクロスワード ---------- */
+  var CRW = null;
+  function crWords() {
+    if (CRW) return CRW; CRW = [];
+    PICN.forEach(function (n, i) {
+      var y = n.replace(/[\u30a1-\u30f6]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 0x60); });
+      if (/[ぁぃぅぇぉっゃゅょゎー]/.test(y) || y.length < 2 || y.length > 7 || i === HOME) return;
+      CRW.push({ y: y, i: i });
+    });
+    return CRW;
+  }
+  function genCross(lv, R) {
+    var N = { "1": 5, "2": 6, "3": 7 }[lv], want = { "1": 5, "2": 7, "3": 9 }[lv], best = null;
+    var words = crWords().filter(function (w) { return w.y.length <= N; });
+    for (var at = 0; at < 50; at++) {
+      var g = {}, cl = {}, pl = [], pool = R.shuffle(words.slice()), used = {};
+      var key = function (r, c) { return r + "," + c; };
+      var can = function (w, r, c, d) {
+        var dr = d === "A" ? 0 : 1, dc = d === "A" ? 1 : 0, L = w.length, er = r + dr * (L - 1), ec = c + dc * (L - 1);
+        if (r < 0 || c < 0 || er >= N || ec >= N) return -1;
+        var ck = key(r - dr, c - dc); if (g[ck]) return -1;
+        if (cl[ck] && (cl[ck].length >= 2 || cl[ck].some(function (q) { return q.d === d; }))) return -1;
+        if (g[key(er + dr, ec + dc)]) return -1;
+        var cross = 0;
+        for (var k = 0; k < L; k++) {
+          var rr = r + dr * k, cc = c + dc * k, kk = key(rr, cc);
+          if (cl[kk]) return -1;
+          if (g[kk]) {
+            if (g[kk].ch !== w[k] || g[kk][d]) return -1; cross++;
+          } else if (g[key(rr + dc, cc + dr)] || g[key(rr - dc, cc - dr)]) return -1;
+        }
+        return cross;
+      };
+      var put = function (w, r, c, d) {
+        var dr = d === "A" ? 0 : 1, dc = d === "A" ? 1 : 0;
+        for (var k = 0; k < w.y.length; k++) { var kk = key(r + dr * k, c + dc * k); g[kk] = g[kk] || { ch: w.y[k] }; g[kk][d] = 1; }
+        var ck = key(r - dr, c - dc); (cl[ck] = cl[ck] || []).push({ d: d, i: w.i });
+        pl.push({ y: w.y, i: w.i, r: r, c: c, d: d }); used[w.y] = 1;
+      };
+      var f = pool.filter(function (w) { return w.y.length >= Math.min(4, N - 1); })[0];
+      if (!f) continue;
+      put(f, 0, R.int(0, N - f.y.length), "A");
+      for (var step = 0; step < 40 && pl.length < want; step++) {
+        var cand = [];
+        pool.forEach(function (w) {
+          if (used[w.y] || pl.some(function (p) { return p.y.indexOf(w.y) >= 0 || w.y.indexOf(p.y) >= 0; })) return;
+          ["A", "D"].forEach(function (d) { for (var r = 0; r < N; r++) for (var c = 0; c < N; c++) { var x = can(w.y, r, c, d); if (x >= 1) cand.push([x * 10 + w.y.length + R() * 3, w, r, c, d]); } });
+        });
+        if (!cand.length) break;
+        cand.sort(function (a, b) { return b[0] - a[0]; });
+        var pk = cand[R.int(0, Math.min(2, cand.length - 1))]; put(pk[1], pk[2], pk[3], pk[4]);
+      }
+      var ok = true;
+      // 2文字以上つながった並びは、すべて置いた言葉であること
+      ["A", "D"].forEach(function (d) {
+        var dr = d === "A" ? 0 : 1, dc = d === "A" ? 1 : 0;
+        for (var r = 0; r < N; r++) for (var c = 0; c < N; c++) {
+          if (!g[key(r, c)] || g[key(r - dr, c - dc)]) continue;
+          var s = "", rr = r, cc = c; while (g[key(rr, cc)]) { s += g[key(rr, cc)].ch; rr += dr; cc += dc; }
+          if (s.length >= 2 && !pl.some(function (p) { return p.r === r && p.c === c && p.d === d && p.y === s; })) ok = false;
+        }
+      });
+      if (!ok) continue;
+      var sc = pl.length * 100 + Object.keys(g).length;
+      if (!best || sc > best.sc) best = { sc: sc, N: N, p: pl.map(function (p) { return [p.y, p.i, p.r, p.c, p.d]; }) };
+      if (pl.length >= want) break;
+    }
+    return best;
+  }
+  function drawCross(x, d, ans) {
+    var N = d.N, g = {}, cl = {}, key = function (r, c) { return r + "," + c; };
+    d.p.forEach(function (p) {
+      var dr = p[4] === "A" ? 0 : 1, dc = p[4] === "A" ? 1 : 0;
+      for (var k = 0; k < p[0].length; k++) g[key(p[2] + dr * k, p[3] + dc * k)] = p[0][k];
+      var ck = key(p[2] - dr, p[3] - dc); (cl[ck] = cl[ck] || []).push({ d: p[4], i: p[1] });
+    });
+    var ks = Object.keys(g).concat(Object.keys(cl)).map(function (k) { return k.split(",").map(Number); });
+    var r0 = Math.min.apply(null, ks.map(function (v) { return v[0]; })), r1 = Math.max.apply(null, ks.map(function (v) { return v[0]; }));
+    var c0 = Math.min.apply(null, ks.map(function (v) { return v[1]; })), c1 = Math.max.apply(null, ks.map(function (v) { return v[1]; }));
+    var nr = r1 - r0 + 1, nc = c1 - c0 + 1, cs = Math.min(1260 / nc, 1330 / nr, 230), ox = (W - cs * nc) / 2, oy = 430 + (1330 - cs * nr) / 2;
+    x.textAlign = "center"; x.textBaseline = "middle";
+    for (var r = r0; r <= r1; r++) for (var c = c0; c <= c1; c++) {
+      var X = ox + (c - c0) * cs, Y = oy + (r - r0) * cs, k = key(r, c);
+      if (cl[k]) {
+        x.fillStyle = "#F6EFE3"; x.fillRect(X + 3, Y + 3, cs - 6, cs - 6);
+        var L = cl[k].slice().sort(function (a, b) { return a.d === "A" ? -1 : 1; });
+        L.forEach(function (q, j) {
+          var h = cs / L.length, cy = Y + h * j + h / 2, ps = Math.min(cs * .7, h * .78);
+          pic(x, q.i, X + cs / 2 - (q.d === "A" ? cs * .06 : 0), cy - (q.d === "D" && L.length === 1 ? cs * .05 : 0), ps);
+          x.fillStyle = RED; x.beginPath();
+          if (q.d === "A") { var ay = cy, ax = X + cs - 6; x.moveTo(ax, ay); x.lineTo(ax - 18, ay - 13); x.lineTo(ax - 18, ay + 13); }
+          else { var bx = X + cs / 2, by = Y + h * (j + 1) - 5; x.moveTo(bx, by); x.lineTo(bx - 13, by - 18); x.lineTo(bx + 13, by - 18); }
+          x.closePath(); x.fill();
+        });
+        if (L.length === 2) { x.strokeStyle = "#cdbfa8"; x.lineWidth = 2; x.setLineDash([8, 6]); x.beginPath(); x.moveTo(X + 12, Y + cs / 2); x.lineTo(X + cs - 12, Y + cs / 2); x.stroke(); x.setLineDash([]); }
+      } else if (g[k]) {
+        x.fillStyle = "#fff"; x.fillRect(X, Y, cs, cs); x.strokeStyle = "#111"; x.lineWidth = 5; x.strokeRect(X, Y, cs, cs);
+        if (ans) { x.fillStyle = RED; x.font = "700 " + Math.round(cs * .6) + "px " + FONT; x.fillText(g[k], X + cs / 2, Y + cs / 2 + cs * .03); }
+      }
+    }
+    if (ans) {
+      var names = d.p.map(function (p) { return p[0]; }).join("・"), f = fitText(x, names, W - 240, 34);
+      x.fillStyle = "#333"; x.textAlign = "center"; x.font = "700 " + f + "px " + FONT; x.fillText(names, W / 2, H - 125);
+    }
+    x.textAlign = "left";
+  }
+  function crossIns() { return ["▶絵の名前を、やじるしの向きにマスへ ひらがなで書きましょう。", "　1マスに1文字です。縦と横で同じマスに入る文字は、同じ字になります。"]; }
+
   var LV3 = [{ id: "1", name: "初級" }, { id: "2", name: "中級" }, { id: "3", name: "上級" }];
   var TYPES = [
     { id: "tenzu", name: "点図形", fresh: 1, lv: LV3, gen: genTenzu, draw: drawTenzu, ins: "▶左の見本と同じ形を、右の点をつないで写しましょう。" },
@@ -787,6 +896,7 @@
     { id: "kotoba", name: "ことば作り", fresh: 1, lv: [{ id: "1", name: "初級（10文字）" }, { id: "2", name: "中級（9文字）" }, { id: "3", name: "上級（8文字）" }], gen: genKotoba, draw: drawKotoba, ins: ["▶上のひらがなを使って、3文字以上の言葉を6つ作りましょう。", "　1つの言葉の中で、同じ字は1回ずつしか使えません。"], tt: function (l) { return "ことば作り " + l.name.replace(/（.*/, ""); } },
     { id: "angou", name: "50音表の暗号", fresh: 1, lv: LV3, opts: [{ id: "cat", name: "出てくる言葉", items: AWK }], gen: genAngou, draw: drawAngou, ins: "", insD: angouIns, tt: function (l) { return "50音表の暗号（" + l.name + "）"; } },
     { id: "michi", name: "やじるし道たどり", fresh: 1, lv: [{ id: "1", name: "初級（4×4）" }, { id: "2", name: "中級（5×5）" }, { id: "3", name: "上級（6×6）" }], gen: genMichi, draw: drawMichi, ins: "", insD: michiIns, tt: function (l) { return "やじるし道たどり " + l.name.replace(/（.*/, ""); } },
+    { id: "cross", name: "絵ヒントのクロスワード", fresh: 1, lv: [{ id: "1", name: "初級（5×5）" }, { id: "2", name: "中級（6×6）" }, { id: "3", name: "上級（7×7）" }], gen: genCross, draw: drawCross, ins: "", insD: crossIns, tt: function (l) { return "絵ヒントのクロスワード " + l.name.replace(/（.*/, ""); } },
     { id: "tanjou", name: "お誕生日推理", fresh: 1, lv: [{ id: "1", name: "初級（ヒント3つ）" }, { id: "2", name: "中級（ヒント4つ）" }, { id: "3", name: "上級（ヒント5つ）" }], gen: genTanjou, draw: drawTanjou, ins: "", insD: tanjouIns, tt: function (l) { return "お誕生日推理 " + l.name.replace(/（.*/, ""); } },
     { id: "tokei", name: "時計クイズ", lv: LV3, gen: genTokei, draw: drawTokei, ins: "▶何時何分か、時計の下に書きましょう。" },
     { id: "okaimono", name: "お買い物計算", lv: LV3, gen: genOkaimono, draw: function (x, d, a) { textRows(x, d.r, a, 230); }, ins: "▶いくらになるか、右の枠に書きましょう。" },
@@ -796,9 +906,9 @@
     { id: "ana", name: "数の並び 穴あき", lv: LV3, gen: function (l, R) { return genNarabi(l, R, true); }, draw: drawNarabi, ins: "▶きまりを見つけて、□に入る数を書きましょう。" },
     { id: "suuji", name: "数字探し", lv: [{ id: "1", name: "1〜30" }, { id: "2", name: "1〜50" }, { id: "3", name: "1〜80" }], gen: genSuuji, draw: drawSuuji, noAns: 1, ins: "▶1から順番に、数字を指でたどりましょう。", tt: function (l) { return "数字探し " + l.name; } }
   ];
-  var GRP = { kotoba: "kotoba", angou: "kotoba", chigau: "kotoba", tenzu: "miru", meiro: "miru", kigou: "miru", kigoujo: "miru", suuji: "miru", tokei: "miru", sudoku: "kangae", michi: "kangae", tanjou: "kangae", juu: "keisan", okaimono: "keisan", jikan: "keisan", cal: "keisan", tsugi: "keisan", ana: "keisan" };
+  var GRP = { cross: "kotoba", kotoba: "kotoba", angou: "kotoba", chigau: "kotoba", tenzu: "miru", meiro: "miru", kigou: "miru", kigoujo: "miru", suuji: "miru", tokei: "miru", sudoku: "kangae", michi: "kangae", tanjou: "kangae", juu: "keisan", okaimono: "keisan", jikan: "keisan", cal: "keisan", tsugi: "keisan", ana: "keisan" };
   var GROUPS = [{ id: "kotoba", name: "ことば" }, { id: "miru", name: "見る・さがす" }, { id: "kangae", name: "考える" }, { id: "keisan", name: "計算・数" }];
-  var NEWS = { angou: "2027-01-17", michi: "2027-01-17", tanjou: "2027-01-17" };
+  var NEWS = { cross: "2027-01-18", angou: "2027-01-17", michi: "2027-01-17", tanjou: "2027-01-17" };
   TYPES.forEach(function (t) { t.grp = GRP[t.id] || "miru"; t.fresh = NEWS[t.id] && Date.now() < Date.parse(NEWS[t.id]) ? 1 : 0; });
   function type(id) { return TYPES.find(function (t) { return t.id === id; }) || TYPES[0]; }
   function lvOf(t, id) { return t.lv.find(function (l) { return l.id === id; }) || t.lv[0]; }

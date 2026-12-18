@@ -74,8 +74,8 @@
 <div id="ft"></div>
 <script src="/data.js"></script>
 <script src="/gen/count.js"></script>
-<script src="/notice.js?v=3"></script>
-<script src="/rk.js?v=1797100002"></script>
+<script src="/notice.js?v=4"></script>
+<script src="/rk.js?v=1797600001"></script>
 <script src="/hame.js?v=8"></script>
 <script>
 (function(){
@@ -143,10 +143,10 @@
 <div class="tt"><b>${G.m}</b><span>このサイトで作られたもの</span></div><div class="acts one"><a class="btn p" href="${u.replace(/make=/,"make=m-")}" id="mnbtn">見る →</a></div></article>`;}
   function makeCards(){const u1="/gallery.html?page=noutore&make=1",u2="/gallery.html?page=noutore&make=keisan";
     return `<article class="card wk v gencard"><div style="position:relative"><a class="ph" style="cursor:pointer;display:flex;align-items:center;justify-content:center;aspect-ratio:1.414;background:#fff" href="${u1}" aria-label="脳トレをつくる"><canvas class="gthumb" data-ngt="tenzu" style="height:100%;width:auto;max-width:100%;display:block"></canvas></a><span class="new">NEW</span></div>
-<div class="tt"><b>脳トレをつくる</b><span>ことば・見る・考える 12種類</span></div><div class="acts one"><a class="btn p" href="${u1}">問題をつくる →</a></div></article>
+<div class="tt"><b>脳トレをつくる</b><span>ことば・見る・考える 13種類</span></div><div class="acts one"><a class="btn p" href="${u1}">問題をつくる →</a></div></article>
 <article class="card wk v gencard"><div style="position:relative"><a class="ph" style="cursor:pointer" href="${u2}" aria-label="計算プリントをつくる"><img loading="lazy" decoding="async" alt="" src="/keisan-thumb.jpg"></a><span class="new">NEW</span></div>
 <div class="tt"><b>計算プリントをつくる</b><span>たし算〜わり算・虫食い算・お買い物計算など</span></div><div class="acts one"><a class="btn p" href="${u2}">問題をつくる →</a></div></article>`;}
-  let ngP=null;const ngLoad=()=>ngP||(ngP=new Promise(r=>{if(window.NG)return r();const s=document.createElement("script");s.src="/nougen.js?v=15";s.onload=()=>r();s.onerror=()=>r();document.head.appendChild(s);}));
+  let ngP=null;const ngLoad=()=>ngP||(ngP=new Promise(r=>{if(window.NG)return r();const s=document.createElement("script");s.src="/nougen.js?v=16";s.onload=()=>r();s.onerror=()=>r();document.head.appendChild(s);}));
   function drawThumbs(){const cs=document.querySelectorAll("canvas.gthumb");if(!cs.length)return;ngLoad().then(()=>window.NG&&NG.ready()).then(()=>{cs.forEach(c=>{try{NG.draw(c,{t:c.dataset.ngt,lv:"1",seed:20261206,ans:false,scale:.3});}catch(e){}});});}
   let kdP=null;const kd=()=>kdP||(kdP=new Promise(r=>{if(window.RKK)return r();const s=document.createElement("script");s.src="/keisan-draw.js?v=3";s.onload=()=>r();s.onerror=()=>r();document.head.appendChild(s);}));
   function fillMinna(k){const G=GEN[k];if(!G)return;drawThumbs();const api=G.ng?"/api/nougen":"/api/keisan";fetch(api).then(r=>r.json()).then(j=>{const it=((j&&j.items)||[]).filter(x=>G.ng?x.t===G.ng:(x.op==="mk"?"mk":"calc")===G.g);const c=document.getElementById("mncard");if(!c||!it.length)return;document.getElementById("mnct").textContent="全"+it.length+"枚";document.getElementById("mnbtn").textContent=it.length+"枚を見る →";c.style.display="";
@@ -154,7 +154,7 @@
     return kd().then(()=>window.RKK&&RKK.ready()).then(()=>{const cv=document.getElementById("mncv");if(cv&&window.RKK)RKK.draw(cv,{title:it[0].ti,ct:it[0].ct,qs:it[0].qs,ans:false,scale:.3});});}).catch(()=>{});}
   // 「つくる」で作られて保存・印刷されたプリントを、シリーズの続き（その6・その7…）として並べる
   const GSER={"時計クイズ":{ng:"tokei"},"お買い物計算":{ng:"okaimono"},"時間の計算":{ng:"jikan"},"カレンダー計算":{ng:"cal"},"数の並び 次は何?":{ng:"tsugi"},"数の並び 穴あき":{ng:"ana"},"数字探し":{ng:"suuji"},"記号さがし":{ng:"kigou"},"記号さがし 上級":{ng:"kigoujo"},"たし算・ひき算":{ks:"as"},"虫食い算":{ks:"mk"},
-    "点図形":{ng:"tenzu",only:1,genre:"クイズ"},"迷路":{ng:"meiro",only:1,genre:"クイズ"},"ミニ数独":{ng:"sudoku",only:1,genre:"計算"},"足した数さがし":{ng:"juu",only:1,genre:"計算"},"違う文字さがし":{ng:"chigau",only:1,genre:"クイズ"},"ことば作り":{ng:"kotoba",only:1,genre:"言葉遊び"},"50音表の暗号":{ng:"angou",only:1,genre:"言葉遊び"},"やじるし道たどり":{ng:"michi",only:1,genre:"クイズ"},"お誕生日推理":{ng:"tanjou",only:1,genre:"クイズ"},
+    "点図形":{ng:"tenzu",only:1,genre:"クイズ"},"迷路":{ng:"meiro",only:1,genre:"クイズ"},"ミニ数独":{ng:"sudoku",only:1,genre:"計算"},"足した数さがし":{ng:"juu",only:1,genre:"計算"},"違う文字さがし":{ng:"chigau",only:1,genre:"クイズ"},"ことば作り":{ng:"kotoba",only:1,genre:"言葉遊び"},"絵ヒントのクロスワード":{ng:"cross",only:1,genre:"言葉遊び"},"50音表の暗号":{ng:"angou",only:1,genre:"言葉遊び"},"やじるし道たどり":{ng:"michi",only:1,genre:"クイズ"},"お誕生日推理":{ng:"tanjou",only:1,genre:"クイズ"},
     "たし算":{ks:"a",only:1,genre:"計算"},"ひき算":{ks:"s",only:1,genre:"計算"},"かけ算":{ks:"m",only:1,genre:"計算"},"わり算":{ks:"d",only:1,genre:"計算"}};
   Object.keys(GSER).forEach(k=>{const s=GSER[k];if(GEN[k])return;GEN[k]=s.ng?{ng:s.ng,t:k+"をつくる",m:"みんなが作った"+k}:{g:s.ks==="mk"?"mk":"calc",op:s.ks,th:"/keisan-thumb.jpg",t:"計算プリントをつくる",m:"みんなが作った"+k};});
   let GC=window.RK_GC||{ng:{},ks:{}},gcP=null;
