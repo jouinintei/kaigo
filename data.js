@@ -373,7 +373,7 @@ window.NURIE_LIST = [
   { season: "春", genre: "花", title: "ちゅーりっぷとうさぎ", diff: "初級", file: "tulip_usagi_sho.png", sample: "tulip_usagi_sho_sample.jpg", added: "2026-08", v: "1792491975478" },
   { season: "秋", genre: "行事", title: "ハロウィン その2", diff: "上級", file: "halloween2_jo.png", sample: "halloween2_jo_sample.jpg", added: "2026-08", v: "1792470458046" },
   { season: "春", genre: "行事", title: "ひなまつり その2", diff: "初級", file: "hinamatsuri2_sho.png", sample: "hinamatsuri2_sho_sample.jpg", added: "2026-08", v: "1792507709713" },
-  { season: "冬", genre: "風物詩", title: "マフラー", diff: "中級", file: "muffler_sho.png", sample: "muffler_sho_sample.jpg", added: "2026-08", v: "1792461690772" },
+  { season: "冬", genre: "風物詩", title: "マフラー", diff: "中級", file: "muffler_sho.png", sample: "muffler_sho_sample.jpg", added: "2026-08", v: "1797601865538" },
   { season: "春", genre: "動物", title: "メジロ", diff: "中級", file: "mejiro_chu.png", sample: "mejiro_chu_sample.jpg", added: "2026-08", v: "1792491975478" },
   { season: "春", genre: "動物", title: "もぐらとつくし", diff: "中級", file: "mogura_tsukushi_chu.png", sample: "mogura_tsukushi_chu_sample.jpg", added: "2026-08", v: "1792491975478" },
   { season: "春", genre: "風景", title: "一本桜", diff: "上級", file: "ipponzakura_jo.png", sample: "ipponzakura_jo_sample.jpg", added: "2026-08", v: "1797308382396" },
