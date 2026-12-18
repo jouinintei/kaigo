@@ -66,6 +66,10 @@
     if (j < 0) j = LIST.length;
     LIST.splice(j, 0, p);
   });
+  // pin を付けた素材は、pinTo の日（日本時間）まで新着のいちばん上に固定する（季節の特集用）。pin が大きいほど上
+  LIST.filter(n => n.pin && (!n.pinTo || n.pinTo >= TODAY_JST)).sort((a, b) => a.pin - b.pin).forEach(p => {
+    LIST.splice(LIST.indexOf(p), 1); LIST.unshift(p);
+  });
   // アンケートに1回答えると、予定の素材すべてを保存・印刷できる合言葉が #pass= で渡される（3時間有効・端末には残さない）
   let PASSALL = "";
   try { const m = location.hash.match(/(?:^#|&)pass=([0-9]+\.[0-9a-f]+)/); if (m && +m[1].split(".")[0] > Date.now()) { PASSALL = m[1]; history.replaceState(history.state, "", location.pathname + location.search); } } catch (e) {}
