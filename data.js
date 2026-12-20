@@ -495,7 +495,7 @@ window.NURIE_LIST = [
   { season: "冬", genre: "風物詩", title: "雪ウサギ", diff: "初級", file: "yukiusagi_sho.png", sample: "yukiusagi_sho_sample.jpg", added: "2026-08", v: "1792428897571" },
   { season: "冬", genre: "人物", title: "雪合戦", diff: "中級", file: "yukigassen_chu.png", sample: "yukigassen_chu_sample.jpg", added: "2026-08", v: "1792428897571" },
   { season: "冬", genre: "風景", title: "冬", diff: "初級", file: "fuyu_sho.png", sample: "fuyu_sho_sample.jpg", added: "2026-08", v: "1792428897571" },
-  { season: "冬", genre: "風景", title: "冬の伏見稲荷", diff: "上級", file: "fuyu_fushimiinari_chu.png", sample: "fuyu_fushimiinari_chu_sample.jpg", added: "2026-08", v: "1792428897571" },
+  { season: "秋", genre: "風景", title: "伏見稲荷の千本鳥居", diff: "上級", file: "fuyu_fushimiinari_chu.png", sample: "fuyu_fushimiinari_chu_sample.jpg", added: "2026-08", v: "1797759605600" },
   { season: "冬", genre: "風景", title: "冬の木", diff: "初級", file: "fuyu_ki_sho.png", sample: "fuyu_ki_sho_sample.jpg", added: "2026-08", v: "1792428897571" },
   { season: "夏", genre: "行事", title: "天の川と七夕飾り", diff: "上級", file: "amanogawa_tanabata_jo.png", sample: "amanogawa_tanabata_jo_sample.jpg", added: "2026-08", v: "1792429314866" },
   { season: "夏", genre: "動物", title: "浮き輪の子猫", diff: "初級", file: "ukiwa_koneko_chu.png", sample: "ukiwa_koneko_chu_sample.jpg", added: "2026-08", v: "1792429314866" },
