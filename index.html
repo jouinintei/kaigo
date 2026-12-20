@@ -336,7 +336,7 @@
   document.getElementById("ft").innerHTML=RK.footer("");
   RK.updFavCount();
   const nu=LIST.filter(n=>kindOf(n)==="塗り絵");
-  const c=k=>LIST.filter(n=>kindOf(n)===k).length;
+  const c=k=>LIST.filter(n=>kindOf(n)===k).length+(k==="脳トレ"?RK.genTotal(window.RK_GC||{ng:{},ks:{}}):0);
   document.querySelectorAll("[data-cnt]").forEach(e=>e.innerHTML=c(e.dataset.cnt)+"<small>枚</small>");
   const withS=nu.filter(n=>n.sample&&n.season===seasonNow);
   const sh0=a=>a.slice().sort(()=>Math.random()-.5);
