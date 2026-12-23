@@ -2842,4 +2842,5 @@ window.NURIE_LIST = [
   { kind: "脳トレ", season: "通年", genre: "言葉遊び", title: "3文字しりとり その41", file: "shiritori_3moji41.png", answer: "shiritori_3moji41_ans.png", added: "2026-12", date: "2026-12-13", open: "2026-12-13", v: "1797170806413" },
   { kind: "脳トレ", season: "通年", genre: "言葉遊び", title: "3文字しりとり その42", file: "shiritori_3moji42.png", answer: "shiritori_3moji42_ans.png", added: "2026-12", date: "2026-12-13", open: "2026-12-13", v: "1797170806413" },
   { kind: "脳トレ", season: "通年", genre: "言葉遊び", title: "3文字しりとり その43", file: "shiritori_3moji43.png", answer: "shiritori_3moji43_ans.png", added: "2026-12", date: "2026-12-13", open: "2026-12-13", v: "1797170806413" },
+  { season: "通年", genre: "動物", title: "孔雀と牡丹", diff: "上級", file: "kujaku_botan_jo.png", sample: "kujaku_botan_jo_sample.jpg", added: "2026-12", date: "2026-12-25", desc: "枝にとまる孔雀と大きな牡丹の花。長い尾羽の目玉模様を一枚ずつ塗れます。", pre: 1, open: "2026-12-25", v: "1798033344365" },
 ];
