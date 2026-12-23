@@ -873,7 +873,7 @@ window.NURIE_LIST = [
   { season: "通年", genre: "人物", title: "観葉植物", diff: "上級", file: "up_1792501323966_11.png", sample: "up_1792501336303_12.png", added: "2026-10", v: "1792501338554" },
   { season: "通年", genre: "動物", title: "猫カフェ2", diff: "上級", file: "up_1792508558780_1.png", sample: "up_1792508569499_2.png", added: "2026-10", v: "1792508572224" },
   { season: "秋", genre: "風景", title: "川辺紅葉", diff: "上級", file: "up_1792508702587_3.png", sample: "up_1792508715145_4.png", added: "2026-10", v: "1792508718013" },
-  { season: "通年", genre: "人物", title: "立てば芍薬、座れば牡丹、歩く姿は百合の花", diff: "上級", file: "up_1792510043010_6.png", sample: "up_1792510054834_7.png", added: "2026-10", v: "1792576644910" },
+  { season: "通年", genre: "人物", title: "立てば芍薬、座れば牡丹、歩く姿は百合の花", diff: "上級", file: "tateba_shakuyaku_jo.png", sample: "tateba_shakuyaku_jo_sample.jpg", added: "2026-10", v: "1797996687410" },
   { kind: "脳トレ", season: "通年", genre: "言葉遊び", title: "仲間はずれ探し その4", file: "nakamahazure4.png", answer: "nakamahazure4_ans.png", added: "2026-10", date: "2026-10-23" },
   { kind: "脳トレ", season: "通年", genre: "言葉遊び", title: "仲間はずれ探し その5", file: "nakamahazure5.png", answer: "nakamahazure5_ans.png", added: "2026-10", date: "2026-10-23" },
   { kind: "脳トレ", season: "通年", genre: "計算", title: "お買い物計算 その5", file: "okaimono_keisan5.png", answer: "okaimono_keisan5_ans.png", added: "2026-10", date: "2026-10-23" },
