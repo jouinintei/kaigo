@@ -189,6 +189,7 @@ html,body{overflow-x:clip}
 /* fav bar */
 .fbar{position:sticky;bottom:0;background:#2B2622;color:#fff;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 24px;margin-top:28px;border-radius:10px 10px 0 0;z-index:20}
 .fbar b{font-size:22px}
+.fbs{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end}.fbs .btn{height:50px}.fbs .btn:disabled{opacity:.5}
 .chk{position:absolute;left:8px;top:8px;width:34px;height:34px;border-radius:8px;border:2px solid #C9BFB2;background:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer}
 .chk[aria-checked=true]{background:var(--btn);border-color:var(--btn);color:#fff}
 

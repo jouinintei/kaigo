@@ -218,9 +218,16 @@ ${PT && (k === "塗り絵" || W) ? `${btn2 ? `<div class="acts one">${btn2}</div
   const API = ROOT + "api/log-save";
   const post = body => { if (!PROD) return; try { fetch(API, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body), keepalive: true }).catch(() => {}); } catch (e) {} };
   const sq = []; let st = null;
+  // 1回に受け取れるのは60件までなので、多いときは50件ずつ間をあけて送る
+  function sendSaves(q, now) {
+    for (let i = 0; i < q.length; i += 50) {
+      const p = q.slice(i, i + 50), go = () => post({ files: p.map(x => x[0]), srcs: p.map(x => x[1]), ctxs: p.map(x => x[2]), ent: entOnce("rk_ent_sent"), did: deviceId() });
+      if (now || !i) go(); else setTimeout(go, i * 60);
+    }
+  }
   function logSave(file, src, ctx) {
     sq.push([file, src || "unknown", ctx || null]); clearTimeout(st);
-    st = setTimeout(() => { const q = sq.splice(0); post({ files: q.map(x => x[0]), srcs: q.map(x => x[1]), ctxs: q.map(x => x[2]), ent: entOnce("rk_ent_sent"), did: deviceId() }); }, 2000);
+    st = setTimeout(() => { sendSaves(sq.splice(0)); }, 2000);
   }
   const oq = []; let ot = null;
   function logOpen(file, kind, src) {
@@ -234,7 +241,7 @@ ${PT && (k === "塗り絵" || W) ? `${btn2 ? `<div class="acts one">${btn2}</div
   }
   // 印刷で別タブが開く・アプリを切り替えるなど、画面が裏に回るとスマホではタイマーが止まって記録が送られないので、その時点ですぐ送る
   function flushLogs() {
-    if (sq.length) { clearTimeout(st); const q = sq.splice(0); post({ files: q.map(x => x[0]), srcs: q.map(x => x[1]), ctxs: q.map(x => x[2]), ent: entOnce("rk_ent_sent"), did: deviceId() }); }
+    if (sq.length) { clearTimeout(st); sendSaves(sq.splice(0), true); }
     if (oq.length) { clearTimeout(ot); const q = oq.splice(0); post({ opens: q, ent: entOnce("rk_ent_osent"), did: deviceId() }); }
     if (fq.length) { clearTimeout(ft); const q = fq.splice(0); post({ favs: q, did: deviceId() }); }
   }
@@ -347,6 +354,40 @@ ${PT && (k === "塗り絵" || W) ? `${btn2 ? `<div class="acts one">${btn2}</div
       toast(`「${n.title}」${isS ? "の色見本" : md === "a" ? "の答え" : md === "b" ? "（問題と答え）" : ""}の印刷画面を開きました`, "A4サイズで印刷してください");
     } catch (e) { if (win) win.close(); toast("印刷用PDFを作れませんでした", "保存してから印刷してください"); }
     if (btn && btn.textContent === "作成中…") btn.textContent = old; if (!isS) refreshCard(file); busy.delete("p:" + file);
+  }
+
+  /* ---------- お気に入りからまとめて印刷（1つのPDFにして1回で印刷） ---------- */
+  async function printMany(files, mode, onProg) {
+    const list = files.map(f => ALL.find(x => x.file === f)).filter(n => n && (!isPre(n) || PASS[n.file]));
+    if (!list.length || busy.has("many")) return;
+    busy.add("many");
+    const win = window.open("", "_blank");
+    if (win) win.document.write('<title>印刷の準備中</title><p id="p" style="font:18px sans-serif;padding:24px">印刷用のPDFを作成しています…</p>');
+    const jobs = [];
+    list.forEach(n => {
+      if (kindOf(n) === "壁紙作り" && n.pages && n.pages.length) n.pages.forEach(p => jobs.push([n, p]));
+      else { jobs.push([n, n.file]); if (mode === "b" && kindOf(n) === "脳トレ" && n.answer) jobs.push([n, n.answer]); }
+    });
+    const bad = new Set(); let doc = null, i = 0;
+    try {
+      const JsPDF = await loadPdf();
+      for (const [n, f] of jobs) {
+        i++; if (onProg) onProg(i, jobs.length);
+        try { const p = win && !win.closed && win.document.getElementById("p"); if (p) p.textContent = `印刷用のPDFを作成しています… ${i} / ${jobs.length}枚`; } catch (e) {}
+        let im; try { im = await toJpeg(await getBlob(n, f)); } catch (e) { bad.add(n); continue; }
+        const land = im.w > im.h, W = land ? 297 : 210, H = land ? 210 : 297;
+        if (!doc) doc = new JsPDF({ orientation: land ? "l" : "p", unit: "mm", format: "a4" }); else doc.addPage("a4", land ? "l" : "p");
+        const r = Math.min(W / im.w, H / im.h), w = im.w * r, h = im.h * r;
+        doc.addImage(im.url, "JPEG", (W - w) / 2, (H - h) / 2, w, h);
+      }
+      if (!doc) throw new Error("none");
+      doc.setProperties({ title: `介護のレクプリ まとめて印刷（${list.length - bad.size}件）` }); doc.autoPrint();
+      const url = URL.createObjectURL(doc.output("blob"));
+      if (win && !win.closed) win.location.href = url; else window.open(url, "_blank");
+      list.filter(n => !bad.has(n)).forEach(n => { markPrinted(n.file); logSave(n.file, "bulk", { pr: "1" }); refreshCard(n.file); });
+      toast(`${list.length - bad.size}件の印刷画面を開きました`, bad.size ? `読み込めなかったもの：${[...bad].map(n => n.title).join("、")}` : "A4サイズで印刷してください");
+    } catch (e) { if (win) win.close(); toast("印刷用PDFを作れませんでした", "枚数を減らすか、まとめて保存してから印刷してください"); }
+    busy.delete("many");
   }
 
   /* ---------- 印刷の選択（脳トレ：問題・答え・両方） ---------- */
@@ -506,7 +547,7 @@ ${SVT.map(([k, q, ph], i) => `<fieldset><legend>${SV.length + i + 1}. ${q}</lege
       const on = toggleFav(t.dataset.fav); logFav(t.dataset.fav, on);
       document.querySelectorAll(`[data-fav="${CSS.escape(t.dataset.fav)}"]`).forEach(b => b.setAttribute("aria-pressed", on));
       if (t.closest(".md")) renderMd();
-      toast(on ? "お気に入りに追加しました" : "お気に入りから外しました", on ? "お気に入りページからまとめて保存できます" : "");
+      toast(on ? "お気に入りに追加しました" : "お気に入りから外しました", on ? (PT ? "お気に入りページからまとめて保存・印刷できます" : "お気に入りページからまとめて保存できます") : "");
       document.dispatchEvent(new CustomEvent("favchange")); return;
     }
     if (t.dataset.pre) { showSurvey(t.dataset.pre); return; }
@@ -675,5 +716,5 @@ ${hasReq ? `<a class="rqlink" href="${L(b.kind === "脳トレ" ? "noutore" : "nu
   const genCount = () => Promise.resolve(GCV());
   const genTotal = v => [v.ng, v.ks].reduce((s, m) => s + Object.values(m || {}).reduce((t, x) => t + ((x && x.n) || 0), 0), 0);
   const fillGenTab = () => {};
-  window.RK = { genCount, genTotal, fillGenTab, SUBS, subHit, ALL, PRE, isPre, openLabel, logSave, flushLogs, markUsed, markPrinted, refreshCard, loadPdf, PT, resetHist, isUsed, sthumb, srcs, LIST, kindOf, card, skeleton, header, tabs, footer, ico, esc, thumb, full, isFav, favs, save, toast, updFavCount, openReq, seasonNow, isNew, metaOf, openMd };
+  window.RK = { genCount, genTotal, fillGenTab, SUBS, subHit, ALL, PRE, isPre, openLabel, logSave, flushLogs, markUsed, markPrinted, refreshCard, loadPdf, PT, resetHist, isUsed, sthumb, srcs, LIST, kindOf, card, skeleton, header, tabs, footer, ico, esc, thumb, full, isFav, favs, save, printMany, toast, updFavCount, openReq, seasonNow, isNew, metaOf, openMd };
 })();
