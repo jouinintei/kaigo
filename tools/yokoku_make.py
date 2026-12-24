@@ -4,6 +4,7 @@
 #  ・yokoku/<名前>.enc に本物を暗号化して書く（公開日に自動で images/ に戻る）
 #  data.js には pre: 1, open: "YYYY-MM-DD" を付けて登録する。
 import os
+import re
 import sys
 
 from cryptography.hazmat.primitives import hashes, serialization
@@ -53,6 +54,14 @@ if __name__ == "__main__":
     day = sys.argv[1]
     y, m, dd = day.split("-")
     label = f"{int(m)}月{int(dd)}日公開予定"
+    # 同じファイル名の別作品を上書きしないための確認（別の作品なら名前を変えること）
+    reg = open(os.path.join(ROOT, "data.js"), encoding="utf-8").read()
+    for p in sys.argv[2:]:
+        nm = os.path.basename(p)
+        for blk in re.findall(r"\{[^{}]*\}", reg):
+            if '"' + nm + '"' in blk and not ("pre: 1" in blk and 'open: "' + day + '"' in blk):
+                t = re.search(r'title: "([^"]*)"', blk)
+                sys.exit("中止: " + nm + " は「" + (t.group(1) if t else "?") + "」で使用中です。別のファイル名にしてください")
     for p in sys.argv[2:]:
         name = os.path.basename(p)
         raw = open(p, "rb").read()
