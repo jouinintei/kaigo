@@ -335,7 +335,7 @@ window.NURIE_LIST = [
   { season: "冬", genre: "風物詩", title: "温泉", diff: "中級", file: "onsen_sho.png", sample: "onsen_sho_sample.jpg", added: "2026-08", v: "1792437409290" },
   { season: "春", genre: "風景", title: "河川敷の桜", diff: "上級", file: "kasenjiki_sakura_jo.png", sample: "kasenjiki_sakura_jo_sample.jpg", added: "2026-08", v: "1795335344574" },
   { season: "春", genre: "風景", title: "河川敷の桜", diff: "中級", file: "kasenjiki_sakura_chu.png", sample: "kasenjiki_sakura_chu_sample.jpg", added: "2026-08", v: "1792491088288" },
-  { season: "秋", genre: "風物詩", title: "菊人形", diff: "上級", file: "kikuningyo_jo.png", sample: "kikuningyo_jo_sample.jpg", added: "2026-08", v: "1792470083325" },
+  { season: "秋", genre: "風物詩", title: "菊人形", diff: "上級", file: "kikuningyo_jo.png", sample: "kikuningyo_jo_sample.jpg", added: "2026-08", v: "1798358610977" },
   { season: "冬", genre: "行事", title: "鏡もちと門松", diff: "中級", file: "kagamimochi_kadomatsu_chu.png", sample: "kagamimochi_kadomatsu_chu_sample.jpg", added: "2026-08", v: "1792437763182" },
   { season: "夏", genre: "風物詩", title: "蛍", diff: "中級", file: "hotaru_chu.png", sample: "hotaru_chu_sample.jpg", added: "2026-08", v: "1792507264339" },
   { season: "夏", genre: "風物詩", title: "蛍狩り", diff: "上級", file: "hotarugari_jo.png", sample: "hotarugari_jo_sample.jpg", added: "2026-08", v: "1795335344574" },
