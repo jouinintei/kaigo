@@ -94,7 +94,7 @@ for name, (ey, glink) in PAGES.items():
     n = count(F)
     head = fix_counts(head_of(raw), n)
     if '/analytics.js' not in head: head += '<script src="/analytics.js" defer></script>\n'
-    head += '<script src="/frame.js?v=11"></script>\n' + FONTS + LP_CSS + '</head>\n'
+    head += '<script src="/frame.js?v=20"></script>\n' + FONTS + LP_CSS + '</head>\n'
     body = raw[raw.index('<body'):]
     h1 = re.search(r'<h1>(.*?)</h1>', body, re.S).group(1)
     crumb = re.search(r'<div class="crumb">(.*?)</div>', body, re.S).group(1)
@@ -123,7 +123,7 @@ for name, (ey, glink) in PAGES.items():
 </main>
 <div id="ft"></div>
 <script src="/data.js"></script>
-<script src="/rk.js?v=1796575191{V}"></script>
+<script src="/rk.js?v=1798333446{V}"></script>
 <script>
 (function(){{
   var F={json.dumps(F, ensure_ascii=False)},MAX=24;
@@ -203,7 +203,7 @@ for name, ey in [('terms', 'TERMS'), ('privacy', 'PRIVACY')]:
 </div></main>
 <div id="ft"></div>
 <script src="/data.js"></script>
-<script src="/rk.js?v=1796575191{V}"></script>
+<script src="/rk.js?v=1798333446{V}"></script>
 <script>
 document.getElementById("hd").innerHTML=RK.header("doc");
 document.getElementById("ft").innerHTML=RK.footer("doc");

@@ -497,3 +497,36 @@
     }
   };
 })();
+
+(function () {
+  if (!/YJApp/i.test(navigator.userAgent || "")) return;
+  var box = null, list = null;
+  function el(tag, css, text) { var e = document.createElement(tag); if (css) e.style.cssText = css; if (text) e.textContent = text; return e; }
+  var BTN = "display:block;width:100%;box-sizing:border-box;min-height:50px;margin:10px 0 0;border-radius:10px;font:bold 17px sans-serif;cursor:pointer;";
+  function open() {
+    if (box) return;
+    box = el("div", "position:fixed;inset:0;z-index:9999;background:#faf6ef;overflow:auto;-webkit-overflow-scrolling:touch;padding:16px 16px 40px;box-sizing:border-box;color:#3a3a3a;font-family:sans-serif;line-height:1.6");
+    box.id = "rk-appsave"; box.setAttribute("role", "dialog"); box.setAttribute("aria-label", "画像の保存");
+    box.appendChild(el("div", "font-size:20px;font-weight:bold", "画像を長押しして保存してください"));
+    box.appendChild(el("div", "font-size:15px;margin-top:4px", "Yahoo!アプリでは保存ボタンが使えないことがあるため、この画面を出しています。うまくいかないときは、SafariやChromeで「介護のレクプリ」を開いてください。"));
+    list = el("div"); box.appendChild(list);
+    var c = el("button", BTN + "background:#fff;color:#3a3a3a;border:2px solid #b9ae9d;margin-top:22px", "閉じる"); c.type = "button"; c.onclick = close; box.appendChild(c);
+    document.body.appendChild(box); document.documentElement.style.overflow = "hidden";
+  }
+  function close() { if (box) box.remove(); box = list = null; document.documentElement.style.overflow = ""; }
+  window.rekupuriAppSave = async function (blob, name) {
+    if (!blob || !/^image\//.test(blob.type)) return false;
+    var url;
+    try { url = await new Promise(function (ok, ng) { var r = new FileReader(); r.onload = function () { ok(r.result); }; r.onerror = ng; r.readAsDataURL(blob); }); } catch (e) { return false; }
+    open();
+    var it = el("div", "margin-top:18px");
+    it.appendChild(el("div", "font-size:16px;font-weight:bold;margin-bottom:6px", name.replace(/\.[a-z]+$/i, "")));
+    var im = el("img", "display:block;width:100%;height:auto;background:#fff;border:1px solid #ddd3c4;-webkit-touch-callout:default;-webkit-user-select:auto;user-select:auto"); im.alt = name; im.src = url; it.appendChild(im);
+    var f = null; try { f = new File([blob], name, { type: blob.type }); if (!(navigator.canShare && navigator.canShare({ files: [f] }))) f = null; } catch (e) { f = null; }
+    if (f) { var s = el("button", BTN + "background:#C8612A;color:#fff;border:0", "写真に保存・共有する"); s.type = "button"; s.onclick = function () { navigator.share({ files: [f] }).catch(function () {}); }; it.appendChild(s); }
+    var d = el("button", BTN + "background:#fff;color:#C8612A;border:2px solid #C8612A", "いつもの方法で保存する"); d.type = "button";
+    d.onclick = function () { var u = URL.createObjectURL(blob), a = document.createElement("a"); a.href = u; a.download = name; a.dataset.direct = "1"; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(u); }, 30000); };
+    it.appendChild(d); list.appendChild(it);
+    return true;
+  };
+})();

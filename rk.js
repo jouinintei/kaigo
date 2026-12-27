@@ -201,7 +201,7 @@ ${PT && (k === "塗り絵" || W) ? `${btn2 ? `<div class="acts one">${btn2}</div
 
   /* ---------- save ---------- */
   function toast(t, s) {
-    const el = document.querySelector(".toast"); if (!el) return;
+    const el = document.querySelector(".toast"); if (!el || document.getElementById("rk-appsave")) return;
     el.querySelector(".tx").innerHTML = `<b>${esc(t)}</b>${s ? `<small>${esc(s)}</small>` : ""}`;
     el.classList.add("on"); clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove("on"), 3200);
   }
@@ -303,12 +303,13 @@ ${PT && (k === "塗り絵" || W) ? `${btn2 ? `<div class="acts one">${btn2}</div
     busy.add(file);
     const name = dlName(n, file);
     const go = (url, direct) => { const a = document.createElement("a"); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove(); };
-    try { const b = await getBlob(n, file), u = URL.createObjectURL(b); go(u); setTimeout(() => URL.revokeObjectURL(u), 30000); }
+    let inApp = false;
+    try { const b = await getBlob(n, file); inApp = !!(window.rekupuriAppSave && await window.rekupuriAppSave(b, name)); if (!inApp) { const u = URL.createObjectURL(b); go(u); setTimeout(() => URL.revokeObjectURL(u), 30000); } }
     catch (e) { if (isPre(n)) { busy.delete(file); toast("保存できませんでした", "時間をおいてもう一度お試しください"); return; } if (PROD) go("/api/dl?f=" + encodeURIComponent(file) + "&n=" + encodeURIComponent(name), true); else window.open(full(n, file), "_blank"); }
     busy.delete(file);
     if (file === n.file || file === n.pdf) { markUsed(n.file); logSave(n.file, src || window.RK_SRC, ctx === undefined ? window.RK_CTX : ctx); }
     else logSave(file, src || window.RK_SRC, null);
-    toast(`「${n.title}」を保存しました`, file === n.pdf ? "全体図と塗り絵をまとめたPDFです。A4・実際のサイズで印刷してください" : "A4サイズで印刷してお使いください");
+    if (!inApp) toast(`「${n.title}」を保存しました`, file === n.pdf ? "全体図と塗り絵をまとめたPDFです。A4・実際のサイズで印刷してください" : "A4サイズで印刷してお使いください");
     if (file === n.file || file === n.pdf) refreshCard(n.file);
   }
 

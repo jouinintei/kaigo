@@ -122,7 +122,7 @@ async function render(context) {
     "<link rel=\"icon\" href=\"/favicon.ico\" sizes=\"48x48\">\n" +
     "<script src=\"/entry.js\"></script>\n" +
     "<script src=\"/analytics.js\" defer></script>\n" +
-    "<script src=\"/frame.js?v=13\"></script>\n" +
+    "<script src=\"/frame.js?v=20\"></script>\n" +
     "<script type=\"application/ld+json\">" + JSON.stringify(ld) + "</script>\n" +
     "<style>\n" +
     "body{font-family:\"Hiragino Maru Gothic ProN\",\"BIZ UDGothic\",\"Yu Gothic\",\"Meiryo\",sans-serif;background:#faf6ef;color:#3a3a3a;line-height:1.7;margin:0}\n" +
@@ -155,7 +155,7 @@ async function render(context) {
     "<p class=\"txt\">保存した画像をA4サイズで印刷すると、そのままレクリエーションで使えます。ほかにも塗り絵・脳トレ・カレンダーを無料で配布しています。</p>\n" +
     "</div>\n" +
     "<footer><a href=\"/\">" + SITE + "</a> — 高齢者向けの無料塗り絵・脳トレ・カレンダー素材</footer>\n" +
-    "<script>document.addEventListener(\"click\",async function(e){var a=e.target.closest&&e.target.closest(\"a[download]\");if(!a||a.dataset.direct)return;e.preventDefault();var h=a.getAttribute(\"href\"),nm=a.getAttribute(\"download\"),f=h.slice(h.lastIndexOf(\"/\")+1),r=null;try{r=await fetch(h,{mode:\"cors\",cache:\"no-cache\"});}catch(x){r=null;}if(!r||!r.ok){try{r=await fetch(\"/api/dl?f=\"+encodeURIComponent(f),{cache:\"no-store\"});}catch(x){r=null;}}if(!r||!r.ok){location.href=\"/api/dl?f=\"+encodeURIComponent(f)+\"&n=\"+encodeURIComponent(nm);return;}var bl=await r.blob();if(a.dataset.frame&&window.rekupuriFrame)bl=await window.rekupuriFrame(bl);else if(a.dataset.stamp&&window.rekupuriStamp)bl=await window.rekupuriStamp(bl);var u=URL.createObjectURL(bl),t=document.createElement(\"a\");t.href=u;t.download=nm;t.dataset.direct=\"1\";document.body.appendChild(t);t.click();t.remove();setTimeout(function(){URL.revokeObjectURL(u)},30000);});</script>\n" +
+    "<script>document.addEventListener(\"click\",async function(e){var a=e.target.closest&&e.target.closest(\"a[download]\");if(!a||a.dataset.direct)return;e.preventDefault();var h=a.getAttribute(\"href\"),nm=a.getAttribute(\"download\"),f=h.slice(h.lastIndexOf(\"/\")+1),r=null;try{r=await fetch(h,{mode:\"cors\",cache:\"no-cache\"});}catch(x){r=null;}if(!r||!r.ok){try{r=await fetch(\"/api/dl?f=\"+encodeURIComponent(f),{cache:\"no-store\"});}catch(x){r=null;}}if(!r||!r.ok){location.href=\"/api/dl?f=\"+encodeURIComponent(f)+\"&n=\"+encodeURIComponent(nm);return;}var bl=await r.blob();if(a.dataset.frame&&window.rekupuriFrame)bl=await window.rekupuriFrame(bl);else if(a.dataset.stamp&&window.rekupuriStamp)bl=await window.rekupuriStamp(bl);if(window.rekupuriAppSave&&await window.rekupuriAppSave(bl,nm))return;var u=URL.createObjectURL(bl),t=document.createElement(\"a\");t.href=u;t.download=nm;t.dataset.direct=\"1\";document.body.appendChild(t);t.click();t.remove();setTimeout(function(){URL.revokeObjectURL(u)},30000);});</script>\n" +
     "</body>\n</html>";
 
   return new Response(html, {
@@ -175,7 +175,7 @@ export async function onRequest(context) {
   if (req.method !== "GET") return render(context);
   const cache = (typeof caches !== "undefined") ? caches.default : null;
   const u = new URL(req.url);
-  const ck = new Request(u.origin + u.pathname + "?__v=1");
+  const ck = new Request(u.origin + u.pathname + "?__v=2");
   if (cache) { try { const hit = await cache.match(ck); if (hit) return hit; } catch (e) {} }
   const res = await render(context);
   if (cache && (res.status === 200 || res.status === 404)) {
