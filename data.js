@@ -445,7 +445,7 @@ window.NURIE_LIST = [
   { season: "春", genre: "行事", title: "みどりの日", diff: "中級", file: "midori_no_hi_sho.png", sample: "midori_no_hi_sho_sample.jpg", added: "2026-08", v: "1792459410083" },
   { season: "春", genre: "行事", title: "葵祭", diff: "上級", file: "aoimatsuri_jo.png", sample: "aoimatsuri_jo_sample.jpg", added: "2026-08", v: "1798428402121" },
   { season: "夏", genre: "風物詩", title: "衣替え", diff: "中級", file: "koromogae_chu.png", sample: "koromogae_chu_sample.jpg", added: "2026-08", v: "1798464301778" },
-  { season: "夏", genre: "風景", title: "夏の縁側 その2", diff: "上級", file: "natsu_engawa2_jo.png", sample: "natsu_engawa2_jo_sample.jpg", added: "2026-08", v: "1792459410083" },
+  { season: "夏", genre: "風景", title: "夏の縁側 その2", diff: "上級", file: "natsu_engawa2_jo.png", sample: "natsu_engawa2_jo_sample.jpg", added: "2026-08", v: "1798479117437" },
   { season: "春", genre: "食べ物", title: "花より団子", diff: "初級", file: "hanayoridango_sho.png", sample: "hanayoridango_sho_sample.jpg", added: "2026-08", v: "1792459410083" },
   { season: "春", genre: "食べ物", title: "花より団子 その2", diff: "初級", file: "hanayoridango2_sho.png", sample: "hanayoridango2_sho_sample.jpg", added: "2026-08", v: "1798371820802" },
   { season: "夏", genre: "行事", title: "海の日", diff: "中級", file: "umi_no_hi_sho.png", sample: "umi_no_hi_sho_sample.jpg", added: "2026-08", v: "1792459410083" },
