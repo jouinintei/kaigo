@@ -2924,4 +2924,6 @@ window.NURIE_LIST = [
   { season: "春", genre: "風景", title: "みつばちの巣箱と花", diff: "初級", file: "mitsubachi_subako_sho.png", sample: "mitsubachi_subako_sho_sample.jpg", added: "2027-04", date: "2027-04-01", desc: "野の花にかこまれた、みつばちの巣箱とはちみつのびん。", pre: 1, open: "2027-04-01", v: "1798579145572" },
   { season: "夏", genre: "花", title: "小道の大きなあじさい", diff: "中級", file: "komichi_ajisai_chu.png", sample: "komichi_ajisai_chu_sample.jpg", added: "2027-05", date: "2027-05-01", desc: "小道にさく大きなあじさい。葉のそばにかたつむりがいます。", pre: 1, open: "2027-05-01", v: "1798579145572" },
   { season: "夏", genre: "その他", title: "砂浜の貝がらとひとで", diff: "初級", file: "sunahama_kaigara_sho.png", sample: "sunahama_kaigara_sho_sample.jpg", added: "2027-07", date: "2027-07-01", desc: "砂浜にならんだ大きな貝がらとひとで。沖には帆船がうかびます。", pre: 1, open: "2027-07-01", v: "1798579145572" },
+  { season: "春", genre: "花", title: "巣箱とクレマチス", diff: "中級", file: "subako_clematis_chu.png", sample: "subako_clematis_chu_sample.jpg", added: "2027-01", date: "2027-01-04", desc: "つるのからまる木の巣箱と、2羽の小鳥。大きなクレマチスの花が見どころです。", pre: 1, open: "2027-01-04", v: "1798585236086" },
+  { season: "秋", genre: "風景", title: "運河の町", diff: "上級", file: "unga_machi_jo.png", sample: "unga_machi_jo_sample.jpg", added: "2027-01", date: "2027-01-04", desc: "石橋のかかる運河と、花かざりの家がならぶヨーロッパの古い町。", pre: 1, open: "2027-01-04", v: "1798585236086" },
 ];
