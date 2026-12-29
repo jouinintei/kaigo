@@ -2956,4 +2956,6 @@ window.NURIE_LIST = [
   { kind: "脳トレ", season: "秋", genre: "間違い探し", title: "絵の間違い探し ぶどう狩り（初級）", file: "e_machigai_budougari.png", answer: "e_machigai_budougari_ans.png", added: "2027-01", date: "2027-01-11", pre: 1, open: "2027-01-11", v: "1798585339112" },
   { kind: "脳トレ", season: "秋", genre: "間違い探し", title: "絵の間違い探し 秋の山登り（中級）", file: "e_machigai_yamanobori.png", answer: "e_machigai_yamanobori_ans.png", added: "2027-01", date: "2027-01-11", pre: 1, open: "2027-01-11", v: "1798585339113" },
   { kind: "脳トレ", season: "秋", genre: "間違い探し", title: "絵の間違い探し 秋の学芸会（上級）", file: "e_machigai_gakugeikai.png", answer: "e_machigai_gakugeikai_ans.png", added: "2027-01", date: "2027-01-11", pre: 1, open: "2027-01-11", v: "1798585339114" },
+  { season: "夏", genre: "動物", title: "花かごを運ぶロバ", diff: "上級", file: "roba_hanakago_jo.png", sample: "roba_hanakago_jo_sample.jpg", added: "2027-01", date: "2027-01-05", desc: "大きな花かごを背にのせて、石垣のそばに立つロバ。ひまわりやラベンダー、タチアオイが咲いています。", pre: 1, open: "2027-01-05", v: "1798588335922" },
+  { season: "冬", genre: "動物", title: "薪ストーブと眠る猫", diff: "中級", file: "maki_stove_neko_chu.png", sample: "maki_stove_neko_chu_sample.jpg", added: "2027-01", date: "2027-01-05", desc: "薪ストーブの前の座布団で丸くなって眠る猫。揺り椅子とシクラメンのある冬の部屋。", pre: 1, open: "2027-01-05", v: "1798588335922" },
 ];
