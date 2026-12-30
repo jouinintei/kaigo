@@ -167,10 +167,10 @@
   const gcN=k=>{const c=gcOf(k);return c?c.n:0;};
   // 作られたプリントだけのシリーズ（元のシリーズがない種類）で、一覧に出すもの
   function genOnlyUnits(){if(!GC||st.sort==="yotei"||st.diff||st.unused||st.req||st.pick)return [];
-    return Object.keys(GSER).filter(k=>GSER[k].only&&gcN(k)>0&&(!st.genre||GSER[k].genre===st.genre)&&(!st.q||!st.q.trim()||st.q.trim().split(/[\s,、]+/).filter(Boolean).every(w=>(k+" "+GSER[k].genre+" みんなが作った").includes(w)))).map(k=>[k,[],1]);}
+    return Object.keys(GSER).filter(k=>GSER[k].only&&gcN(k)>0&&(!st.genre||GSER[k].genre===st.genre)&&(!st.q||!st.q.trim()||st.q.trim().split(/[\s,、]+/).filter(Boolean).every(w=>(k+" "+GSER[k].genre+" 見本").includes(w)))).map(k=>[k,[],1]);}
   function genSerCard(k){const n=gcN(k),c=gcOf(k);
-    return `<article class="card wk v ser"><div style="position:relative"><button class="ph" data-ser="${esc(k)}" aria-label="${esc(k)}のシリーズを開く" style="display:flex;align-items:center;justify-content:center;aspect-ratio:1.414;background:#fff"><canvas class="gscv" data-gk="${esc(k)}" style="height:100%;width:auto;max-width:100%;display:block"></canvas></button><span class="sercnt">全${n}枚</span>${c&&c.last&&Date.now()-new Date(c.last.t2||c.last.t)<7*864e5?'<span class="new">NEW</span>':""}</div>
-<div class="tt"><b>${esc(k)}</b><span>${esc(GSER[k].genre+" ・ みんなが作ったシリーズ・全"+n+"枚")}</span></div><div class="acts one"><button class="btn p" data-ser="${esc(k)}">${n}枚を見る →</button></div></article>`;}
+    return `<article class="card wk v ser"><div style="position:relative"><button class="ph" data-ser="${esc(k)}" aria-label="${esc(k)}のシリーズを開く" style="display:flex;align-items:center;justify-content:center;aspect-ratio:1.414;background:#fff"><canvas class="gscv" data-gk="${esc(k)}" style="height:100%;width:auto;max-width:100%;display:block"></canvas></button><span class="sercnt">全${n}枚</span></div>
+<div class="tt"><b>${esc(k)}</b><span>${esc(GSER[k].genre+" ・ 見本"+n+"枚")}</span></div><div class="acts one"><button class="btn p" data-ser="${esc(k)}">${n}枚を見る →</button></div></article>`;}
   const gObj=(k,it)=>GSER[k].ng?{ng:1,t:it.t,lv:it.lv,o:it.o||"",seed:it.s}:{ks:1,op:it.op,lv:it.lv,ct:it.ct,title:it.ti,qs:it.qs};
   function gDraw(cv,k,it,scale,ans){const o=gObj(k,it);
     if(o.ng)return ngLoad().then(()=>window.NG&&NG.ready()).then(()=>{if(window.NG)NG.draw(cv,{t:o.t,lv:o.lv,o:o.o,seed:o.seed,ans:!!ans,scale});});
@@ -188,10 +188,10 @@
     const have=LVS.filter(l=>c[l]);if(have.length<2&&!st.slv){box.innerHTML="";return;}
     box.innerHTML=`<div class="slvb" role="group" aria-label="難しさで絞り込む"><span>難しさ</span>${[["",`すべて（${all}）`]].concat(LVS.filter(l=>c[l]||st.slv===l).map(l=>[l,`${l}（${c[l]||0}）`])).map(([v,t])=>`<button class="chip" data-slv="${v}" aria-pressed="${st.slv===v}">${t}</button>`).join("")}</div>`;}
   const gTitle=i=>GL.k+" その"+(GL.base+i+1);
-  const gSub=it=>{const s=GSER[GL.k];let t=s.ng?(window.NG?NG.title(it.t,it.lv,it.o):""):it.ti||"";const d=new Date(it.t2||it.t);return [t,"みんなが作った",isNaN(d)?"":(d.getMonth()+1)+"月"+d.getDate()+"日"].filter(Boolean).join(" ・ ");};
+  const gSub=it=>{const s=GSER[GL.k];let t=s.ng?(window.NG?NG.title(it.t,it.lv,it.o):""):it.ti||"";return [t,"見本"].filter(Boolean).join(" ・ ");};
   const gNoAns=it=>GSER[GL.k].ng&&window.NG&&NG.type(it.t)&&NG.type(it.t).noAns;
   function gCard(i){const it=GL.items[i],ti=gTitle(i),na=gNoAns(it);
-    return `<article class="card wk v gcd"><div style="position:relative"><button class="ph" data-gview="${i}" aria-label="${esc(ti)}を拡大" style="display:flex;align-items:center;justify-content:center;aspect-ratio:1.414;background:#fff"><canvas class="gcv" data-gi="${i}" style="height:100%;width:auto;max-width:100%;display:block"></canvas></button><span class="mtag">みんなが作った</span></div>
+    return `<article class="card wk v gcd"><div style="position:relative"><button class="ph" data-gview="${i}" aria-label="${esc(ti)}を拡大" style="display:flex;align-items:center;justify-content:center;aspect-ratio:1.414;background:#fff"><canvas class="gcv" data-gi="${i}" style="height:100%;width:auto;max-width:100%;display:block"></canvas></button><span class="mtag">見本</span></div>
 <div class="tt"><b>${esc(ti)}</b><span>${esc(gSub(it))}</span></div><div class="acts${na?" one":""}"><button class="btn p" data-gsave="${i}">${ico("down",17)}${na?"保存する":"問題と答えを保存"}</button>${na?"":`<button class="btn o" data-gans="${i}">答えを見る</button>`}</div>${RK.PT?`<button class="btn ptb" data-gprint="${i}">${ico("print",17)}直接印刷する</button>`:""}</article>`;}
   let gIO=null;
   function gObserve(){const cs=document.querySelectorAll("canvas.gcv:not([data-dr])");if(!("IntersectionObserver" in window)){cs.forEach(c=>{c.dataset.dr=1;gDraw(c,GL.k,GL.items[+c.dataset.gi],.3,false).catch(()=>{});});return;}
@@ -202,13 +202,13 @@
     if(GL.shown<GL.view.length)g.insertAdjacentHTML("afterend",`<div id="gmore" style="text-align:center;margin:18px 0"><button class="btn o" data-gmore>つづきを見る（あと${GL.view.length-GL.shown}枚）</button></div>`);
     gObserve();}
   function showGen(){const k=GL.k,base=GL.base;GL.view=GL.items.map((it,i)=>i).filter(i=>!st.slv||gLv(GL.items[i])===st.slv);GL.shown=0;drawLv();
-    if(GL.view.length&&document.querySelector("#sergrid .card:not(.gcd)"))document.getElementById("sergrid").insertAdjacentHTML("beforeend",`<div class="gsep" style="grid-column:1/-1;margin:14px 0 2px;padding:10px 14px;background:var(--bg2,#f7f3ee);border-radius:10px;font-size:15px;line-height:1.7"><b>ここから下は、みんなが作った${esc(k)}</b><br>このサイトの「つくる」で作られて、保存・印刷されたプリントです。古い順に、その${base+1}から並んでいます。</div>`);
+    if(GL.view.length&&document.querySelector("#sergrid .card:not(.gcd)"))document.getElementById("sergrid").insertAdjacentHTML("beforeend",`<div class="gsep" style="grid-column:1/-1;margin:14px 0 2px;padding:10px 14px;background:var(--bg2,#f7f3ee);border-radius:10px;font-size:15px;line-height:1.7"><b>ここから下は、「つくる」の見本です</b><br>「つくる」を使うと、このようなプリントを毎回ちがう問題で作れます。</div>`);
     gMore();}
-  function fillGen(k,base){const s=GSER[k];if(!s)return;if(GL.k===k&&GL.ok&&GL.base===base){const h=document.querySelector(".serhd small");if(h)h.textContent="（全"+(base+GL.items.length)+"枚"+(GL.items.length?"・うち"+GL.items.length+"枚はみんなが作ったもの":"")+"）";showGen();return;}
+  function fillGen(k,base){const s=GSER[k];if(!s)return;if(GL.k===k&&GL.ok&&GL.base===base){const h=document.querySelector(".serhd small");if(h)h.textContent=(base?"（全"+(base+GL.items.length)+"枚"+(GL.items.length?"・うち"+GL.items.length+"枚は「つくる」の見本":"")+"）":"（見本"+GL.items.length+"枚）");showGen();return;}
     GL={k,items:[],base,shown:0,view:[],ok:false};
     const u=s.ng?"/gen/nougen/"+s.ng+".json":"/gen/keisan/"+s.ks+".json";
     Promise.all([fetch(u).then(r=>r.ok?r.json():{items:[]}),s.ng?ngLoad().then(()=>window.NG&&NG.ready()):Promise.resolve()]).then(([j])=>{if(st.ser!==k)return;GL.items=(j&&j.items)||[];GL.ok=true;
-      const h=document.querySelector(".serhd small");if(h)h.textContent="（全"+(base+GL.items.length)+"枚"+(GL.items.length?"・うち"+GL.items.length+"枚はみんなが作ったもの":"")+"）";
+      const h=document.querySelector(".serhd small");if(h)h.textContent=(base?"（全"+(base+GL.items.length)+"枚"+(GL.items.length?"・うち"+GL.items.length+"枚は「つくる」の見本":"")+"）":"（見本"+GL.items.length+"枚）");
       showGen();}).catch(()=>{});}
   // 拡大して見る（問題・答えの切りかえ、保存・印刷）
   function gView(i,a0){const it=GL.items[i];if(!it)return;const na=gNoAns(it);let ans=!!a0&&!na;

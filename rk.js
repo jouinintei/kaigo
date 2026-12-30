@@ -712,7 +712,6 @@ ${hasReq ? `<a class="rqlink" href="${L(b.kind === "脳トレ" ? "noutore" : "nu
     };
     if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", () => setTimeout(show, 0)); else setTimeout(show, 0);
   })();
-  // みんなが作ったプリントの枚数（/gen/count.js。毎晩まとめて書きかわる）
   const GCV = () => window.RK_GC || { ng: {}, ks: {} };
   const genCount = () => Promise.resolve(GCV());
   const genTotal = v => [v.ng, v.ks].reduce((s, m) => s + Object.values(m || {}).reduce((t, x) => t + ((x && x.n) || 0), 0), 0);

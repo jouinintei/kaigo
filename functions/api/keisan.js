@@ -145,6 +145,7 @@ const json = (obj, status, cache) => new Response(JSON.stringify(obj), {
 });
 const pub = it => ({ id: it.id, t: it.t, op: it.op, lv: it.lv, ct: it.ct, ti: it.ti, qs: it.qs });
 
+const SHARE_ON = false;
 export async function onRequest({ request, env }) {
   if (!env || !env.GITHUB_TOKEN || !env.MEMBER_REPO) return json({ ok: false, error: "config" }, 500);
   if (request.method === "GET") {
@@ -167,6 +168,7 @@ export async function onRequest({ request, env }) {
     } catch (e) { return json({ ok: false, items: [] }, 200, "no-store"); }
   }
   if (request.method !== "POST") return json({ ok: false, error: "method" }, 405);
+  if (!SHARE_ON) return json({ ok: true, added: false });
 
   let b = null;
   try { b = await request.json(); } catch (e) {}
