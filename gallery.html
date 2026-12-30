@@ -115,22 +115,23 @@
   const items=()=>LIST.filter(n=>kindOf(n)===KIND);
   const genres=()=>[...new Set(items().map(n=>n.genre).filter(Boolean))];
   const SER_RE=[[/^(?:.+桁の)?たし算・ひき算$/,"たし算・ひき算"],[/^難読漢字/,"難読漢字"],[/^絵の間違い探し/,"絵の間違い探し"],[/^ことばさがし/,"ことばさがし"],[/^数字探し/,"数字探し"],[/^穴あき言葉/,"穴あき言葉"],[/^昭和の大スター穴埋め/,"昭和の大スター穴埋め"],[/^ことわざ穴埋め/,"ことわざ穴埋め"],[/^慣用句/,"慣用句"],[/^数の並び 次は何/,"数の並び 次は何?"],[/^ご当地名産めぐり/,"ご当地名産めぐり"]];
-  const NSER={"ご当地名産めぐり":{intro:["都道府県ごとに、その土地の名所と名産を1枚に集めた塗り絵のシリーズです。","塗りながら「行ったことある？」「食べたことある？」と、旅の思い出やふるさとの話にもつながります。"],uses:["出身地や旅行で行ったことのある県を選んで、昔の思い出話をしながら塗る","日本地図を壁に貼っておき、塗り終えた県を地図で色分けして、みんなで「日本一周」をめざす","同じ県でも、元気な方には上級、ゆっくり塗りたい方にはかんたん版と、難しさを分けて配る"],tail:"各々の施設やご家庭で使い方を工夫してみてください。"}};
+  const NSER={"ご当地名産めぐり":{intro:["都道府県ごとに、その土地の名所と名産を1枚に集めた塗り絵のシリーズです。","お城やお寺、お祭りなど、名所を描いた塗り絵も、その都道府県の中に入っています。","塗りながら「行ったことある？」「食べたことある？」と、旅の思い出やふるさとの話にもつながります。"],uses:["出身地や旅行で行ったことのある県を選んで、昔の思い出話をしながら塗る","日本地図を壁に貼っておき、塗り終えた県を地図で色分けして、みんなで「日本一周」をめざす","同じ県でも、元気な方には上級、ゆっくり塗りたい方にはかんたん版と、難しさを分けて配る"],tail:"各々の施設やご家庭で使い方を工夫してみてください。"}};
   const PREFS=["北海道","青森","岩手","宮城","秋田","山形","福島","茨城","栃木","群馬","埼玉","千葉","東京","神奈川","新潟","富山","石川","福井","山梨","長野","岐阜","静岡","愛知","三重","滋賀","京都","大阪","兵庫","奈良","和歌山","鳥取","島根","岡山","広島","山口","徳島","香川","愛媛","高知","福岡","佐賀","長崎","熊本","大分","宮崎","鹿児島","沖縄"];
-  const prefNo=n=>{const t=String(n.title);if(/日本地図/.test(t))return -1;const i=PREFS.findIndex(p=>t.includes(p));return i<0?999:i;};
-  const serKey=n=>{const t=String(n.title).replace(/\s*その\s*\d+\s*$/,"").trim();for(const [re,k] of SER_RE)if(re.test(t))return k;return t;};
+  const GO="ご当地名産めぐり";const prefHit=(n,p)=>String(n.pref||"").split("・").includes(p);const inSer=(n,k)=>serKey(n)===k;const prefNo=n=>{if(n.pref)return 100;const t=String(n.title);if(/日本地図/.test(t))return -1;const i=PREFS.findIndex(p=>t.includes(p));return i<0?999:i;};
+  const serKey=n=>{if(n.pref)return GO;const t=String(n.title).replace(/\s*その\s*\d+\s*$/,"").trim();for(const [re,k] of SER_RE)if(re.test(t))return k;return t;};
   const serNo=n=>{const m=String(n.title).match(/その\s*(\d+)\s*$/);return m?+m[1]:(/上級$/.test(n.title)?99:1);};
   const SUBORD=["たし算・ひき算","3桁のたし算・ひき算","3桁と2桁のたし算・ひき算","4桁と3桁のたし算・ひき算","4桁のたし算・ひき算","いろいろな桁のたし算・ひき算"];
   const subNo=n=>{const i=SUBORD.indexOf(String(n.title).replace(/\s*その\s*\d+\s*$/,"").trim());return i<0?0:i;};
   const serSort=g=>g.slice().sort((a,b)=>(NSER[serKey(a)]?prefNo(a)-prefNo(b):0)||subNo(a)-subNo(b)||serNo(a)-serNo(b)||String(a.title).localeCompare(String(b.title),"ja"));
-  function groupNurie(a){const m=new Map(),out=[];a.forEach(n=>{const k=serKey(n);if(NSER[k]){if(!m.has(k)){m.set(k,[]);out.push([k,m.get(k)]);}m.get(k).push(n);}else out.push([null,[n]]);});return out;}
+  const nar=()=>st.sort==="yotei"||st.season!=="すべて"||!!(st.genre||st.diff||st.pick||st.req||(st.q&&st.q.trim()));
+  function groupNurie(a){const m=new Map(),out=[];a.forEach(n=>{const k=serKey(n);if(NSER[k]&&!(n.pref&&nar())){if(!m.has(k)){m.set(k,[]);out.push([k,m.get(k)]);}m.get(k).push(n);}else out.push([null,[n]]);});return out;}
   function groupSeries(a){const m=new Map();a.forEach(n=>{const k=serKey(n);if(!m.has(k))m.set(k,[]);m.get(k).push(n);});return [...m.entries()];}
-  const prefOf=n=>String(n.title).replace(/^ご当地名産めぐり\s*/,"").replace(/（.*?）/g,"").trim();
+  const prefOf=n=>n.pref||String(n.title).replace(/^ご当地名産めぐり\s*/,"").replace(/（.*?）/g,"").trim();
   function serAdded(k,g){if(!NSER[k])return"";const f=g.filter(n=>RK.isNew&&RK.isNew(n)&&!/日本地図/.test(n.title));if(!f.length)return"";const L=RK.LIST;f.sort((a,b)=>String(b.date||"").localeCompare(String(a.date||""))||L.indexOf(a)-L.indexOf(b));const ps=[...new Set(f.map(prefOf))];return ps.slice(0,3).join("・")+(ps.length>3?"など":"")+"を追加";}
   // 予定（予告）のシリーズは、中身がそれぞれ何日に公開されるかを出す
   function preDays(g){const p=g.filter(n=>RK.isPre&&RK.isPre(n));if(!p.length)return"";const c={};p.forEach(n=>{const d=String(n.open||"");c[d]=(c[d]||0)+1;});
     return `<div class="serdays">${Object.keys(c).sort().map(d=>{const m=d.match(/^\d{4}-(\d{2})-(\d{2})$/);return `<span>${m?(+m[1])+"月"+(+m[2])+"日公開":"近日公開"}<b>${c[d]}枚</b></span>`;}).join("")}</div>`;}
-  function serCard(k,g){const s=serSort(g),c=s[0],fresh=g.some(n=>RK.isNew&&RK.isNew(n)),N=g.length+gcN(k);
+  function serCard(k,g){const s=serSort(g),c=s[0],fresh=g.some(n=>RK.isNew&&RK.isNew(n)),N=(k===GO?filtered().filter(n=>inSer(n,k)).length:g.length)+gcN(k);
     return `<article class="card wk v ser"><div style="position:relative"><button class="ph" data-ser="${esc(k)}" aria-label="${esc(k)}のシリーズを開く"><img class="sk" loading="lazy" decoding="async" alt="" src="${RK.sthumb(c)}" onload="this.classList.remove('sk')"></button><span class="sercnt">全${N}枚</span>${g.some(n=>RK.isPre&&RK.isPre(n))?'<span class="new pretag">予定</span>':fresh?'<span class="new">NEW</span>':""}</div>
 <div class="tt"><b>${esc(k)}</b><span>${esc(NSER[k]?"シリーズ ・ 全"+N+"枚":[c.genre,"シリーズ・全"+N+"枚"].filter(Boolean).join(" ・ "))}</span></div>${preDays(g)}<div class="acts one"><button class="btn p" data-ser="${esc(k)}">${N}枚を見る →</button></div></article>`;}
   const NGT={"時計クイズ":"tokei","お買い物計算":"okaimono","時間の計算":"jikan","カレンダー計算":"cal","数の並び 次は何?":"tsugi","数の並び 穴あき":"ana","数字探し":"suuji","記号さがし":"kigou","記号さがし 上級":"kigoujo"};
@@ -230,7 +231,7 @@
     if(e.data.rkH){f.style.height=(e.data.rkH+20)+"px";if(/^m-/.test(st.make)&&e.data.rkMinna&&!f.dataset.sc){f.dataset.sc=1;setTimeout(()=>{const hd=document.querySelector(".hd");scrollTo({top:f.getBoundingClientRect().top+scrollY+e.data.rkMinna-(hd?hd.offsetHeight:0)-10});},200);}}
     if(e.data.rkToast&&RK.toast)RK.toast(e.data.rkToast);});
   function renderSer(){
-    let g=serSort(filtered().filter(n=>serKey(n)===st.ser));if(!NSER[st.ser]){const nw=g.filter(n=>RK.isNew&&RK.isNew(n)).sort((a,b)=>String(b.date||b.added||"").localeCompare(String(a.date||a.added||""))||serNo(b)-serNo(a));g=nw.concat(g.filter(n=>!nw.includes(n)));}
+    let g=serSort(filtered().filter(n=>inSer(n,st.ser)));if(!NSER[st.ser]){const nw=g.filter(n=>RK.isNew&&RK.isNew(n)).sort((a,b)=>String(b.date||b.added||"").localeCompare(String(a.date||a.added||""))||serNo(b)-serNo(a));g=nw.concat(g.filter(n=>!nw.includes(n)));}
     if(!g.length&&!GSER[st.ser]){st.ser="";return render0();}
     SERG=g;const gl=st.slv?g.filter(n=>lvOf(n)===st.slv):g;
     const ns=NSER[st.ser];
@@ -238,9 +239,9 @@
     main.innerHTML=(ns?`<div style="height:24px"></div>`:head())+`<div class="serhd"><button class="btn g" data-serback>← ${K==="nurie"?"塗り絵":"脳トレ"}一覧にもどる</button><h2>${esc(st.ser)}<small>（全${g.length}枚）</small></h2></div>${ns?`<div class="wabout"><h3>${esc(st.ser)}とは？</h3><p>${[].concat(ns.intro).map(esc).join("<br>")}</p>${ns.uses?`<ul style="margin:10px 0 0 1.4em;line-height:1.9">${ns.uses.map(u=>`<li>${esc(u)}</li>`).join("")}</ul>`:""}${ns.tail?`<p style="margin-top:8px">${esc(ns.tail)}</p>`:""}</div>`:""}${ns?prefNav(g):""}<div class="grid" id="sergrid" style="margin-top:20px">${genCard(st.ser)}${(ns?prefFilter(gl):gl).map(cd).join("")}</div>`;{const gd=document.getElementById("sergrid");if(gd)gd.insertAdjacentHTML("beforebegin",'<div id="slv"></div>');}drawLv();if(GSER[st.ser])fillGen(st.ser,g.length);
   }
   const REGIONS=[["北海道・東北",0,7],["関東",7,14],["中部",14,23],["近畿",23,30],["中国・四国",30,39],["九州・沖縄",39,47]];
-  const prefOfN=n=>{const t=String(n.title);if(/日本地図/.test(t))return "";return PREFS.find(p=>t.includes(p))||"";};
-  function prefFilter(g){if(!st.pref)return g.filter(n=>/日本地図/.test(n.title));return g.filter(n=>prefOfN(n)===st.pref);}
-  function prefNav(g){const have=new Set(g.map(prefOfN).filter(Boolean));
+  const prefOfN=n=>{if(n.pref)return "";const t=String(n.title);if(/日本地図/.test(t))return "";return PREFS.find(p=>t.includes(p))||"";};
+  function prefFilter(g){if(!st.pref)return g.filter(n=>/日本地図/.test(n.title));return g.filter(n=>prefHit(n,st.pref)||prefOfN(n)===st.pref);}
+  function prefNav(g){const have=new Set(PREFS.filter(p=>g.some(n=>prefHit(n,p)||prefOfN(n)===p)));
     return `<div class="wabout" style="margin-top:16px"><div style="display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;margin-bottom:4px"><h3 style="margin:0">都道府県をえらぶ</h3><span style="font-size:15px">県名を押すと、その県の塗り絵が下に出てきます。</span></div>${REGIONS.map(([nm,a,b])=>`<div style="margin-top:10px"><div style="font-size:14px;font-weight:700;color:var(--sub,#6b6b6b);margin-bottom:6px">${nm}</div><div style="display:flex;flex-wrap:wrap;gap:8px">${PREFS.slice(a,b).map(p=>have.has(p)?`<button class="chip" data-pref="${esc(p)}" aria-pressed="${st.pref===p}" style="padding:0 14px;border-color:var(--btn);font-weight:700">${esc(p)}</button>`:`<button class="chip" disabled style="padding:0 14px;opacity:.35;cursor:default">${esc(p)}</button>`).join("")}</div></div>`).join("")}${st.pref?`<div style="margin-top:14px"><button class="btn g" data-pref="">日本地図にもどる</button></div>`:""}</div>`;}
   function openSer(k,push){if(k)lastSer=k;st.ser=k;st.pref="";st.slv="";if(push){try{const u=new URL(location.href);if(k)u.searchParams.set("ser",k);else u.searchParams.delete("ser");history.pushState({ser:k},"",u);}catch(e){}}render();if(k)scrollTo({top:0});else backToSer();}
   let lastSer="";
@@ -267,7 +268,7 @@
     if(st.unused)a=a.filter(n=>!RK.isUsed(n.file));
     if(st.req)a=a.filter(n=>n.req);
     if(st.pick){const P=(window.RK_NOTICES||[]).find(x=>x.id===st.pick);if(P)a=a.filter(n=>P.files.includes(n.file));else st.pick="";}
-    if(st.q){const ws=st.q.trim().split(/[\s,、]+/).filter(Boolean);a=a.filter(n=>{const b=[n.title,n.genre,n.season,n.diff].join(" ");const hay=norm(b)+"|"+norm(toKana(b))+"|"+norm(withYomi(b))+"|"+norm(AUTO_T[n.file]||"");return ws.every(w=>synOf(w).some(v=>hay.includes(norm(v))||hay.includes(norm(toKana(v)))));});}
+    if(st.q){const ws=st.q.trim().split(/[\s,、]+/).filter(Boolean);a=a.filter(n=>{const b=[n.title,n.genre,n.season,n.diff,n.pref||""].join(" ");const hay=norm(b)+"|"+norm(toKana(b))+"|"+norm(withYomi(b))+"|"+norm(AUTO_T[n.file]||"");return ws.every(w=>synOf(w).some(v=>hay.includes(norm(v))||hay.includes(norm(toKana(v)))));});}
     window.RK_CTX=(()=>{const c={};if(st.sort==="yotei"&&preItems().length)return {so:"yotei"};if((K==="nurie"||K==="wall")&&st.season!=="すべて")c.se=st.season;if(K==="nurie"&&st.sub&&st.sort!=="yotei")c.sb=st.sub;if(st.genre)c.ge=st.genre;if(st.diff)c.di=st.diff;if(st.q&&st.q.trim())c.q=st.q.trim().slice(0,30);if(st.unused)c.us="未使用だけ";if(K!=="cal")c.so=st.sort;return c;})();window.RK_SORT=K!=="cal"?st.sort:"";
     if(st.sort==="pop"){const r=new Map(pop.map((f,i)=>[f,i]));a=a.map((n,i)=>[r.has(n.file)?r.get(n.file):1e6+i,n]).sort((x,y)=>x[0]-y[0]).map(x=>x[1]);}
     else if(st.sort==="rand"){a=a.map(n=>[rk(n.file),n]).sort((x,y)=>x[0]-y[0]).map(x=>x[1]);}
