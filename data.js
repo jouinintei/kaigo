@@ -3032,4 +3032,8 @@ window.NURIE_LIST = [
   { kind: "脳トレ", season: "秋", genre: "間違い探し", title: "絵の間違い探し 秋の汽車の旅（上級）", file: "e_machigai_kishanotabi.png", answer: "e_machigai_kishanotabi_ans.png", added: "2027-01", date: "2027-01-28", pre: 1, open: "2027-01-28", v: "1798598317769" },
   { kind: "脳トレ", season: "冬", genre: "間違い探し", title: "絵の間違い探し 雪うさぎ作り（初級）", file: "e_machigai_yukiusagi.png", answer: "e_machigai_yukiusagi_ans.png", added: "2027-01", date: "2027-01-29", pre: 1, open: "2027-01-29", v: "1798598317769" },
   { kind: "脳トレ", season: "冬", genre: "間違い探し", title: "絵の間違い探し 白鳥の来る湖（初級）", file: "e_machigai_hakucho.png", answer: "e_machigai_hakucho_ans.png", added: "2027-01", date: "2027-01-30", pre: 1, open: "2027-01-30", v: "1798598317769" },
+  { kind: "脳トレ", season: "冬", genre: "間違い探し", title: "絵の間違い探し 湖のスケート（中級）", file: "e_machigai_skate.png", answer: "e_machigai_skate_ans.png", added: "2027-01", date: "2027-01-29", pre: 1, open: "2027-01-29", v: "1798598985982" },
+  { kind: "脳トレ", season: "冬", genre: "間違い探し", title: "絵の間違い探し お寺のだるま市（上級）", file: "e_machigai_darumaichi.png", answer: "e_machigai_darumaichi_ans.png", added: "2027-01", date: "2027-01-29", pre: 1, open: "2027-01-29", v: "1798598985982" },
+  { kind: "脳トレ", season: "冬", genre: "間違い探し", title: "絵の間違い探し 雪見の足湯（中級）", file: "e_machigai_ashiyu.png", answer: "e_machigai_ashiyu_ans.png", added: "2027-01", date: "2027-01-30", pre: 1, open: "2027-01-30", v: "1798598985982" },
+  { kind: "脳トレ", season: "冬", genre: "間違い探し", title: "絵の間違い探し 冬の梅まつり（上級）", file: "e_machigai_umematsuri.png", answer: "e_machigai_umematsuri_ans.png", added: "2027-01", date: "2027-01-30", pre: 1, open: "2027-01-30", v: "1798598985982" },
 ];
