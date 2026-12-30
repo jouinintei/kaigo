@@ -3004,4 +3004,8 @@ window.NURIE_LIST = [
   { season: "冬", genre: "行事", title: "鬼のお面をつけた柴犬", diff: "初級", file: "shiba_oni_omen_sho.png", sample: "shiba_oni_omen_sho_sample.jpg", added: "2027-01", date: "2027-01-17", desc: "おでこに鬼のお面をつけた柴犬と、豆の升で遊ぶ子猫。", pre: 1, open: "2027-01-17", v: "1798597045306" },
   { season: "冬", genre: "行事", title: "福は内とお多福", diff: "上級", file: "fukuwauchi_otafuku_jo.png", sample: "fukuwauchi_otafuku_jo_sample.jpg", added: "2027-01", date: "2027-01-17", desc: "「福は内」の文字と、梅もようの着物で豆をすくうお多福。", pre: 1, open: "2027-01-17", v: "1798597045306" },
   { season: "冬", genre: "行事", title: "豆まきをする羊", diff: "初級", file: "mamemaki_hitsuji_sho.png", sample: "mamemaki_hitsuji_sho_sample.jpg", added: "2027-01", date: "2027-01-17", desc: "かみしも姿で豆をまく羊と、鬼のお面をつけて逃げる子羊。", pre: 1, open: "2027-01-17", v: "1798597045306" },
+  { kind: "脳トレ", season: "冬", genre: "間違い探し", title: "絵の間違い探し クリスマスケーキ作り（中級）", file: "e_machigai_xmascake.png", answer: "e_machigai_xmascake_ans.png", added: "2026-12", date: "2026-12-30", open: "2026-12-30", v: "1798597415065" },
+  { kind: "脳トレ", season: "冬", genre: "間違い探し", title: "絵の間違い探し 年賀状書き（中級）", file: "e_machigai_nengajo.png", answer: "e_machigai_nengajo_ans.png", added: "2026-12", date: "2026-12-30", open: "2026-12-30", v: "1798597415065" },
+  { kind: "脳トレ", season: "冬", genre: "間違い探し", title: "絵の間違い探し サンタのおもちゃ工房（上級）", file: "e_machigai_santakobo.png", answer: "e_machigai_santakobo_ans.png", added: "2026-12", date: "2026-12-30", open: "2026-12-30", v: "1798597415065" },
+  { kind: "脳トレ", season: "冬", genre: "間違い探し", title: "絵の間違い探し おせち作りの台所（上級）", file: "e_machigai_osechi.png", answer: "e_machigai_osechi_ans.png", added: "2026-12", date: "2026-12-30", open: "2026-12-30", v: "1798597415065" },
 ];
