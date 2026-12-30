@@ -109,6 +109,8 @@
   const SUBS=RK.SUBS||{};
   const subRule=(s,n)=>(SUBS[s]||[]).find(r=>r[0]===n);
   const subHit=RK.subHit;
+  const SUBEND={"ひな祭り":["3-3"],"入学・卒業":["3-20"],"お花見・桜":["4-15"],"こどもの日":["5-5"],"母の日":["5-14"],"七夕":["7-7"],"夏祭り・花火":["7-31","8-31"],"お盆":["8-16"],"敬老の日":["9-21"],"お月見":["9-30"],"運動会":["10-10"],"ハロウィン":["10-31"],"七五三":["11-15"],"秋祭り・酉の市":["11-30"],"クリスマス":["12-25"],"年末・冬至":["12-28"],"お正月":["1-15"],"節分":["2-3"],"バレンタイン":["2-14"]};
+  const subLeft=n=>{const d=new Date(),y=d.getFullYear(),t0=new Date(y,d.getMonth(),d.getDate());return Math.min(...(SUBEND[n]||["12-31"]).map(e=>{const [m,k]=e.split("-").map(Number);let x=new Date(y,m-1,k);if(x<t0)x=new Date(y+1,m-1,k);return x-t0;}));};
   const title={nurie:["塗り絵を探す","季節やジャンルから選べます。画像を押すと拡大し、色見本も見られます。"],noutore:["脳トレを探す","漢字・計算・言葉遊びのプリント。すべて答えつきです。"],cal:["塗り絵カレンダー","その月の絵柄を塗って仕上げる月間カレンダーです。"],wall:["壁紙作り","みんなで塗って、つなげると壁一面の作品になる大きな塗り絵です。"],fav:["お気に入り",RK.PT?"選んだ素材をまとめて保存・印刷できます。":"選んだ素材をまとめて保存できます。"]}[K];
   const items=()=>LIST.filter(n=>kindOf(n)===KIND);
   const genres=()=>[...new Set(items().map(n=>n.genre).filter(Boolean))];
@@ -290,7 +292,7 @@
   function subRow(){
     if(K!=="nurie"||!SUBS[st.season])return "";
     const base=items().filter(n=>n.season===st.season);
-    const cs=SUBS[st.season].map(r=>[r[0],base.filter(n=>subHit(n,r)).length]).filter(c=>c[1]>0);
+    const cs=SUBS[st.season].map(r=>[r[0],base.filter(n=>subHit(n,r)).length]).filter(c=>c[1]>0).sort((x,y)=>subLeft(x[0])-subLeft(y[0]));
     if(!cs.length)return "";
     return `<div class="subf"><span class="subl">${st.season}の行事・テーマ</span><button class="chip sm" data-sub="" aria-pressed="${!st.sub}">すべて</button>${cs.map(([n,c])=>`<button class="chip sm" data-sub="${n}" aria-pressed="${st.sub===n}">${n}<span class="sc">${c}</span></button>`).join("")}</div>`;
   }
