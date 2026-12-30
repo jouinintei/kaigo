@@ -65,7 +65,7 @@
 .gview .gvc{display:flex;justify-content:center;background:#f4f1ec;border-radius:10px;padding:10px}.gview canvas{max-width:100%;max-height:70vh;width:auto;height:auto;display:block;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.12)}
 .gview .acts{display:flex;gap:8px;flex-wrap:wrap}.gview .acts .btn{flex:1}
 </style>
-<style>.arcb{justify-content:center}.arcb .arci{display:flex;justify-content:center;color:var(--mute,#8a7b70);margin:10px 0}.archrow{margin:-12px 0 24px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}.archrow>span{font-weight:700;color:var(--sub,#6b5a4e)}.archrow p{width:100%;margin:4px 0 0;font-size:13px;color:var(--mute,#8a7b70)}</style><style>.chip.mkchip{display:inline-flex;align-items:center;gap:6px;border-color:var(--btn);color:var(--btn);font-weight:700}.chip.mkchip[aria-pressed="true"]{color:#fff}.mknew{font-size:10px;font-weight:700;background:var(--acc);color:#fff;border-radius:4px;padding:0 4px;line-height:1.5}.chip.mkchip[aria-pressed="true"] .mknew{background:#fff;color:var(--btn)}.mkbar{margin:14px 0 6px;color:var(--sub);font-size:14.5px}</style>
+<style>.arcb{justify-content:center}.arcb .arci{display:flex;justify-content:center;color:var(--mute,#8a7b70);margin:10px 0}.archrow{margin:-12px 0 24px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}.archrow>span{font-weight:700;color:var(--sub,#6b5a4e)}.archrow p{width:100%;margin:4px 0 0;font-size:13px;color:var(--mute,#8a7b70)}</style><style>.chip.evchip{margin-left:20px;border-color:var(--btn);font-weight:700}.chip.evchip:not([aria-pressed=true]){color:var(--btn)}@media(min-width:1000px){.fl:has(.evchip) .chr .chip{padding:0 14px}.fl:has(.evchip) .evchip{margin-left:16px}.fl:has(.evchip) #genre{width:180px}}.chip.mkchip{display:inline-flex;align-items:center;gap:6px;border-color:var(--btn);color:var(--btn);font-weight:700}.chip.mkchip[aria-pressed="true"]{color:#fff}.mknew{font-size:10px;font-weight:700;background:var(--acc);color:#fff;border-radius:4px;padding:0 4px;line-height:1.5}.chip.mkchip[aria-pressed="true"] .mknew{background:#fff;color:var(--btn)}.mkbar{margin:14px 0 6px;color:var(--sub);font-size:14.5px}</style>
 </head>
 <body>
 <div id="hd"></div>
@@ -282,12 +282,17 @@
   const head=()=>(st.pick&&K==="nurie"?`<div class="prenote" style="margin-top:24px"><div><b>リクエストからできた塗り絵</b><span>お寄せいただいたリクエストをもとに作りました。</span></div><a class="prebtn" style="text-decoration:none" href="/gallery.html">すべての塗り絵を見る</a></div>`:"")+`<div class="ph1"><div><h1>${title[0]}</h1><p>${title[1]}</p></div>${K==="nurie"&&!(st.sort==="yotei"&&preItems().length)?`<label class="search">${ico("search",18)}<span class="sr">作品名・キーワード</span><input type="search" id="q" placeholder="作品名・キーワード" value="${esc(st.q)}"></label>`:""}</div>`;
   function filters(){
     if((st.sort==="yotei"&&preItems().length))return `<div class="prenote"><div><b>公開予定の${KIND}</b><span>公開日になると、自動でふつうの一覧に入ります。季節などの絞り込みは、一覧にもどると元のまま使えます。</span></div><button class="chip" data-sort="new">${KIND}の一覧にもどる</button></div>`;
-    if(K==="nurie")return `<div class="fl"><div class="chr">${SEASONS.map(s=>`<button class="chip" data-season="${s}" aria-pressed="${st.season===s}">${s}</button>`).join("")}</div><span class="sp"></span><div class="slr">
+    if(K==="nurie")return `<div class="fl"><div class="chr">${SEASONS.map(s=>`<button class="chip" data-season="${s}" aria-pressed="${st.season===s}">${s}</button>`).join("")}${evChip()}</div><span class="sp"></span><div class="slr">
 <label><span class="sr">ジャンル</span><select class="sel" id="genre"><option value="">ジャンル：すべて</option>${genres().map(g=>`<option value="${g}"${st.genre===g?" selected":""}>ジャンル：${g}</option>`).join("")}</select></label>
 <label><span class="sr">難しさ</span><select class="sel" id="diff"><option value="">難しさ：すべて</option>${["初級","中級","上級"].map(g=>`<option value="${g}"${st.diff===g?" selected":""}>難しさ：${g}</option>`).join("")}</select></label><button class="uchk" data-unused aria-pressed="${st.unused}"><span class="bx">${st.unused?ico("check",15):""}</span>まだ使っていないものだけ</button></div>${subRow()}</div>`;
     if(K==="wall")return `<div class="fl"><div class="chr">${SEASONS.map(s=>`<button class="chip" data-season="${s}" aria-pressed="${st.season===s}">${s}</button>`).join("")}</div></div>`;
     if(K==="noutore")return `<div class="fl"><div class="chr"><button class="chip mkchip" data-make="1" aria-pressed="${!!st.make}">${ico("pen",16)}つくる<span class="mknew">NEW</span></button><button class="chip" data-genre="" aria-pressed="${!st.genre&&!st.make}">すべて</button>${genres().map(g=>`<button class="chip" data-genre="${g}" aria-pressed="${st.genre===g&&!st.make}">${g}</button>`).join("")}</div><span class="sp"></span><div class="slr"${st.make?' style="display:none"':""}><button class="uchk" data-unused aria-pressed="${st.unused}"><span class="bx">${st.unused?ico("check",15):""}</span>まだ使っていないものだけ</button></div></div>`;
     return "";
+  }
+  function evChip(){
+    const L=[];Object.keys(SUBS).forEach(s=>SUBS[s].forEach(r=>{if(items().some(n=>n.season===s&&subHit(n,r)))L.push([s,r[0],subLeft(r[0])]);}));
+    if(!L.length)return "";const [s,n]=L.sort((x,y)=>x[2]-y[2])[0];
+    return `<button class="chip evchip" data-ev="${n}" data-evs="${s}" aria-pressed="${st.season===s&&st.sub===n}">${n}</button>`;
   }
   function subRow(){
     if(K!=="nurie"||!SUBS[st.season])return "";
@@ -379,6 +384,7 @@ ${arc.includes(st.month)?`<div class="archrow"><span>過去のカレンダー：
     else if(t.dataset.pref!==undefined){st.pref=t.dataset.pref;render();const gr=document.getElementById("sergrid");if(gr){const hd=document.querySelector(".hd");const off=(hd&&getComputedStyle(hd).position==="sticky"?hd.offsetHeight:0)+16;scrollTo({top:gr.getBoundingClientRect().top+scrollY-off,behavior:"smooth"});}}
     else if(t.dataset.serback!==undefined){if(history.state&&history.state.ser)history.back();else openSer("",true);}
     else if(t.dataset.ftg!==undefined){fopen=!fopen;render();}
+    else if(t.dataset.ev){const on=t.getAttribute("aria-pressed")==="true";st.season=on?"すべて":t.dataset.evs;st.sub=on?"":t.dataset.ev;st.page=1;render();}
     else if(t.dataset.season){if(st.season!==t.dataset.season)st.sub="";st.season=t.dataset.season;st.page=1;render();}
     else if(t.dataset.sub!==undefined&&K==="nurie"){st.sub=t.dataset.sub;st.page=1;render();}
     else if(t.dataset.make!==undefined&&K==="noutore"){setMake(t.dataset.make);}
