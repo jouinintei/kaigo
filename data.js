@@ -2993,4 +2993,5 @@ window.NURIE_LIST = [
   { kind: "脳トレ", season: "秋", genre: "間違い探し", title: "絵の間違い探し 秋の夜長の読書（初級）", file: "e_machigai_dokusho.png", answer: "e_machigai_dokusho_ans.png", added: "2027-01", date: "2027-01-20", pre: 1, open: "2027-01-20", v: "1798591250232" },
   { kind: "脳トレ", season: "秋", genre: "間違い探し", title: "絵の間違い探し 秋の音楽会（中級）", file: "e_machigai_ongakukai.png", answer: "e_machigai_ongakukai_ans.png", added: "2027-01", date: "2027-01-20", pre: 1, open: "2027-01-20", v: "1798591250233" },
   { kind: "脳トレ", season: "秋", genre: "間違い探し", title: "絵の間違い探し 秋の広場の大道芸（上級）", file: "e_machigai_daidogei.png", answer: "e_machigai_daidogei_ans.png", added: "2027-01", date: "2027-01-20", pre: 1, open: "2027-01-20", v: "1798591250234" },
+  { season: "冬", genre: "動物", title: "紋付きと晴れ着の羊の夫婦", diff: "上級", file: "hitsuji_fufu_montsuki_jo.png", sample: "hitsuji_fufu_montsuki_jo_sample.jpg", added: "2027-01", date: "2027-01-01", desc: "紋付き羽織袴の羊と、椿もようの晴れ着の羊。お正月の記念写真のような夫婦の立ち姿です。", pre: 1, open: "2027-01-01", v: "1798591930900" },
 ];
