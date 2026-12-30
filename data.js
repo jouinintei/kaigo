@@ -3289,4 +3289,5 @@ window.NURIE_LIST = [
   { season: "春", genre: "行事", title: "五月人形の若武者", diff: "上級", file: "gogatsu_wakamusha_jo.png", sample: "gogatsu_wakamusha_jo_sample.jpg", added: "2027-04", date: "2027-04-13", desc: "松の屏風の前に座る、兜と鎧の若武者。こいのぼりと柏餅、花菖蒲も飾りました。", pre: 1, open: "2027-04-13", v: "1798636831852" },
   { season: "春", genre: "花", title: "春のレンガ花壇", diff: "中級", file: "haru_renga_kadan_chu.png", sample: "haru_renga_kadan_chu_sample.jpg", added: "2027-01", date: "2027-01-14", desc: "チューリップ、水仙、ヒヤシンス、ムスカリ、パンジー。レンガの花壇に春の花を集めました。", pre: 1, open: "2027-01-14", v: "1798639688861" },
   { season: "春", genre: "花", title: "春の二段花壇", diff: "上級", file: "haru_nidan_kadan_jo.png", sample: "haru_nidan_kadan_jo_sample.jpg", added: "2027-01", date: "2027-01-14", desc: "土から伸びるチューリップと水仙、手前にはパンジーやプリムラ、デージー。春の花でいっぱいの二段の花壇です。", pre: 1, open: "2027-01-14", v: "1798639688861" },
+  { season: "冬", genre: "食べ物", title: "いちご大福と梅", diff: "初級", file: "ichigo_daifuku_ume_sho.png", sample: "ichigo_daifuku_ume_sho_sample.jpg", added: "2027-01", date: "2027-01-09", desc: "いちごの断面が見えるいちご大福と、つやつやのいちご。お抹茶と梅の枝を添えた、冬のおやつの時間。", pre: 1, open: "2027-01-09", v: "1798643201055" },
 ];
