@@ -282,9 +282,10 @@ ${PT && (k === "塗り絵" || W) ? `${btn2 ? `<div class="acts one">${btn2}</div
     const d = sx.getImageData(0, 0, sw, sh).data, r = H / sh, blank = [];
     for (let y = 0; y < sh; y++) { let ok = true; for (let x = 0, i = y * sw * 4; x < sw; x++, i += 4) if (d[i] * .299 + d[i + 1] * .587 + d[i + 2] * .114 < 246) { ok = false; break; } blank.push(ok); }
     let bot = sh; while (bot > 0 && blank[bot - 1]) bot--;
-    const y = H - 6.5 * mm, lim = H - 14.5 * mm, need = bot * r - lim, gaps = [];
+    const y = H - 6.5 * mm, gaps = [];
     for (let i = 0; i < bot; i++) if (blank[i]) { const p = i; while (blank[i]) i++; const sl = (i - p) * r - (p ? 2 : 5) * mm; if (sl > 0) gaps.push([p ? (p + i) / 2 * r : 0, sl]); }
-    const sum = gaps.reduce((q, z) => q + z[1], 0), f = need > 0 && sum ? Math.min(1, need / sum) : 0, left = bot * r - sum * f, k = left > lim + 1 ? lim / left : 1;
+    // 書く高さは11mmほど。すき間が少ない紙は8mmまで下げて、詰まりすぎないようにする
+    const sum = gaps.reduce((q, z) => q + z[1], 0), low = bot * r - (H - 14.5 * mm), need = Math.min(low + 3 * mm, Math.max(low, sum * .8)), lim = bot * r - need, f = need > 0 && sum ? Math.min(1, need / sum) : 0, left = bot * r - sum * f, k = left > lim + 1 ? lim / left : 1;
     const c = document.createElement("canvas"); c.width = W; c.height = H;
     const g = c.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, W, H); g.imageSmoothingQuality = "high";
     const end = need > 0 ? Math.min(H, Math.ceil(bot * r) + 2) : H, ox = Math.round((W - W * k) / 2); let from = 0, to = 0;
@@ -293,7 +294,7 @@ ${PT && (k === "塗り絵" || W) ? `${btn2 ? `<div class="acts one">${btn2}</div
     put(from, end);
     if (foot && need > 0) { g.fillRect(fa, fb, W, H); g.drawImage(cv, fa, fb, W - fa, H - fb, fa, fb, W - fa, H - fb); }
     g.fillStyle = "#333"; g.strokeStyle = "#555"; g.lineWidth = Math.max(1, .34 * mm); g.textBaseline = "alphabetic"; g.textAlign = "left";
-    g.font = Math.round(4.4 * mm) + "px 'Hiragino Sans', 'Yu Gothic', 'YuGothic', Meiryo, 'Noto Sans JP', sans-serif";
+    g.font = Math.round(4.8 * mm) + "px 'Hiragino Sans', 'Yu Gothic', 'YuGothic', Meiryo, 'Noto Sans JP', sans-serif";
     const rule = (a, z) => { g.beginPath(); g.moveTo(a, y); g.lineTo(z, y); g.stroke(); }, x0 = 12 * mm, x1 = W - 50 * mm, xm = x0 + (x1 - x0) * .56;
     g.fillText("名前", x0, y - 1.1 * mm); rule(x0 + g.measureText("名前").width + 1.6 * mm, xm - 5 * mm);
     const part = (x1 - xm) / 3.25; let px = xm;
