@@ -56,7 +56,7 @@ async function isReleased(request, f) {
   const blk = txt.slice(a, b + 1);
   if (/\bpre:\s*1\b/.test(blk)) return false;
   const m = blk.match(/open:\s*"(\d{4}-\d{2}-\d{2})"/);
-  return !m || m[1] <= todayJst();
+  return !m ? "0" : m[1] <= todayJst() ? m[1] : false; // 公開日を返す
 }
 
 async function signPass(env, file, exp) {
@@ -83,7 +83,9 @@ export async function onRequest({ request, env }) {
   const it = await findPre(request, f);
   if (!it) {
     // すでに本物に差し替え済み（古い一覧を持ったままの端末から来た）なら、本物の画像へ案内する
-    if (await isReleased(request, f)) return new Response(null, { status: 302, headers: { "Location": "https://img.rekupuri.com/images/" + f + (u.searchParams.get("v") ? "?v=" + encodeURIComponent(u.searchParams.get("v")) : ""), "Cache-Control": "no-store" } });
+    // 端末が持っている v は予告中のもので、そのアドレスには「たすき入り」がキャッシュに残っているので使わない
+    const rel = await isReleased(request, f);
+    if (rel) return new Response(null, { status: 302, headers: { "Location": "https://img.rekupuri.com/images/" + f + "?v=rel" + rel.replace(/-/g, ""), "Cache-Control": "no-store" } });
     return no(404);
   }
   let ok = !!(it.open && it.open <= todayJst());
