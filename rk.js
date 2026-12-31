@@ -225,7 +225,14 @@ ${PT && (k === "塗り絵" || W) ? `${btn2 ? `<div class="acts one">${btn2}</div
       if (now || !i) go(); else setTimeout(go, i * 60);
     }
   }
+  // 名前欄をつけて保存したか（保存ログに印を出すため）。t=題名入り b=題名は空欄 1=脳トレの名前・日付
+  function nmUsed(file, ctx) {
+    if (/^gen:(ng|ks):/.test(file)) return ctx && ctx.pm === "a" ? "" : NV.nt;
+    const n = ALL.find(x => x.file === file); if (!n) return "";
+    return kindOf(n) === "塗り絵" ? NV.nm : kindOf(n) === "脳トレ" ? NV.nt : "";
+  }
   function logSave(file, src, ctx) {
+    const nu = nmUsed(file, ctx); if (nu) ctx = Object.assign({}, ctx || {}, { nm: nu });
     sq.push([file, src || "unknown", ctx || null]); clearTimeout(st);
     st = setTimeout(() => { sendSaves(sq.splice(0)); }, 2000);
   }

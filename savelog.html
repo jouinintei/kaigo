@@ -207,6 +207,7 @@
   @media (max-width:600px){#feedWrap{grid-template-columns:repeat(auto-fill,minmax(120px,1fr))}}
   .tag{border:1px solid var(--line);border-radius:999px;padding:1px 8px;font-size:11px;color:var(--ink-2)}
   .tag.kind{background:var(--accent-soft);border-color:transparent;color:var(--accent)}
+  .tag.nmk{color:#2f6b45;border-color:#8fc3a2;background:#e6f4ea;font-weight:600;white-space:nowrap}
   .tag.smpk{color:#b5602a;border-color:#e8a36d;background:#fff3e6}
   .hicons{display:inline-flex;gap:8px;align-self:center}
   .hicon{position:relative;font-size:18px;line-height:1;padding:7px 10px;border-radius:10px;border:1px solid var(--line);background:var(--surface,#fff);cursor:pointer}
@@ -1161,6 +1162,7 @@
     });
     wrap.innerHTML = html;
   }
+  function NM_JA(v){ return v === "t" ? "名前欄つき（題名入り）" : v === "b" ? "名前欄つき（題名は空欄）" : "名前・日付の欄つき"; }
   function howFound(e){
     var s = e.s;
     if (String(e.f).indexOf("gen:art") === 0) return "作品写真をきれいにして" + (s === "print" ? "印刷" : "保存");
@@ -1199,7 +1201,7 @@
     if (f.length) cp.push(f.join("・") + "に絞って");
     if (c.so === "yotei") return base + "の「公開予定」から保存";
     if (c.so && SORT_JA[c.so]) cp.push((cp.length ? "、" : "") + SORT_JA[c.so] + "の並びで");
-    if (!e.c) return base + "から保存（絞り込みは記録を始める前）";
+    if (!e.c || Object.keys(e.c).join() === "nm") return base + "から保存（絞り込みは記録を始める前）";
     return base + "から、" + (cp.length ? cp.join("") : "絞り込みなしで探して") + "保存";
   }
   function entClass(k){
@@ -1594,10 +1596,12 @@
       if (e.s && SRC_SHORT[e.s]) tags.push('<span class="tag from from-'+e.s+'">'+srcLabel(e.s, e.c && e.c.so)+'</span>');
       if (kindOf(it) !== "塗り絵") tags.push('<span class="tag kind">'+kindOf(it)+'</span>');
       if (it && it.diff)   tags.push('<span class="tag">'+it.diff+'</span>');
+      if (e.c && e.c.nm)   tags.push('<span class="tag nmk" title="' + NM_JA(e.c.nm) + '">✎ 名前欄</span>');
       var er = e.r || (entOf.has(e) ? entOf.get(e) : "");
       if (er) tags.push('<span class="tag entry ' + entClass(er) + '">' + esc(entShort(er)) + '</span>');
       var hf = howFound(e); if (e.c && e.c.pr) hf = hf.replace(/保存$/, "印刷").replace("から保存（", "から印刷（").replace("から保存", "から印刷");
       more.push(hf);
+      if (e.c && e.c.nm) more.push(NM_JA(e.c.nm));
       if (!it) more.push("ファイル: " + e.f);
       if (e.d){
         var lv = devLevel(e.d);
