@@ -3293,4 +3293,5 @@ window.NURIE_LIST = [
   { season: "冬", genre: "花", title: "冬の石積み花壇", diff: "上級", file: "fuyu_ishizumi_kadan_jo.png", sample: "fuyu_ishizumi_kadan_jo_sample.jpg", added: "2027-01", date: "2027-01-01", desc: "南天に水仙、葉牡丹、ストック、パンジー、福寿草。うっすら雪の残る三段の石積みに、冬の花が咲きました。", pre: 1, open: "2027-01-01", v: "1798644409596" },
   { season: "冬", genre: "動物", title: "雉と南天", diff: "上級", file: "kiji_nanten_jo.png", sample: "kiji_nanten_jo_sample.jpg", added: "2027-01", date: "2027-01-01", desc: "長い尾をのばして歩く雉と、赤い実をつけた南天。羽を一枚ずつ塗り分けて楽しめます。", pre: 1, open: "2027-01-01", v: "1798646415710" },
   { season: "冬", genre: "動物", title: "松にとまるオオタカ", diff: "上級", file: "ootaka_matsu_jo.png", sample: "ootaka_matsu_jo_sample.jpg", added: "2027-01", date: "2027-01-01", desc: "松の太い枝にとまるオオタカ。するどい目と胸のしま模様、松ぼっくりまで細かく描きました。", pre: 1, open: "2027-01-01", v: "1798646415710" },
+  { season: "冬", genre: "ステンドグラス", title: "鏡餅のステンドグラス", diff: "中級", file: "sg_kagamimochi_chu.png", sample: "sg_kagamimochi_chu_sample.jpg", added: "2027-01", date: "2027-01-01", desc: "鏡餅と日の出、松と梅。新しい年をステンドグラス風に彩ってみましょう。", pre: 1, open: "2027-01-01", v: "1798689080185" },
 ];
