@@ -250,6 +250,23 @@ ${PT && (k === "塗り絵" || W) ? `${btn2 ? `<div class="acts one">${btn2}</div
   window.RK_SRC = "list"; window.RK_CTX = null;
 
   /* ---------- save ---------- */
+  /* ---------- 題名・名前・日付の欄（塗り絵だけ。端末ごとに覚える） ---------- */
+  let nmV = ""; try { nmV = localStorage.getItem("rk_nm") || ""; } catch (e) {} if (nmV !== "t" && nmV !== "b") nmV = "";
+  const nmGet = () => nmV, NM = { t: "題名入り", b: "題名は空欄" };
+  const nmNote = () => nmV ? "絵が少し小さくなります。細かい絵は、欄なしのほうが塗りやすいです。もう一度押すと外れます。" : "";
+  function nmOpt() {
+    return `<div class="nmo" role="group" aria-label="題名・名前・日付の欄"><span class="nml">題名・名前・日付の欄をつける</span><span class="nmb">${["t", "b"].map(k => `<button type="button" data-nm="${k}" aria-pressed="${nmV === k}">${ico("check", 16)}${NM[k]}</button>`).join("")}</span><small${nmV ? "" : " hidden"}>${nmNote()}</small></div>`;
+  }
+  const nmChip = () => `<button type="button" class="nmchip" data-nm=""${nmV ? "" : " hidden"} aria-label="題名・名前・日付の欄を外す">名前欄つき${ico("x", 14)}</button>`;
+  function nmSet(v) {
+    nmV = v === nmV ? "" : v; try { nmV ? localStorage.setItem("rk_nm", nmV) : localStorage.removeItem("rk_nm"); } catch (e) {}
+    document.querySelectorAll(".nmo [data-nm]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.nm === nmV)));
+    document.querySelectorAll(".nmo small").forEach(s => { s.textContent = nmNote(); s.hidden = !nmV; });
+    document.querySelectorAll(".nmchip").forEach(c => { c.hidden = !nmV; });
+  }
+  document.addEventListener("click", e => { const b = e.target.closest && e.target.closest("[data-nm]"); if (!b) return; e.preventDefault(); nmSet(b.dataset.nm); });
+  const nmMsg = (n, f) => nmV && f === n.file && kindOf(n) === "塗り絵" ? "名前欄つきです。" : "";
+
   function dlName(n, file) {
     const d = kindOf(n) === "脳トレ" ? "" : (n.diff ? "(" + n.diff + ")" : "");
     if (file === n.answer) return n.title + " 答え" + d + file.slice(file.lastIndexOf("."));
@@ -288,7 +305,7 @@ ${PT && (k === "塗り絵" || W) ? `${btn2 ? `<div class="acts one">${btn2}</div
     return await finish(n, file, await r.blob());
   }
   async function finish(n, file, b) {
-    if (file === n.file && kindOf(n) === "塗り絵" && window.rekupuriFrame) return await window.rekupuriFrame(b);
+    if (file === n.file && kindOf(n) === "塗り絵" && window.rekupuriFrame) { const fb = await window.rekupuriFrame(b), m = nmGet(); return m && window.rekupuriName ? await window.rekupuriName(fb, m, n.title) : fb; }
     if ((file === n.file || file === n.answer) && kindOf(n) === "脳トレ" && window.rekupuriStamp) return await window.rekupuriStamp(b);
     if (file === n.sample && n.file && kindOf(n) === "塗り絵" && window.rekupuriFrameSample) {
       try { const lb = await getBlob0(n, n.file); const fb = await window.rekupuriFrameSample(lb, b); if (fb) return fb; } catch (e) {}
@@ -309,7 +326,7 @@ ${PT && (k === "塗り絵" || W) ? `${btn2 ? `<div class="acts one">${btn2}</div
     busy.delete(file);
     if (file === n.file || file === n.pdf) { markUsed(n.file); logSave(n.file, src || window.RK_SRC, ctx === undefined ? window.RK_CTX : ctx); }
     else logSave(file, src || window.RK_SRC, null);
-    if (!inApp) toast(`「${n.title}」を保存しました`, file === n.pdf ? "全体図と塗り絵をまとめたPDFです。A4・実際のサイズで印刷してください" : "A4サイズで印刷してお使いください");
+    if (!inApp) toast(`「${n.title}」を保存しました`, file === n.pdf ? "全体図と塗り絵をまとめたPDFです。A4・実際のサイズで印刷してください" : nmMsg(n, file) + "A4サイズで印刷してお使いください");
     if (file === n.file || file === n.pdf) refreshCard(n.file);
   }
 
@@ -352,7 +369,7 @@ ${PT && (k === "塗り絵" || W) ? `${btn2 ? `<div class="acts one">${btn2}</div
       if (win) win.location.href = url; else window.open(url, "_blank");
       markPrinted(file); logSave(md === "a" ? n.answer : file, src || window.RK_SRC, Object.assign({}, ctx || {}, { pr: "1" }, hasA ? { pm: md } : {})); if (!isS) refreshCard(n.file);
       document.querySelectorAll(`.md [data-print="${CSS.escape(file)}"]`).forEach(b => { b.classList.add("pdone"); });
-      toast(`「${n.title}」${isS ? "の色見本" : md === "a" ? "の答え" : md === "b" ? "（問題と答え）" : ""}の印刷画面を開きました`, "A4サイズで印刷してください");
+      toast(`「${n.title}」${isS ? "の色見本" : md === "a" ? "の答え" : md === "b" ? "（問題と答え）" : ""}の印刷画面を開きました`, nmMsg(n, file) + "A4サイズで印刷してください");
     } catch (e) { if (win) win.close(); toast("印刷用PDFを作れませんでした", "保存してから印刷してください"); }
     if (btn && btn.textContent === "作成中…") btn.textContent = old; if (!isS) refreshCard(file); busy.delete("p:" + file);
   }
@@ -460,7 +477,7 @@ ${PT && (k === "塗り絵" || W) ? `${btn2 ? `<div class="acts one">${btn2}</div
 <div class="scr">
 <div class="body"><div class="view"><img alt="${esc(n.title)}" src="${thumb(n, vf)}" data-full="${full(n, vf)}" onload="this.closest('.box').classList.toggle('tate',this.naturalHeight>this.naturalWidth)">${k !== "カレンダー" ? `<button class="vstar" data-fav="${esc(n.file)}" aria-pressed="${isFav(n.file)}" aria-label="お気に入り">${ico("star", 24)}</button>` : ""}<button class="fsb" data-fs aria-label="全画面で見る">${ico("full", 18)}全画面</button>${wpages}</div>
 
-${rel.length ? `<div class="rel"><div class="h2" style="margin:0"><h2 style="font-size:18px">似た${k === "脳トレ" ? "脳トレ" : k === "カレンダー" ? "カレンダー" : k === "壁紙作り" ? "壁紙作り" : "塗り絵"}</h2></div><div class="g">${rel.map(r => `<button data-open="${esc(r.file)}" data-src="nita"><img loading="lazy" alt="" src="${sthumb(r)}">${esc(r.title)}</button>`).join("")}</div></div>` : ""}</div></div><div class="mdf"><div class="row2">${PT && k !== "カレンダー" ? `<button class="btn p" data-save="${esc(f)}">${ico("down", 19)}${mdTab === "s" ? "色見本を保存" : mdTab === "a" ? "答えを保存" : k === "脳トレ" ? "問題を保存" : k === "壁紙作り" ? "まとめて保存" : "保存する"}</button><button class="btn ptb mdp${isPrinted(pf) ? " pdone" : ""}" data-print="${esc(pf)}">${ico("print", 17)}${isPrinted(pf) ? "もう一度印刷" : mdTab === "s" ? "色見本を印刷" : k === "壁紙作り" ? "まとめて印刷" : "直接印刷する"}</button>` : `<button class="btn g" data-fav="${esc(n.file)}" aria-pressed="${isFav(n.file)}">${ico("star", 19)}${isFav(n.file) ? "お気に入り済み" : "<span>お気に入り<span class=lg>に追加</span></span>"}</button><button class="btn p" data-save="${esc(f)}">${ico("down", 19)}${mdTab === "s" ? "色見本を保存" : mdTab === "a" ? "答えを保存" : k === "壁紙作り" ? "まとめて保存" : "<span><span class=lg>印刷用画像を</span>保存</span>"}</button>`}</div>
+${rel.length ? `<div class="rel"><div class="h2" style="margin:0"><h2 style="font-size:18px">似た${k === "脳トレ" ? "脳トレ" : k === "カレンダー" ? "カレンダー" : k === "壁紙作り" ? "壁紙作り" : "塗り絵"}</h2></div><div class="g">${rel.map(r => `<button data-open="${esc(r.file)}" data-src="nita"><img loading="lazy" alt="" src="${sthumb(r)}">${esc(r.title)}</button>`).join("")}</div></div>` : ""}</div></div><div class="mdf">${k === "塗り絵" && mdTab !== "s" ? nmOpt() : ""}<div class="row2">${PT && k !== "カレンダー" ? `<button class="btn p" data-save="${esc(f)}">${ico("down", 19)}${mdTab === "s" ? "色見本を保存" : mdTab === "a" ? "答えを保存" : k === "脳トレ" ? "問題を保存" : k === "壁紙作り" ? "まとめて保存" : "保存する"}</button><button class="btn ptb mdp${isPrinted(pf) ? " pdone" : ""}" data-print="${esc(pf)}">${ico("print", 17)}${isPrinted(pf) ? "もう一度印刷" : mdTab === "s" ? "色見本を印刷" : k === "壁紙作り" ? "まとめて印刷" : "直接印刷する"}</button>` : `<button class="btn g" data-fav="${esc(n.file)}" aria-pressed="${isFav(n.file)}">${ico("star", 19)}${isFav(n.file) ? "お気に入り済み" : "<span>お気に入り<span class=lg>に追加</span></span>"}</button><button class="btn p" data-save="${esc(f)}">${ico("down", 19)}${mdTab === "s" ? "色見本を保存" : mdTab === "a" ? "答えを保存" : k === "壁紙作り" ? "まとめて保存" : "<span><span class=lg>印刷用画像を</span>保存</span>"}</button>`}</div>
 </div>`;
     upgradeMd();
     if (isPre(n) && PASS[n.file]) { const vi = document.querySelector(".md .view img"); if (vi) { vi.dataset.pref = vf; swapPre(document.querySelector(".md")); } }
@@ -716,5 +733,5 @@ ${hasReq ? `<a class="rqlink" href="${L(b.kind === "脳トレ" ? "noutore" : "nu
   const genCount = () => Promise.resolve(GCV());
   const genTotal = v => [v.ng, v.ks].reduce((s, m) => s + Object.values(m || {}).reduce((t, x) => t + ((x && x.n) || 0), 0), 0);
   const fillGenTab = () => {};
-  window.RK = { genCount, genTotal, fillGenTab, SUBS, subHit, ALL, PRE, isPre, openLabel, logSave, flushLogs, markUsed, markPrinted, refreshCard, loadPdf, PT, resetHist, isUsed, sthumb, srcs, LIST, kindOf, card, skeleton, header, tabs, footer, ico, esc, thumb, full, isFav, favs, save, printMany, toast, updFavCount, openReq, seasonNow, isNew, metaOf, openMd };
+  window.RK = { nmOpt, nmChip, genCount, genTotal, fillGenTab, SUBS, subHit, ALL, PRE, isPre, openLabel, logSave, flushLogs, markUsed, markPrinted, refreshCard, loadPdf, PT, resetHist, isUsed, sthumb, srcs, LIST, kindOf, card, skeleton, header, tabs, footer, ico, esc, thumb, full, isFav, favs, save, printMany, toast, updFavCount, openReq, seasonNow, isNew, metaOf, openMd };
 })();

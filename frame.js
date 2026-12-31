@@ -489,6 +489,46 @@
     }
   };
 
+  // 枠を付けた塗り絵の下に、題名・名前・日付を書く欄を足す（mode: "t"=題名入り / "b"=題名は空欄）
+  window.rekupuriName = async function (blob, mode, title) {
+    try {
+      var src = await loadBitmap(blob), W = src.width, H = src.height;
+      var mm = Math.max(W, H) / 297, m = darkMap(src, 0, 0, W, H);
+      if (!m.box) return blob;
+      var b = [Math.max(0, m.box[0] / m.s - 1), Math.max(0, m.box[1] / m.s - 1), Math.min(W, (m.box[2] + 1) / m.s + 1), Math.min(H, (m.box[3] + 1) / m.s + 1)];
+      var bw = b[2] - b[0], bh = b[3] - b[1], mg = Math.round(Math.min(W, H) * CFG.inset), low = 14 * mm;
+      var k = Math.min(1, (W - 2 * mg) / bw, (H - mg - low) / bh), w = bw * k, h = bh * k;
+      var c = document.createElement("canvas"); c.width = W; c.height = H;
+      var x = c.getContext("2d"); x.imageSmoothingEnabled = true; x.imageSmoothingQuality = "high";
+      x.fillStyle = "#fff"; x.fillRect(0, 0, W, H);
+      x.drawImage(src, b[0], b[1], bw, bh, (W - w) / 2, mg + Math.max(0, (H - mg - low - h) / 2), w, h);
+      if (src.close) { try { src.close(); } catch (e) {} }
+      var fam = "px 'Hiragino Sans', 'Yu Gothic', 'YuGothic', Meiryo, 'Noto Sans JP', sans-serif";
+      var y = H - 5 * mm, x0 = 6 * mm, x1 = W - 6 * mm, T = x1 - x0, gap = 5 * mm, up = 1.1 * mm;
+      x.fillStyle = "#333"; x.strokeStyle = "#555"; x.lineWidth = 4; x.textBaseline = "alphabetic"; x.textAlign = "left";
+      function rule(a, z) { x.beginPath(); x.moveTo(a, y); x.lineTo(z, y); x.stroke(); }
+      function field(a, z, lab, val) {
+        x.font = Math.round(3.9 * mm) + fam; x.fillText(lab, a, y - up);
+        var s = a + x.measureText(lab).width + 1.6 * mm; rule(s, z);
+        if (val) {
+          var fs = 5.4 * mm, room = z - s - 2 * mm; x.font = "bold " + Math.round(fs) + fam;
+          var tw = x.measureText(val).width; if (tw > room) { fs = Math.max(2.6 * mm, fs * room / tw); x.font = "bold " + Math.round(fs) + fam; }
+          x.fillText(val, s + 1 * mm, y - up, room);
+        }
+      }
+      var e1 = x0 + T * 0.42, e2 = x0 + T * 0.73;
+      field(x0, e1 - gap, "題名", mode === "t" ? title : "");
+      field(e1, e2 - gap, "名前", "");
+      x.font = Math.round(3.9 * mm) + fam;
+      var part = (x1 - e2) / 3.25, px = e2;
+      ["年", "月", "日"].forEach(function (u, i) {
+        var pw = part * (i ? 1 : 1.25), uw = x.measureText(u).width;
+        rule(px + (i ? 0.8 * mm : 0), px + pw - uw - 0.6 * mm); x.fillText(u, px + pw - uw, y - up); px += pw;
+      });
+      return await new Promise(function (res, rej) { c.toBlob(function (o) { o ? res(o) : rej(new Error("toBlob")); }, "image/png"); });
+    } catch (e) { return blob; }
+  };
+
   window.rekupuriFrame = async function (blob) {
     try {
       return await frameBlob(blob);

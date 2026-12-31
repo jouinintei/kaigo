@@ -440,3 +440,11 @@ html{font-synthesis-weight:none}
 .prenote{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin:14px 0 4px;padding:16px 18px;background:#fff6e6;border:1px solid #f0d9b5;border-radius:14px}.prenote b{display:block;font-size:19px;color:#8a4b1f;margin-bottom:4px}.prenote span{font-size:15px;color:#6b5a4e}.prebtn{display:inline-flex;align-items:center;gap:6px;margin-left:10px;padding:8px 16px;border:1.5px solid #e0a95c;background:#fff6e6;color:#8a4b1f;border-radius:999px;font:inherit;font-weight:700;font-size:15px;cursor:pointer}.prebtn span{background:#e0a95c;color:#fff;border-radius:999px;padding:0 8px;font-size:13px}
 
 .artbtn{text-decoration:none;background:#fff;border-color:#CFE3D3;color:#3C7A4A;margin-left:8px}.artbtn:hover{background:#F1F8F2;border-color:#A9CDB1}.trytag{font-size:10.5px;font-weight:700;background:#4F8A5B;color:#fff;border-radius:4px;padding:0 5px;line-height:1.6}@media (max-width:640px){.artbtn{margin-left:4px}.artbtn .ico{display:none}}
+.nmo{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;font-size:15px;line-height:1.5}
+.nmo .nml{font-weight:700}.nmo .nmb{display:flex;gap:8px}
+.nmo [data-nm]{display:inline-flex;align-items:center;gap:5px;height:38px;padding:0 14px;border:1.5px solid #D9CDBE;border-radius:19px;background:#fff;color:var(--ink);font:inherit;font-weight:700;cursor:pointer}
+.nmo [data-nm] svg{display:none}.nmo [data-nm][aria-pressed=true]{background:#fdf3ec;border-color:var(--btn);color:var(--btn)}.nmo [data-nm][aria-pressed=true] svg{display:block}
+.nmo small{flex-basis:100%;font-size:13.5px;color:var(--sub)}.nmo small[hidden],.nmchip[hidden]{display:none}
+.nmchip{display:inline-flex;align-items:center;gap:4px;margin-left:10px;height:30px;padding:0 10px;border:1.5px solid var(--btn);border-radius:15px;background:#fdf3ec;color:var(--btn);font-family:var(--body);font-size:14px;font-weight:700;line-height:1;white-space:nowrap;cursor:pointer;vertical-align:middle}
+.nmfav{margin-top:28px;padding:14px 18px;border:1px solid var(--line);border-radius:10px;background:#fff}.nmfav+.fbar{margin-top:12px}
+@media(max-width:640px){.nmo{gap:6px 10px;font-size:14.5px}.nmo .nml{flex-basis:100%}.nmo .nmb{width:100%}.nmo [data-nm]{flex:1;justify-content:center;padding:0 8px}.nmo small{font-size:13px}}
