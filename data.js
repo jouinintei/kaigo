@@ -533,7 +533,6 @@ window.NURIE_LIST = [
   { season: "夏", genre: "風物詩", title: "浴衣と衣桁", diff: "初級", file: "yukata_ikou_sho.png", sample: "yukata_ikou_sho_sample.jpg", added: "2026-11", date: "2026-11-19", desc: "衣桁にかけた花柄の浴衣と帯、下駄", v: "1795069653534" },
   { season: "秋", genre: "食べ物", title: "おでん その2", diff: "初級", file: "oden2_sho.png", sample: "oden2_sho_sample.jpg", added: "2026-08", v: "1792428897571" },
   { season: "通年", genre: "食べ物", title: "お好み焼き", diff: "初級", file: "okonomiyaki_sho.png", sample: "okonomiyaki_sho_sample.jpg", added: "2026-08", v: "1792428897571" },
-  { season: "通年", genre: "風景", title: "かやぶきの里", diff: "中級", file: "kayabuki_sho.png", sample: "kayabuki_sho_sample.jpg", added: "2026-08", v: "1792428897571" },
   { season: "通年", genre: "その他", title: "ししおどし", diff: "初級", file: "shishiodoshi_sho.png", sample: "shishiodoshi_sho_sample.jpg", added: "2026-08", v: "1798477121053" },
   { season: "通年", genre: "その他", title: "ししおどし", diff: "中級", file: "shishiodoshi_chu.png", sample: "shishiodoshi_chu_sample.jpg", added: "2026-08", v: "1798479011994" },
   { season: "通年", genre: "食べ物", title: "たこ焼き", diff: "初級", file: "takoyaki_sho.png", sample: "takoyaki_sho_sample.jpg", added: "2026-08", v: "1798469162403" },
