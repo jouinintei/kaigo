@@ -781,7 +781,7 @@ window.NURIE_LIST = [
   { season: "通年", genre: "動物", title: "眠る犬", diff: "初級", file: "up_1791624050573_77.png", sample: "up_1791624050573_77_sample.jpg", added: "2026-10", v: "1792394764872" },
   { season: "冬", genre: "動物", title: "暖炉と犬", diff: "上級", file: "up_1791624091033_78.png", sample: "up_1791624091033_78_sample.jpg", added: "2026-10", v: "1798371820802" },
   { season: "秋", genre: "行事", title: "時代祭り", diff: "上級", file: "up_1791627170104_80.png", pref: "京都", sample: "up_1791627170104_80_sample.jpg", added: "2026-10", v: "1792394764872" },
-  { season: "通年", genre: "その他", title: "大阪城", diff: "上級", file: "up_1791627388234_81.png", pref: "大阪", sample: "up_1791627388234_81_sample.jpg", added: "2026-10", v: "1792394764872" },
+  { season: "通年", genre: "その他", title: "大阪城", diff: "上級", file: "up_1791627388234_81.png", pref: "大阪", sample: "up_1791627388234_81_sample.jpg", added: "2026-10", v: "1798722283015" },
   { season: "通年", genre: "動物", title: "犬と猫", diff: "初級", file: "up_1791944395037_1.png", sample: "up_1791944395037_1_sample.jpg", added: "2026-10", v: "1798371820802" },
   { season: "通年", genre: "動物", title: "うさぎティーポット", diff: "初級", file: "up_1791944517009_2.png", sample: "up_1791944517009_2_sample.jpg", added: "2026-10", v: "1798371820802" },
   { season: "通年", genre: "動物", title: "猫とじょうろ", diff: "初級", file: "up_1791944569616_3.png", sample: "up_1791944569616_3_sample.jpg", added: "2026-10", v: "1798392638154" },
