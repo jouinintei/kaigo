@@ -62,7 +62,7 @@
 <div id="opts"></div>
 <div class="acts">
 <button class="btn p" id="regen" type="button">別の問題にする</button>
-<div class="sub2"><button class="btn" id="save" type="button">保存する（PDF）</button><button class="btn" id="prt" type="button">印刷する</button></div>
+<div id="nto" style="margin:0 0 12px"></div><div class="sub2"><button class="btn" id="save" type="button">保存する（PDF）</button><button class="btn" id="prt" type="button">印刷する</button></div>
 </div>
 <p class="note">保存・印刷では、問題と答えの2枚がまとめて出ます。A4・実際のサイズで印刷してください。</p>
 </section>
@@ -74,8 +74,8 @@
 <section class="minna" id="minna" aria-label="脳トレの見本"><div class="mh"><h2><span id="mtl">見本</span><small id="mcnt"></small></h2><p>やさしい順に5枚の見本を置いています。そのまま保存・印刷して使えます。</p></div><div class="mgrid" id="mgrid"></div></section>
 </main>
 <div id="ft"></div>
-<script src="/rk.js?v=1798706965"></script>
-<script src="/nougen.js?v=16"></script>
+<script src="/rk.js?v=1798707479"></script>
+<script src="/nougen.js?v=17"></script>
 <script>
 (function(){
 if(!window.RK_EMBED)try{document.getElementById("hd").innerHTML=RK.header("noutore");document.getElementById("ft").innerHTML=RK.footer("noutore");}catch(e){}
@@ -106,6 +106,7 @@ function fname(o){return NG.title(o.t,o.lv,o.o)+".pdf";}
 function glog(o,pr){try{if(window.RK&&RK.logSave)RK.logSave("gen:ng:"+o.t+":"+o.lv+":"+(o.o||"-"),pr?"print":"gen",{sd:String(o.seed),lp:o.minna?"minna":"make"});}catch(e){}}
 function savePdf(o,own){NG.pdf(o).then(function(d){d.save(fname(o));glog(o,false);toast(NG.type(o.t).noAns?"PDFで保存しました":"問題と答えをPDFで保存しました");}).catch(function(){toast("PDFを作れませんでした。時間をおいて試してください");});}
 function printPdf(o,own){var w=window.open("","_blank");if(w)w.document.write('<p style="font:16px sans-serif;padding:24px">印刷用のPDFを作成しています…</p>');NG.pdf(o).then(function(d){d.autoPrint();var u=d.output("bloburl");if(w)w.location.href=u;else location.href=u;glog(o,true);}).catch(function(){if(w)w.close();toast("印刷用のPDFを作れませんでした");});}
+try{document.getElementById("nto").innerHTML=RK.nmOpt("脳トレ");}catch(e){}
 document.getElementById("save").onclick=function(){savePdf(cur(),!st.view);};
 document.getElementById("prt").onclick=function(){printPdf(cur(),!st.view);};
 var MN=[];

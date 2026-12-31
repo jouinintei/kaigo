@@ -250,22 +250,60 @@ ${PT && (k === "塗り絵" || W) ? `${btn2 ? `<div class="acts one">${btn2}</div
   window.RK_SRC = "list"; window.RK_CTX = null;
 
   /* ---------- save ---------- */
-  /* ---------- 題名・名前・日付の欄（塗り絵だけ。端末ごとに覚える） ---------- */
-  let nmV = ""; try { nmV = localStorage.getItem("rk_nm") || ""; } catch (e) {} if (nmV !== "t" && nmV !== "b") nmV = "";
-  const nmGet = () => nmV, NM = { t: "題名入り", b: "題名は空欄" };
-  const nmNote = () => nmV ? "絵が少し小さくなります。細かい絵は、欄なしのほうが塗りやすいです。もう一度押すと外れます。" : "";
-  function nmOpt() {
-    return `<div class="nmo" role="group" aria-label="題名・名前・日付の欄"><span class="nml">題名・名前・日付の欄をつける</span><span class="nmb">${["t", "b"].map(k => `<button type="button" data-nm="${k}" aria-pressed="${nmV === k}">${ico("check", 16)}${NM[k]}</button>`).join("")}</span><small${nmV ? "" : " hidden"}>${nmNote()}</small></div>`;
+  /* ---------- 書く欄（塗り絵=題名・名前・日付 / 脳トレ=名前・日付。端末ごとに覚える） ---------- */
+  const NK = { nm: "rk_nm", nt: "rk_nt" }, NV = { nm: "", nt: "" };
+  const nmLoad = () => { for (const k in NK) { let v = ""; try { v = localStorage.getItem(NK[k]) || ""; } catch (e) {} NV[k] = (k === "nm" ? v === "t" || v === "b" : v === "1") ? v : ""; } };
+  nmLoad();
+  const NOTE = { nm: "一度選ぶと、次からは一覧の「保存」を押すだけで欄がつきます。絵は少し小さくなるので、細かい絵は欄なしがおすすめです。もう一度押すと外れます。", nt: "一度選ぶと、次からは一覧の「保存」を押すだけで欄がつきます。答えの紙にはつきません。もう一度押すと外れます。" };
+  function nmOpt(kd) {
+    const k = kd === "脳トレ" ? "nt" : "nm", v = NV[k];
+    return `<div class="nmo" role="group" data-nk="${k}"><span class="nml">${k === "nt" ? "名前・日付の欄" : "題名・名前・日付の欄をつける"}</span><span class="nmb">${(k === "nt" ? [["1", "つける"]] : [["t", "題名入り"], ["b", "題名は空欄"]]).map(([x, l]) => `<button type="button" data-nm="${x}" data-nk="${k}" aria-pressed="${v === x}">${ico("check", 16)}${l}</button>`).join("")}</span><small${v ? "" : " hidden"}>${NOTE[k]}</small></div>`;
   }
-  const nmChip = () => `<button type="button" class="nmchip" data-nm=""${nmV ? "" : " hidden"} aria-label="題名・名前・日付の欄を外す">名前欄つき${ico("x", 14)}</button>`;
-  function nmSet(v) {
-    nmV = v === nmV ? "" : v; try { nmV ? localStorage.setItem("rk_nm", nmV) : localStorage.removeItem("rk_nm"); } catch (e) {}
-    document.querySelectorAll(".nmo [data-nm]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.nm === nmV)));
-    document.querySelectorAll(".nmo small").forEach(s => { s.textContent = nmNote(); s.hidden = !nmV; });
-    document.querySelectorAll(".nmchip").forEach(c => { c.hidden = !nmV; });
+  const nmChip = kd => { const k = kd === "脳トレ" ? "nt" : "nm"; return `<button type="button" class="nmchip" data-nm="" data-nk="${k}"${NV[k] ? "" : " hidden"} aria-label="書く欄を外す">名前欄つき${ico("x", 14)}</button>`; };
+  function nmSync() {
+    document.querySelectorAll(".nmo [data-nm]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.nm === NV[b.dataset.nk])));
+    document.querySelectorAll(".nmo").forEach(o => { o.querySelector("small").hidden = !NV[o.dataset.nk]; });
+    document.querySelectorAll(".nmchip").forEach(c => { c.hidden = !NV[c.dataset.nk]; });
   }
-  document.addEventListener("click", e => { const b = e.target.closest && e.target.closest("[data-nm]"); if (!b) return; e.preventDefault(); nmSet(b.dataset.nm); });
-  const nmMsg = (n, f) => nmV && f === n.file && kindOf(n) === "塗り絵" ? "名前欄つきです。" : "";
+  document.addEventListener("click", e => {
+    const b = e.target.closest && e.target.closest("[data-nm]"); if (!b) return; e.preventDefault();
+    const k = b.dataset.nk; NV[k] = b.dataset.nm === NV[k] ? "" : b.dataset.nm;
+    try { NV[k] ? localStorage.setItem(NK[k], NV[k]) : localStorage.removeItem(NK[k]); } catch (e2) {} nmSync();
+  });
+  window.addEventListener("storage", e => { if (!e.key || e.key === NK.nm || e.key === NK.nt) { nmLoad(); nmSync(); } });
+  const nmMsg = (n, f) => f === n.file && ((NV.nm && kindOf(n) === "塗り絵") || (NV.nt && kindOf(n) === "脳トレ")) ? "名前欄つきです。" : "";
+  // 脳トレの問題の下に「名前・日付」の欄を足す。絵や文字の大きさは変えず、上の余白とすき間を詰めて全体を上へ寄せる
+  // （すき間がまったく無い紙だけ、足りない分を縮める）。foot = 右下にサイト名が入った「つくる」の紙
+  function noteRow(cv, foot) {
+    if (!NV.nt) return cv;
+    const W = cv.width, H = cv.height, mm = Math.max(W, H) / 297, sh = Math.min(H, 1188), sw = Math.round(W * sh / H), s = document.createElement("canvas"); s.width = sw; s.height = sh;
+    const sx = s.getContext("2d", { willReadFrequently: true }); sx.fillStyle = "#fff"; sx.fillRect(0, 0, sw, sh); sx.imageSmoothingQuality = "high"; sx.drawImage(cv, 0, 0, sw, sh);
+    const fa = W - 50 * mm, fb = H - 11.5 * mm; if (foot) sx.fillRect(fa * sw / W, fb * sh / H, sw, sh);
+    const d = sx.getImageData(0, 0, sw, sh).data, r = H / sh, blank = [];
+    for (let y = 0; y < sh; y++) { let ok = true; for (let x = 0, i = y * sw * 4; x < sw; x++, i += 4) if (d[i] * .299 + d[i + 1] * .587 + d[i + 2] * .114 < 246) { ok = false; break; } blank.push(ok); }
+    let bot = sh; while (bot > 0 && blank[bot - 1]) bot--;
+    const y = H - 6.5 * mm, lim = H - 14.5 * mm, need = bot * r - lim, gaps = [];
+    for (let i = 0; i < bot; i++) if (blank[i]) { const p = i; while (blank[i]) i++; const sl = (i - p) * r - (p ? 2 : 5) * mm; if (sl > 0) gaps.push([p ? (p + i) / 2 * r : 0, sl]); }
+    const sum = gaps.reduce((q, z) => q + z[1], 0), f = need > 0 && sum ? Math.min(1, need / sum) : 0, left = bot * r - sum * f, k = left > lim + 1 ? lim / left : 1;
+    const c = document.createElement("canvas"); c.width = W; c.height = H;
+    const g = c.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, W, H); g.imageSmoothingQuality = "high";
+    const end = need > 0 ? Math.min(H, Math.ceil(bot * r) + 2) : H, ox = Math.round((W - W * k) / 2); let from = 0, to = 0;
+    const put = (p, q) => { if (q > p) { g.drawImage(cv, 0, p, W, q - p, ox, to * k, W * k, (q - p) * k); to += q - p; } };
+    if (f) for (const [at, sl] of gaps) { const cut = Math.round(sl * f), p = at ? Math.round(at - cut / 2) : 0; put(from, p); from = p + cut; }
+    put(from, end);
+    if (foot && need > 0) { g.fillRect(fa, fb, W, H); g.drawImage(cv, fa, fb, W - fa, H - fb, fa, fb, W - fa, H - fb); }
+    g.fillStyle = "#333"; g.strokeStyle = "#555"; g.lineWidth = Math.max(1, .34 * mm); g.textBaseline = "alphabetic"; g.textAlign = "left";
+    g.font = Math.round(4.4 * mm) + "px 'Hiragino Sans', 'Yu Gothic', 'YuGothic', Meiryo, 'Noto Sans JP', sans-serif";
+    const rule = (a, z) => { g.beginPath(); g.moveTo(a, y); g.lineTo(z, y); g.stroke(); }, x0 = 12 * mm, x1 = W - 50 * mm, xm = x0 + (x1 - x0) * .56;
+    g.fillText("名前", x0, y - 1.1 * mm); rule(x0 + g.measureText("名前").width + 1.6 * mm, xm - 5 * mm);
+    const part = (x1 - xm) / 3.25; let px = xm;
+    ["年", "月", "日"].forEach((u, i) => { const pw = part * (i ? 1 : 1.25), uw = g.measureText(u).width; rule(px + (i ? .8 * mm : 0), px + pw - uw - .6 * mm); g.fillText(u, px + pw - uw, y - 1.1 * mm); px += pw; });
+    return c;
+  }
+  window.rkNoteRow = noteRow;
+  async function noteBlob(b) {
+    try { const m = await createImageBitmap(b), c = document.createElement("canvas"); c.width = m.width; c.height = m.height; c.getContext("2d").drawImage(m, 0, 0); return await new Promise((ok, ng) => noteRow(c).toBlob(x => x ? ok(x) : ng(), "image/png")); } catch (e) { return b; }
+  }
 
   function dlName(n, file) {
     const d = kindOf(n) === "脳トレ" ? "" : (n.diff ? "(" + n.diff + ")" : "");
@@ -305,8 +343,8 @@ ${PT && (k === "塗り絵" || W) ? `${btn2 ? `<div class="acts one">${btn2}</div
     return await finish(n, file, await r.blob());
   }
   async function finish(n, file, b) {
-    if (file === n.file && kindOf(n) === "塗り絵" && window.rekupuriFrame) { const fb = await window.rekupuriFrame(b), m = nmGet(); return m && window.rekupuriName ? await window.rekupuriName(fb, m, n.title) : fb; }
-    if ((file === n.file || file === n.answer) && kindOf(n) === "脳トレ" && window.rekupuriStamp) return await window.rekupuriStamp(b);
+    if (file === n.file && kindOf(n) === "塗り絵" && window.rekupuriFrame) { const fb = await window.rekupuriFrame(b), m = NV.nm; return m && window.rekupuriName ? await window.rekupuriName(fb, m, n.title) : fb; }
+    if ((file === n.file || file === n.answer) && kindOf(n) === "脳トレ" && window.rekupuriStamp) return await window.rekupuriStamp(file === n.file && NV.nt ? await noteBlob(b) : b);
     if (file === n.sample && n.file && kindOf(n) === "塗り絵" && window.rekupuriFrameSample) {
       try { const lb = await getBlob0(n, n.file); const fb = await window.rekupuriFrameSample(lb, b); if (fb) return fb; } catch (e) {}
     }
@@ -477,7 +515,7 @@ ${PT && (k === "塗り絵" || W) ? `${btn2 ? `<div class="acts one">${btn2}</div
 <div class="scr">
 <div class="body"><div class="view"><img alt="${esc(n.title)}" src="${thumb(n, vf)}" data-full="${full(n, vf)}" onload="this.closest('.box').classList.toggle('tate',this.naturalHeight>this.naturalWidth)">${k !== "カレンダー" ? `<button class="vstar" data-fav="${esc(n.file)}" aria-pressed="${isFav(n.file)}" aria-label="お気に入り">${ico("star", 24)}</button>` : ""}<button class="fsb" data-fs aria-label="全画面で見る">${ico("full", 18)}全画面</button>${wpages}</div>
 
-${rel.length ? `<div class="rel"><div class="h2" style="margin:0"><h2 style="font-size:18px">似た${k === "脳トレ" ? "脳トレ" : k === "カレンダー" ? "カレンダー" : k === "壁紙作り" ? "壁紙作り" : "塗り絵"}</h2></div><div class="g">${rel.map(r => `<button data-open="${esc(r.file)}" data-src="nita"><img loading="lazy" alt="" src="${sthumb(r)}">${esc(r.title)}</button>`).join("")}</div></div>` : ""}</div></div><div class="mdf">${k === "塗り絵" && mdTab !== "s" ? nmOpt() : ""}<div class="row2">${PT && k !== "カレンダー" ? `<button class="btn p" data-save="${esc(f)}">${ico("down", 19)}${mdTab === "s" ? "色見本を保存" : mdTab === "a" ? "答えを保存" : k === "脳トレ" ? "問題を保存" : k === "壁紙作り" ? "まとめて保存" : "保存する"}</button><button class="btn ptb mdp${isPrinted(pf) ? " pdone" : ""}" data-print="${esc(pf)}">${ico("print", 17)}${isPrinted(pf) ? "もう一度印刷" : mdTab === "s" ? "色見本を印刷" : k === "壁紙作り" ? "まとめて印刷" : "直接印刷する"}</button>` : `<button class="btn g" data-fav="${esc(n.file)}" aria-pressed="${isFav(n.file)}">${ico("star", 19)}${isFav(n.file) ? "お気に入り済み" : "<span>お気に入り<span class=lg>に追加</span></span>"}</button><button class="btn p" data-save="${esc(f)}">${ico("down", 19)}${mdTab === "s" ? "色見本を保存" : mdTab === "a" ? "答えを保存" : k === "壁紙作り" ? "まとめて保存" : "<span><span class=lg>印刷用画像を</span>保存</span>"}</button>`}</div>
+${rel.length ? `<div class="rel"><div class="h2" style="margin:0"><h2 style="font-size:18px">似た${k === "脳トレ" ? "脳トレ" : k === "カレンダー" ? "カレンダー" : k === "壁紙作り" ? "壁紙作り" : "塗り絵"}</h2></div><div class="g">${rel.map(r => `<button data-open="${esc(r.file)}" data-src="nita"><img loading="lazy" alt="" src="${sthumb(r)}">${esc(r.title)}</button>`).join("")}</div></div>` : ""}</div></div><div class="mdf">${(k === "塗り絵" && mdTab !== "s") || (k === "脳トレ" && mdTab !== "a") ? nmOpt(k) : ""}<div class="row2">${PT && k !== "カレンダー" ? `<button class="btn p" data-save="${esc(f)}">${ico("down", 19)}${mdTab === "s" ? "色見本を保存" : mdTab === "a" ? "答えを保存" : k === "脳トレ" ? "問題を保存" : k === "壁紙作り" ? "まとめて保存" : "保存する"}</button><button class="btn ptb mdp${isPrinted(pf) ? " pdone" : ""}" data-print="${esc(pf)}">${ico("print", 17)}${isPrinted(pf) ? "もう一度印刷" : mdTab === "s" ? "色見本を印刷" : k === "壁紙作り" ? "まとめて印刷" : "直接印刷する"}</button>` : `<button class="btn g" data-fav="${esc(n.file)}" aria-pressed="${isFav(n.file)}">${ico("star", 19)}${isFav(n.file) ? "お気に入り済み" : "<span>お気に入り<span class=lg>に追加</span></span>"}</button><button class="btn p" data-save="${esc(f)}">${ico("down", 19)}${mdTab === "s" ? "色見本を保存" : mdTab === "a" ? "答えを保存" : k === "壁紙作り" ? "まとめて保存" : "<span><span class=lg>印刷用画像を</span>保存</span>"}</button>`}</div>
 </div>`;
     upgradeMd();
     if (isPre(n) && PASS[n.file]) { const vi = document.querySelector(".md .view img"); if (vi) { vi.dataset.pref = vf; swapPre(document.querySelector(".md")); } }
