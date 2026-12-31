@@ -40,11 +40,6 @@ window.RK_NOTICES = [
 
 (function () {
   var ID = "all-2612-name", UNTIL = "2027-01-31", KEY = "rk_ntc_" + ID;
-  try {
-    if (localStorage.getItem(KEY) === "1" || sessionStorage.getItem(KEY) === "1") return;
-    if (new Date(Date.now() + 324e5).toISOString().slice(0, 10) > UNTIL) return;
-  } catch (e) { return; }
-  if (!/^\/(index\.html)?$/.test(location.pathname)) return; // トップページだけ
   function show() {
     if (document.querySelector(".md.on") || document.getElementById("rkall")) return;
     var back = document.activeElement, el = document.createElement("div"); el.id = "rkall";
@@ -69,7 +64,7 @@ window.RK_NOTICES = [
       '<p class="rap">何も選ばなければ、今までどおりのプリントです。</p></div>' +
       '<div class="raf"><label><input type="checkbox">今後このお知らせを出さない</label><button type="button" class="rac">閉じる</button></div></div>';
     function close() {
-      try { sessionStorage.setItem(KEY, "1"); if (el.querySelector("input").checked) localStorage.setItem(KEY, "1"); } catch (e) {}
+      try { sessionStorage.setItem(KEY, "1"); if (el.querySelector("input").checked) localStorage.setItem(KEY, "1"); else localStorage.removeItem(KEY); } catch (e) {}
       document.removeEventListener("keydown", key, true); el.remove(); document.body.style.overflow = ov;
       if (back && back.focus) try { back.focus({ preventScroll: true }); } catch (e) {}
     }
@@ -87,8 +82,15 @@ window.RK_NOTICES = [
     var mark = function () { var n = at(); dt.forEach(function (d, i) { d.className = i === n ? "on" : ""; }); ar[0].disabled = n === 0; ar[1].disabled = n === dt.length - 1; };
     ar.forEach(function (b) { b.onclick = function () { tr.scrollTo({ left: (at() + +b.dataset.go) * tr.clientWidth, behavior: "smooth" }); }; });
     tr.addEventListener("scroll", mark, { passive: true }); document.addEventListener("keydown", key, true);
-    document.body.appendChild(el); mark(); el.querySelector(".rab").focus({ preventScroll: true });
+    document.body.appendChild(el); mark(); try { el.querySelector("input").checked = localStorage.getItem(KEY) === "1"; } catch (e) {} el.querySelector(".rab").focus({ preventScroll: true });
   }
+  if (!/^\/(index\.html)?$/.test(location.pathname)) return; // トップページだけ
+  // トップの「NEW 名前を書く欄」を押したら、いつでも開く
+  document.addEventListener("click", function (e) { if (e.target.closest && e.target.closest("[data-ntc-name]")) { e.preventDefault(); show(); } });
+  try {
+    if (localStorage.getItem(KEY) === "1" || sessionStorage.getItem(KEY) === "1") return;
+    if (new Date(Date.now() + 324e5).toISOString().slice(0, 10) > UNTIL) return;
+  } catch (e) { return; }
   function go() { setTimeout(show, 900); }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", go); else go();
 })();
