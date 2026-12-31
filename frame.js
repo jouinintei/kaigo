@@ -508,8 +508,8 @@
       x.fillStyle = "#333"; x.strokeStyle = "#555"; x.lineWidth = 4; x.textBaseline = "alphabetic"; x.textAlign = "left";
       function rule(a, z) { x.beginPath(); x.moveTo(a, y); x.lineTo(z, y); x.stroke(); }
       function field(a, z, lab, val) {
-        x.font = Math.round(3.9 * mm) + fam; x.fillText(lab, a, y - up);
-        var s = a + x.measureText(lab).width + 1.6 * mm; rule(s, z);
+        x.font = Math.round(3.9 * mm) + fam; if (lab) x.fillText(lab, a, y - up);
+        var s = lab ? a + x.measureText(lab).width + 1.6 * mm : a; rule(s, z);
         if (val) {
           var fs = 5.4 * mm, room = z - s - 2 * mm; x.font = "bold " + Math.round(fs) + fam;
           var tw = x.measureText(val).width; if (tw > room) { fs = Math.max(2.6 * mm, fs * room / tw); x.font = "bold " + Math.round(fs) + fam; }
@@ -517,7 +517,7 @@
         }
       }
       var e1 = x0 + T * 0.42, e2 = x0 + T * 0.73;
-      field(x0, e1 - gap, "題名", mode === "t" ? title : "");
+      field(x0, e1 - gap, "", mode === "t" ? title : "");
       field(e1, e2 - gap, "名前", "");
       x.font = Math.round(3.9 * mm) + fam;
       var part = (x1 - e2) / 3.25, px = e2;

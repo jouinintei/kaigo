@@ -260,21 +260,23 @@ ${PT && (k === "塗り絵" || W) ? `${btn2 ? `<div class="acts one">${btn2}</div
   /* ---------- 書く欄（塗り絵=題名・名前・日付 / 脳トレ=名前・日付。端末ごとに覚える） ---------- */
   const NK = { nm: "rk_nm", nt: "rk_nt" }, NV = { nm: "", nt: "" };
   const nmLoad = () => { for (const k in NK) { let v = ""; try { v = localStorage.getItem(NK[k]) || ""; } catch (e) {} NV[k] = (k === "nm" ? v === "t" || v === "b" : v === "1") ? v : ""; } };
-  nmLoad();
-  const NOTE = { nm: "一度選ぶと、次からは一覧の「保存」を押すだけで欄がつきます。絵は少し小さくなるので、細かい絵は欄なしがおすすめです。もう一度押すと外れます。", nt: "一度選ぶと、次からは一覧の「保存」を押すだけで欄がつきます。答えの紙にはつきません。もう一度押すと外れます。" };
+  nmLoad(); let nmLast = NV.nm || "t";
+  const NOTE = { nm: "一度選ぶと、次からは一覧の「保存」を押すだけで欄がつきます。絵は少し小さくなるので、細かい絵は欄なしがおすすめです。いらないときはチェックを外してください。", nt: "一度選ぶと、次からは一覧の「保存」を押すだけで欄がつきます。答えの紙にはつきません。いらないときはチェックを外してください。" };
   function nmOpt(kd) {
     const k = kd === "脳トレ" ? "nt" : "nm", v = NV[k];
-    return `<div class="nmo" role="group" data-nk="${k}"><span class="nml">${k === "nt" ? "名前・日付の欄" : "題名・名前・日付の欄をつける"}</span><span class="nmb">${(k === "nt" ? [["1", "つける"]] : [["t", "題名入り"], ["b", "題名は空欄"]]).map(([x, l]) => `<button type="button" data-nm="${x}" data-nk="${k}" aria-pressed="${v === x}">${ico("check", 16)}${l}</button>`).join("")}</span><small${v ? "" : " hidden"}>${NOTE[k]}</small></div>`;
+    return `<div class="nmo" role="group" data-nk="${k}"><button type="button" class="nmc" role="checkbox" data-nmc="${k}" aria-checked="${!!v}"><i>${ico("check", 17)}</i>${k === "nt" ? "名前・日付の欄をつける" : "題名・名前・日付の欄をつける"}</button>${k === "nt" ? "" : `<span class="nmb">${[["t", "題名入り"], ["b", "題名は空欄"]].map(([x, l]) => `<button type="button" data-nm="${x}" data-nk="${k}" aria-pressed="${v === x}">${ico("check", 16)}${l}</button>`).join("")}</span>`}<small${v ? "" : " hidden"}>${NOTE[k]}</small></div>`;
   }
   const nmChip = kd => { const k = kd === "脳トレ" ? "nt" : "nm"; return `<button type="button" class="nmchip" data-nm="" data-nk="${k}"${NV[k] ? "" : " hidden"} aria-label="書く欄を外す">名前欄つき${ico("x", 14)}</button>`; };
   function nmSync() {
     document.querySelectorAll(".nmo [data-nm]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.nm === NV[b.dataset.nk])));
     document.querySelectorAll(".nmo").forEach(o => { o.querySelector("small").hidden = !NV[o.dataset.nk]; });
+    document.querySelectorAll(".nmc").forEach(b => b.setAttribute("aria-checked", String(!!NV[b.dataset.nmc])));
     document.querySelectorAll(".nmchip").forEach(c => { c.hidden = !NV[c.dataset.nk]; });
   }
   document.addEventListener("click", e => {
-    const b = e.target.closest && e.target.closest("[data-nm]"); if (!b) return; e.preventDefault();
-    const k = b.dataset.nk; NV[k] = b.dataset.nm === NV[k] ? "" : b.dataset.nm;
+    const b = e.target.closest && e.target.closest("[data-nm],[data-nmc]"); if (!b) return; e.preventDefault();
+    const k = b.dataset.nmc || b.dataset.nk; NV[k] = b.dataset.nmc ? (NV[k] ? "" : k === "nt" ? "1" : nmLast) : b.dataset.nm;
+    if (k === "nm" && NV.nm) nmLast = NV.nm;
     try { NV[k] ? localStorage.setItem(NK[k], NV[k]) : localStorage.removeItem(NK[k]); } catch (e2) {} nmSync();
   });
   window.addEventListener("storage", e => { if (!e.key || e.key === NK.nm || e.key === NK.nt) { nmLoad(); nmSync(); } });
