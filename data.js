@@ -3396,4 +3396,5 @@ window.NURIE_LIST = [
   { season: "夏", genre: "風景", title: "首里城", diff: "上級", file: "shurijo_jo.png", pref: "沖縄", sample: "shurijo_jo_sample.jpg", added: "2027-01", date: "2027-01-01", desc: "朱色の首里城正殿。龍の飾りと、琉球衣装の踊り手、手前にハイビスカスの花。", open: "2027-01-01", v: "1798737876513" },
   { season: "春", genre: "風景", title: "門司港駅", diff: "上級", file: "mojiko_eki_jo.png", pref: "福岡", sample: "mojiko_eki_jo_sample.jpg", added: "2027-01", date: "2027-01-01", desc: "レトロな洋風の駅舎、門司港駅。広場の噴水と、おばあちゃんと孫、桜とチューリップ。", open: "2027-01-01", v: "1798737876513" },
   { season: "夏", genre: "風景", title: "青森ねぶた祭", diff: "上級", file: "aomori_nebuta_jo.png", pref: "青森", sample: "aomori_nebuta_jo_sample.jpg", added: "2027-01", date: "2027-01-01", desc: "武者と龍の大きなねぶたの前で、花笠の跳人たちが元気に跳ねる青森ねぶた祭。", open: "2027-01-01", v: "1798741008799" },
+  { season: "秋", genre: "風景", title: "大間の本マグロ一本釣り", diff: "上級", file: "oma_maguro_jo.png", pref: "青森", sample: "oma_maguro_jo_sample.jpg", added: "2027-01", date: "2027-01-01", desc: "津軽海峡で大きな本マグロを釣り上げた瞬間。力を合わせる2人の漁師と、しま模様の大間崎の灯台。", open: "2027-01-01", v: "1798743112613" },
 ];
