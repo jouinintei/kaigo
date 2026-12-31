@@ -507,19 +507,15 @@
       var y = H - 5 * mm, x0 = 6 * mm, x1 = W - 6 * mm, T = x1 - x0, gap = 5 * mm, up = 1.1 * mm;
       x.fillStyle = "#333"; x.strokeStyle = "#555"; x.lineWidth = 4; x.textBaseline = "alphabetic"; x.textAlign = "left";
       function rule(a, z) { x.beginPath(); x.moveTo(a, y); x.lineTo(z, y); x.stroke(); }
-      function field(a, z, lab, val) {
-        x.font = Math.round(3.9 * mm) + fam; if (lab) x.fillText(lab, a, y - up);
-        var s = lab ? a + x.measureText(lab).width + 1.6 * mm : a; rule(s, z);
-        if (val) {
-          var fs = 5.4 * mm, room = z - s - 2 * mm; x.font = "bold " + Math.round(fs) + fam;
-          var tw = x.measureText(val).width; if (tw > room) { fs = Math.max(2.6 * mm, fs * room / tw); x.font = "bold " + Math.round(fs) + fam; }
-          x.fillText(val, s + 1 * mm, y - up, room);
-        }
-      }
-      var e1 = x0 + T * 0.42, e2 = x0 + T * 0.73;
-      field(x0, e1 - gap, "", mode === "t" ? title : "");
-      field(e1, e2 - gap, "名前", "");
-      x.font = Math.round(3.9 * mm) + fam;
+      var e1 = x0 + T * 0.42, e2 = x0 + T * 0.72, FL = Math.round(4.8 * mm) + fam;
+      if (mode === "t" && title) {
+        // 題名入り：線は引かず、大きめの字で書く（「（かんたん）」などの難しさは題名から外す）
+        var tt = String(title).replace(/\s*[（(](かんたん|ふつう|むずかしい|初級|中級|上級)[）)]\s*$/, ""), fs = 7 * mm, room = e1 - gap - x0;
+        x.font = "bold " + Math.round(fs) + fam;
+        var tw = x.measureText(tt).width; if (tw > room) { fs = Math.max(3.4 * mm, fs * room / tw); x.font = "bold " + Math.round(fs) + fam; }
+        x.fillText(tt, x0, y - 0.6 * mm, room);
+      } else rule(x0, e1 - gap);
+      x.font = FL; x.fillText("名前", e1, y - up); rule(e1 + x.measureText("名前").width + 1.6 * mm, e2 - gap);
       var part = (x1 - e2) / 3.25, px = e2;
       ["年", "月", "日"].forEach(function (u, i) {
         var pw = part * (i ? 1 : 1.25), uw = x.measureText(u).width;

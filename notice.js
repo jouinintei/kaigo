@@ -55,7 +55,7 @@ window.RK_NOTICES = [
       '@media(max-width:520px){#rkall .rab{font-size:15px;line-height:1.6}#rkall img{height:26vh}#rkall .ras{padding:14px 18px 2px}#rkall h2{font-size:19px}#rkall .raf{padding:8px 18px 14px}#rkall .rac{width:100%}}</style>' +
       '<div class="rab" role="dialog" aria-modal="true" aria-labelledby="rkallT" tabindex="-1"><div class="ras"><span class="rak">お知らせ</span>' +
       '<h2 id="rkallT">塗り絵に、題名・名前・日付を書ける欄をつけられるようになりました</h2>' +
-      '<div class="rav"><div class="rat" tabindex="-1"><figure><img src="/name-guide.png?v=2" width="1102" height="780" alt="絵の下に、題名・名前・日付の欄がついた塗り絵"><figcaption>絵の下に、こんな欄がつきます</figcaption></figure>' +
+      '<div class="rav"><div class="rat" tabindex="-1"><figure><img src="/name-guide.png?v=3" width="1102" height="780" alt="絵の下に、題名・名前・日付の欄がついた塗り絵"><figcaption>絵の下に、こんな欄がつきます</figcaption></figure>' +
       '<figure><img src="/name-guide2.png?v=2" width="1102" height="640" alt="塗り絵を開いた画面。保存ボタンの上に、欄をつけるチェックと「題名入り」「題名は空欄」のボタンがある"><figcaption>保存ボタンの上で選びます</figcaption></figure></div>' +
       '<div class="ran"><button type="button" class="rar" data-go="-1" aria-label="前の画像">‹</button><i class="on"></i><i></i><button type="button" class="rar" data-go="1" aria-label="次の画像">›</button></div></div>' +
       '<ol><li>塗り絵を押して、大きく表示します。</li><li>保存ボタンの上の<b>四角にチェック</b>を入れて、<b>「題名入り」</b>か<b>「題名は空欄」</b>を選びます。</li><li>そのまま保存・印刷すると、絵の下に欄がつきます。</li></ol>' +
