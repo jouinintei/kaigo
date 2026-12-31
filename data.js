@@ -103,7 +103,7 @@ window.NURIE_LIST = [
   { season: "夏", genre: "行事", title: "夏まつり", diff: "上級", file: "natsu_matsuri_jo.png", sample: "natsu_matsuri_jo_sample.jpg", v: "1798412727839" },
   { season: "夏", genre: "行事", title: "夏祭り", diff: "初級", file: "natsu_matsuri_sho.png", sample: "natsu_matsuri_sho_sample.jpg", v: "1798477121053" },
   { season: "夏", genre: "行事", title: "夏祭り", diff: "中級", file: "natsu_matsuri_chu.png", sample: "natsu_matsuri_chu_sample.jpg", v: "1792504506998" },
-  { season: "夏", genre: "行事", title: "祇園祭", diff: "上級", file: "gion_matsuri_jo.png", pref: "京都", sample: "gion_matsuri_jo_sample.jpg", v: "1792505469736" },
+  { season: "夏", genre: "行事", title: "祇園祭", diff: "上級", file: "gion_matsuri_jo.png", pref: "京都", sample: "gion_matsuri_jo_sample.jpg", v: "1798740353519" },
   { season: "夏", genre: "行事", title: "精霊馬", diff: "初級", file: "shoryo_uma_sho.png", sample: "shoryo_uma_sho_sample.jpg", v: "1792505469736" },
   { season: "夏", genre: "行事", title: "精霊馬", diff: "上級", file: "shoryo_uma_jo.png", sample: "shoryo_uma_jo_sample.jpg", v: "1798457901343" },
   { season: "夏", genre: "行事", title: "花火", diff: "中級", file: "hanabi_chu.png", sample: "hanabi_chu_sample.jpg", v: "1798463272696" },
