@@ -44,10 +44,16 @@ jobs:
           fi
       - name: Sync images to R2
         run: |
+          # 公開日を迎えたのに、この時点の中身がまだ「たすき入り」のものは送らない
+          # （公開処理が先に R2 へ入れた本物を、古い中身で上書きしてしまうため）
+          python3 .github/scripts/sync_skip.py > skip.txt || exit 1
+          mapfile -t SKIP < skip.txt
+          echo "skip $(( ${#SKIP[@]} / 2 )) files"
           set +e
           aws s3 sync images "s3://$R2_BUCKET/images" \
             --endpoint-url "$R2_ENDPOINT" \
             --size-only \
+            "${SKIP[@]}" \
             --cache-control "public, max-age=86400" \
             --no-progress > sync.log 2>&1
           code=$?

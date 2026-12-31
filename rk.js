@@ -33,7 +33,7 @@
     const pm = (t.currentSrc || t.src || "").match(/\/api\/pre\?f=([^&]+)/);
     // 本物をサーバーから出せなかったとき（差し替えの途中など）は、本物が入ったはずの images/ を読む。
     // 予告中に「たすき入り」を読んだアドレスとは別のアドレス（rel の印つき）にして、古いキャッシュを使わないようにする
-    if (pm && !t.dataset.prefb) { t.dataset.prefb = 1; t.removeAttribute("srcset"); t.src = IMG + decodeURIComponent(pm[1]) + "?v=rel" + new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10).replace(/-/g, ""); return; }
+    if (pm && !t.dataset.prefb) { t.dataset.prefb = 1; t.removeAttribute("srcset"); t.src = IMG + decodeURIComponent(pm[1]) + "?v=relb" + new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10).replace(/-/g, ""); return; }
     if (t.hasAttribute("srcset")) { const c = t.currentSrc || t.src; t.removeAttribute("srcset"); t.src = c.indexOf(THS) === 0 ? TH + c.slice(THS.length) : c; if (c.indexOf(TH) !== 0) return; }
     if (t.src.indexOf(THS) === 0) { t.src = TH + t.src.slice(THS.length); return; }
     if (t.src.indexOf(TH) === 0) { t.src = IMG + t.src.slice(TH.length).replace(/\.jpg(\?.*)?$/, "$1"); }
@@ -45,6 +45,8 @@
   // 公開日（日本時間の0時）を過ぎたら、差し替えの自動処理を待たずに、その場で新着の一覧へ移す
   const TODAY_JST = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
   ALL.forEach(n => { if (n.pre === 1 && n.open && n.open <= TODAY_JST) { delete n.pre; n._rel = 1; if (!n.date || n.date < n.open) n.date = n.open; } });
+  // 2027-01-01 公開分：公開直後に「たすき入り」が配信側へ残ったため、古い一覧を覚えている端末でも新しい番号で読む
+  ALL.forEach(n => { if (n.open === "2027-01-01" && Number(n.v) < 1798730876017) n.v = "1798730876017"; });
   const isPre = n => !!n && n.pre === 1;
   const LIST = ALL.filter(n => !isPre(n)), PRE = ALL.filter(isPre).sort((a, b) => String(a.open || "9").localeCompare(String(b.open || "9")));
   // 公開予定から公開になった素材は、予定を登録した位置ではなく「公開日に追加された」位置に並べる

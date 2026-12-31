@@ -85,7 +85,7 @@ export async function onRequest({ request, env }) {
     // すでに本物に差し替え済み（古い一覧を持ったままの端末から来た）なら、本物の画像へ案内する
     // 端末が持っている v は予告中のもので、そのアドレスには「たすき入り」がキャッシュに残っているので使わない
     const rel = await isReleased(request, f);
-    if (rel) return new Response(null, { status: 302, headers: { "Location": "https://img.rekupuri.com/images/" + f + "?v=rel" + rel.replace(/-/g, ""), "Cache-Control": "no-store" } });
+    if (rel) return new Response(null, { status: 302, headers: { "Location": "https://img.rekupuri.com/images/" + f + "?v=relb" + rel.replace(/-/g, ""), "Cache-Control": "no-store" } });
     return no(404);
   }
   let ok = !!(it.open && it.open <= todayJst());
@@ -102,7 +102,7 @@ export async function onRequest({ request, env }) {
   if (!key) {
     // 公開日を過ぎて、差し替えの自動処理がもう本物を images/ に入れたあと（サイトの一覧の更新がまだ）なら、本物へ案内する。
     // 予告中に「たすき入り」を読んだのと同じアドレスだと、キャッシュの古い画像が出るので、公開用の印を付けたアドレスにする
-    if (it.open && it.open <= todayJst()) return new Response(null, { status: 302, headers: { "Location": "https://img.rekupuri.com/images/" + f + "?v=rel" + it.open.replace(/-/g, ""), "Cache-Control": "no-store" } });
+    if (it.open && it.open <= todayJst()) return new Response(null, { status: 302, headers: { "Location": "https://img.rekupuri.com/images/" + f + "?v=relb" + it.open.replace(/-/g, ""), "Cache-Control": "no-store" } });
     return no(404);
   }
   const r = await r2Get(env, key);
