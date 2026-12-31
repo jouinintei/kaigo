@@ -8,6 +8,9 @@ on:
       - ".github/scripts/yokoku.py"
       - ".github/workflows/yokoku.yml"
   schedule:
+    # GitHub の予約実行は遅れるので、0時前に起こしておき、下の「0時まで待つ」で日付が変わるのを待つ
+    - cron: "15 14 * * *"
+    - cron: "35 14 * * *"
     - cron: "5 15 * * *"   # 毎日 0:05（日本時間）に公開日を迎えたものを本物に差し替える
     # GitHub の予約実行は遅れたり飛ばされたりするので、念のため何度か走らせる（済んだものは何もしない）
     - cron: "25 15 * * *"
@@ -36,6 +39,11 @@ jobs:
       R2_ENDPOINT: https://f2973a9b06bd5d30be681c629f19145e.r2.cloudflarestorage.com
       R2_BUCKET: rekupuri-img-apac
     steps:
+      - name: Wait for midnight (JST)
+        if: github.event_name == 'schedule'
+        run: |
+          s=$(( 15*3600 - $(date -u +%s) % 86400 ))
+          if [ "$s" -gt 0 ] && [ "$s" -le 3000 ]; then echo "wait ${s}s"; sleep $((s+5)); fi
       - uses: actions/checkout@v4
       - name: Setup
         run: |
@@ -46,6 +54,10 @@ jobs:
       - name: Commit
         run: |
           if [ -s yokoku_changed.txt ]; then
+            # 一覧の小さい画像は、サイトを更新する前に作り直す（後にすると、たすき付きの古い画像が配信側に残る）
+            if grep -q '^images/' yokoku_changed.txt; then
+              .venv/bin/python .github/scripts/make_thumbs.py || true
+            fi
             git config user.name "github-actions[bot]"
             git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
             git add -A images yokoku data.js
@@ -54,8 +66,5 @@ jobs:
               for i in 1 2 3; do git pull -q --rebase origin main && git push -q origin HEAD:main && break; sleep 5; done
               # ボットの push ではサイトの公開（Pages deploy）が動かないので、ここで呼ぶ
               GH_TOKEN=${{ github.token }} gh workflow run pages-deploy.yml --ref main -R ${{ github.repository }} || echo "::warning::deploy dispatch failed"
-            fi
-            if grep -q '^images/' yokoku_changed.txt; then
-              .venv/bin/python .github/scripts/make_thumbs.py || true
             fi
           fi
