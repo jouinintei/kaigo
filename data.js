@@ -1015,7 +1015,7 @@ window.NURIE_LIST = [
   { season: "通年", genre: "動物", title: "灯台に住む動物たち", diff: "上級", file: "up_1793128285114_42.png", sample: "up_1793128285114_42_sample.jpg", added: "2026-10", date: "2026-10-28", v: "1793130214645" },
   { season: "通年", genre: "動物", title: "雲の上の洗濯日和", diff: "上級", file: "up_1793128286114_43.png", sample: "up_1793128286114_43_sample.jpg", added: "2026-10", date: "2026-10-28", v: "1798375095189" },
   { season: "冬", genre: "動物", title: "動物たちのお正月", diff: "上級", file: "up_1793128287114_44.png", sample: "up_1793128287114_44_sample.jpg", added: "2026-10", date: "2026-10-28", v: "1798118264533" },
-  { season: "秋", genre: "動物", title: "動物たちのりんご園", diff: "上級", file: "up_1793128288114_45.png", sample: "up_1793128288114_45_sample.jpg", added: "2026-10", date: "2026-10-28", v: "1798803395701" },
+  { season: "秋", genre: "動物", title: "動物たちのりんご園", diff: "上級", file: "up_1793128288114_45.png", sample: "up_1793128288114_45_sample.jpg", added: "2026-10", date: "2026-10-28", v: "1798808451897" },
   { season: "冬", genre: "風物詩", title: "火鉢と鉄瓶", diff: "初級", file: "up_1793128244114_1.png", sample: "up_1793128244114_1_sample.jpg", added: "2026-10", date: "2026-10-28", v: "1793129986551" },
   { season: "通年", genre: "風物詩", title: "黒電話", diff: "初級", file: "up_1793128245114_2.png", sample: "up_1793128245114_2_sample.jpg", added: "2026-10", date: "2026-10-28", v: "1793129321484" },
   { season: "通年", genre: "風物詩", title: "足踏みミシン", diff: "初級", file: "up_1793128246114_3.png", sample: "up_1793128246114_3_sample.jpg", added: "2026-10", date: "2026-10-28", v: "1793129321484" },
