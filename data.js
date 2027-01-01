@@ -525,7 +525,7 @@ window.NURIE_LIST = [
   { season: "夏", genre: "風物詩", title: "駄菓子屋", diff: "上級", file: "dagashiya_jo.png", sample: "dagashiya_jo_sample.jpg", added: "2026-08", v: "1798428402121" },
   { season: "夏", genre: "人物", title: "流しそうめん", diff: "中級", file: "nagashi_somen_chu.png", sample: "nagashi_somen_chu_sample.jpg", added: "2026-08", v: "1798374082854" },
   { season: "夏", genre: "人物", title: "夏祭りの浴衣", diff: "上級", file: "natsumatsuri_yukata_jo.png", sample: "natsumatsuri_yukata_jo_sample.jpg", added: "2026-08", v: "1792428897571" },
-  { season: "夏", genre: "花", title: "朝顔と団扇", diff: "中級", file: "asagao_uchiwa_chu.png", sample: "asagao_uchiwa_chu_sample.jpg", added: "2026-08", v: "1798464301778" },
+  { season: "夏", genre: "花", title: "朝顔と扇子", diff: "中級", file: "asagao_uchiwa_chu.png", sample: "asagao_uchiwa_chu_sample.jpg", added: "2026-08", v: "1798464301778" },
   { season: "夏", genre: "食べ物", title: "アイスクリーム", diff: "初級", file: "ice_cream_sho.png", sample: "ice_cream_sho_sample.jpg", added: "2026-08", v: "1792429314866" },
   { season: "夏", genre: "人物", title: "カブトムシとり", diff: "上級", file: "kabutomushi_jo.png", sample: "kabutomushi_jo_sample.jpg", added: "2026-08", v: "1798477121053" },
   { season: "夏", genre: "風物詩", title: "ビニールプール", diff: "中級", file: "vinyl_pool_chu.png", sample: "vinyl_pool_chu_sample.jpg", added: "2026-08", v: "1798469162403" },
