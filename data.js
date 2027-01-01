@@ -333,7 +333,7 @@ window.NURIE_LIST = [
   { season: "夏", genre: "花", title: "アジサイと傘", diff: "上級", file: "ajisai_kasa_chu.png", sample: "ajisai_kasa_chu_sample.jpg", added: "2026-08", v: "1792506279801" },
   { season: "冬", genre: "食べ物", title: "カニ", diff: "初級", file: "kani_sho.png", sample: "kani_sho_sample.jpg", added: "2026-08", v: "1792436588820" },
   { season: "春", genre: "行事", title: "こいのぼり", diff: "初級", file: "koinobori_sho.png", sample: "koinobori_sho_sample.jpg", added: "2026-08", v: "1792490176482" },
-  { season: "冬", genre: "風物詩", title: "こたつとみかん", diff: "上級", file: "kotatsu_mikan_jo.png", sample: "kotatsu_mikan_jo_sample.jpg", added: "2026-08", v: "1798457470164" },
+  { season: "冬", genre: "風物詩", title: "こたつとみかん", diff: "上級", file: "kotatsu_mikan_jo.png", sample: "kotatsu_mikan_jo_sample.jpg", added: "2026-08", v: "1798827152350" },
   { season: "春", genre: "食べ物", title: "さくらもち", diff: "初級", file: "sakuramochi_sho.png", sample: "sakuramochi_sho_sample.jpg", added: "2026-08", v: "1792490176482" },
   { season: "冬", genre: "行事", title: "サンタクロース", diff: "中級", file: "santa_claus_chu.png", sample: "santa_claus_chu_sample.jpg", added: "2026-08", v: "1792437014585" },
   { season: "冬", genre: "行事", title: "ししまいと門松", diff: "上級", file: "shishimai_kadomatsu_chu.png", sample: "shishimai_kadomatsu_chu_sample.jpg", added: "2026-08", v: "1796525411797" },
