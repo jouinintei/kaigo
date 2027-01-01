@@ -95,10 +95,19 @@ export async function onRequest({ request, env }) {
   }
   if (!ok) return no(403, "survey");
 
-  const ls = await r2Get(env, "", { "list-type": "2", prefix: "yokoku/" });
-  if (!ls.ok) return no(502, "list");
-  const xml = await ls.text();
-  const key = (xml.match(/<Key>([^<]+)<\/Key>/g) || []).map(s => s.slice(5, -6)).find(k => k.endsWith("/" + f));
+  // 一覧は1回に最大1000件しか返らないので、見つかるまで続きを読む
+  let key = "", next = "";
+  for (let i = 0; i < 20 && !key; i++) {
+    const q = { "list-type": "2", prefix: "yokoku/" };
+    if (next) q["continuation-token"] = next;
+    const ls = await r2Get(env, "", q);
+    if (!ls.ok) return no(502, "list");
+    const xml = await ls.text();
+    key = (xml.match(/<Key>([^<]+)<\/Key>/g) || []).map(s => s.slice(5, -6)).find(k => k.endsWith("/" + f)) || "";
+    const m = xml.match(/<NextContinuationToken>([^<]+)<\/NextContinuationToken>/);
+    if (!m) break;
+    next = m[1].replace(/&quot;/g, '"').replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&");
+  }
   if (!key) {
     // 公開日を過ぎて、差し替えの自動処理がもう本物を images/ に入れたあと（サイトの一覧の更新がまだ）なら、本物へ案内する。
     // 予告中に「たすき入り」を読んだのと同じアドレスだと、キャッシュの古い画像が出るので、公開用の印を付けたアドレスにする
