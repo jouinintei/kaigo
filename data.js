@@ -3407,4 +3407,5 @@ window.NURIE_LIST = [
   { season: "春", genre: "行事", title: "鯉のぼりに乗って", diff: "上級", file: "koinobori_notte_jo.png", sample: "koinobori_notte_jo_sample.jpg", added: "2027-04", date: "2027-04-13", desc: "大きな鯉のぼりに乗って、里の空をゆく男の子とおじいさん。物干し台から女の子が手を振ります。", pre: 1, open: "2027-04-13", v: "1798778682648" },
   { season: "夏", genre: "風景", title: "蓮の上のお堂", diff: "上級", file: "hasu_odou_jo.png", sample: "hasu_odou_jo_sample.jpg", added: "2027-06", date: "2027-06-01", desc: "大きな蓮の花の真ん中に建つ、六角のお堂。池には蓮の葉、空には赤とんぼ。", pre: 1, open: "2027-06-01", v: "1798778682648" },
   { season: "秋", genre: "風景", title: "かぼちゃの家", diff: "中級", file: "kabocha_ie_chu.png", sample: "kabocha_ie_chu_sample.jpg", added: "2027-10", date: "2027-10-01", desc: "大きなかぼちゃに、窓と丸い戸をつけた小さな家。庭先の石にはすずめが一羽。", pre: 1, open: "2027-10-01", v: "1798778682648" },
+  { season: "冬", genre: "行事", title: "小さなふたりのバレンタイン", diff: "中級", file: "chiisana_valentine_chu.png", sample: "chiisana_valentine_chu_sample.jpg", added: "2027-01", date: "2027-01-15", desc: "女の子から男の子へ、ハートの箱のチョコレートの贈り物。足元ではうさぎと子猫が見上げています。", pre: 1, open: "2027-01-15", v: "1798797204850" },
 ];
