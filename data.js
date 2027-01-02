@@ -608,7 +608,7 @@ window.NURIE_LIST = [
   { season: "通年", genre: "風景", title: "美容室", diff: "中級", file: "up_1787370039418_10.png", sample: "up_1787370039418_10_sample.jpg", added: "2026-08", v: "1792417517474" },
   { season: "通年", genre: "風景", title: "昭和の美容室", diff: "中級", file: "up_1787370204076_11.png", sample: "up_1787370204076_11_sample.jpg", added: "2026-08", v: "1792417517474" },
   { season: "通年", genre: "人物", title: "昭和のファッション", diff: "中級", file: "up_1787370358584_12.png", sample: "up_1787370358584_12_sample.jpg", added: "2026-08", v: "1792417517474" },
-  { season: "通年", genre: "風景", title: "昭和の暮らし", diff: "上級", file: "up_1787370474442_13.png", sample: "up_1787370474442_13_sample.jpg", added: "2026-08", v: "1792417517474" },
+  { season: "通年", genre: "風景", title: "昭和の暮らし", diff: "上級", file: "up_1787370474442_13.png", sample: "up_1787370474442_13_sample.jpg", added: "2026-08", v: "1798869858193" },
   { season: "通年", genre: "その他", title: "昭和の物", diff: "初級", file: "up_1787370691780_14.png", sample: "up_1787370691780_14_sample.jpg", added: "2026-08", v: "1792417517474" },
   { season: "通年", genre: "風景", title: "昭和の街並み", diff: "上級", file: "up_1787370787866_15.png", sample: "up_1787370787866_15_sample.jpg", added: "2026-08", v: "1798429125682" },
   { season: "通年", genre: "風景", title: "昭和の商店街", diff: "上級", file: "up_1787371128205_16.png", sample: "up_1787371128205_16_sample.jpg", added: "2026-08", v: "1798428402121" },
