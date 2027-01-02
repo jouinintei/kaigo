@@ -27,7 +27,8 @@
 .ph1{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap;padding:32px 0 6px}
 .ph1 h1{margin:0;font-family:var(--mincho);font-size:34px}
 .ph1 p{margin:0;color:var(--sub);font-size:15px}
-.ph1 .search{width:min(420px,100%)}
+.ph1 .search{width:min(420px,100%);padding-right:5px;margin:0}
+.search input{min-width:0;flex:1}.search button{flex:none;height:38px;padding:0 16px;border:0;border-radius:6px;background:var(--btn);color:#fff;font:inherit;font-size:15px;font-weight:700;cursor:pointer}
 .bar{display:flex;justify-content:space-between;align-items:center;margin:22px 0 18px;gap:12px}
 .bar{align-items:flex-end}
 .bar .n{color:var(--sub);display:flex;flex-direction:column;gap:6px}
@@ -280,7 +281,8 @@
     const jump=pages>8?`<div class="pgjump"><label>ページを選んで移動 <select class="pgsel" aria-label="ページを選んで移動">${Array.from({length:pages},(_,k)=>`<option value="${k+1}"${k+1===p?" selected":""}>${k+1}ページ</option>`).join("")}</select></label><span> / 全${pages}ページ</span></div>`:"";
     return `<nav class="pg" aria-label="ページ送り"><button data-pg="${p-1}" ${p===1?"disabled":""}>← 前へ</button>${nums.map(i=>i==="…"?'<span class="dots">…</span>':`<button data-pg="${i}"${i===p?' aria-current="page"':""}>${i}</button>`).join("")}<button data-pg="${p+1}" ${p===pages?"disabled":""}>次へ →</button></nav>${jump}<p class="pginfo">${total}${unit}中 ${(p-1)*PER+1}〜${Math.min(p*PER,total)}${unit}目</p>`;
   }
-  const head=()=>(st.pick&&K==="nurie"?`<div class="prenote" style="margin-top:24px"><div><b>リクエストからできた塗り絵</b><span>お寄せいただいたリクエストをもとに作りました。</span></div><a class="prebtn" style="text-decoration:none" href="/gallery.html">すべての塗り絵を見る</a></div>`:"")+`<div class="ph1"><div><h1>${title[0]}</h1><p>${title[1]}</p></div>${K==="nurie"&&!(st.sort==="yotei"&&preItems().length)?`<label class="search">${ico("search",18)}<span class="sr">作品名・キーワード</span><input type="search" id="q" placeholder="作品名・キーワード" value="${esc(st.q)}"></label>`:""}</div>`;
+  let qDraft=null,qComp=false,qWait=false; // 検索欄に打ちかけの文字・変換中かどうか
+  const head=()=>(st.pick&&K==="nurie"?`<div class="prenote" style="margin-top:24px"><div><b>リクエストからできた塗り絵</b><span>お寄せいただいたリクエストをもとに作りました。</span></div><a class="prebtn" style="text-decoration:none" href="/gallery.html">すべての塗り絵を見る</a></div>`:"")+`<div class="ph1"><div><h1>${title[0]}</h1><p>${title[1]}</p></div>${K==="nurie"&&!(st.sort==="yotei"&&preItems().length)?`<form class="search" id="qf" role="search" action="#">${ico("search",18)}<input type="search" id="q" name="q" aria-label="作品名・キーワード" placeholder="作品名・キーワード" enterkeyhint="search" autocomplete="off" value="${esc(qDraft===null?st.q:qDraft)}"><button type="submit">検索</button></form>`:""}</div>`;
   function filters(){
     if((st.sort==="yotei"&&preItems().length))return `<div class="prenote"><div><b>公開予定の${KIND}</b><span>公開日になると、自動でふつうの一覧に入ります。季節などの絞り込みは、一覧にもどると元のまま使えます。</span></div><button class="chip" data-sort="new">${KIND}の一覧にもどる</button></div>`;
     if(K==="nurie")return `<div class="fl"><div class="chr">${SEASONS.map(s=>`<button class="chip" data-season="${s}" aria-pressed="${st.season===s}">${s}</button>`).join("")}${evChip()}</div><span class="sp"></span><div class="slr">
@@ -327,7 +329,8 @@
     parts.filter(Boolean).forEach(p=>p.classList.toggle("fhide",!fopen));
   }
   function render(){
-    render0();ftoggle();drawThumbs();drawGenSerThumbs();
+    if(qComp&&document.getElementById("q")){qWait=true;return;}
+    qComp=false;render0();ftoggle();drawThumbs();drawGenSerThumbs();
     if(K!=="fav"&&K!=="cal"){
       const btn=main.querySelectorAll(".pg button[data-pg]");if(btn.length){const mx=Math.max(...[...btn].map(b=>+b.dataset.pg).filter(n=>n>0));if(st.page>mx&&mx>0){st.page=mx;return render();}}
       try{const u=new URL(location.href);if(st.page>1)u.searchParams.set("p",st.page);else u.searchParams.delete("p");if(u.href!==location.href)history.replaceState(history.state,"",u);}catch(e){}
@@ -391,10 +394,10 @@ ${["塗り絵","脳トレ"].filter(k=>a.some(n=>RK.kindOf(n)===k)).map(k=>`<div 
     else if(t.dataset.make!==undefined&&K==="noutore"){setMake(t.dataset.make);}
     else if(t.dataset.genre!==undefined&&K==="noutore"){st.genre=t.dataset.genre;st.page=1;st.ser="";if(st.make)setMake("",true);render();}
     else if(t.dataset.pg){const np=+t.dataset.pg;if(np!==st.page){try{const u=new URL(location.href);if(np>1)u.searchParams.set("p",np);else u.searchParams.delete("p");history.pushState(Object.assign({},history.state||{},{pg:np}),"",u);}catch(e){}}st.page=np;render();const el=main.querySelector(".bar")||main.querySelector(".fl")||main;const hd=document.querySelector(".hd");const off=(hd&&getComputedStyle(hd).position==="sticky"?hd.offsetHeight:0)+12;scrollTo({top:el.getBoundingClientRect().top+scrollY-off,behavior:"smooth"});}
-    else if(t.dataset.reset!==undefined){Object.assign(st,{season:"すべて",sub:"",genre:"",diff:"",q:"",page:1,unused:false,req:""});dropReq();try{localStorage.setItem("rk_unused","0");}catch(e){}render();}
+    else if(t.dataset.reset!==undefined){qDraft=null;Object.assign(st,{season:"すべて",sub:"",genre:"",diff:"",q:"",page:1,unused:false,req:""});dropReq();try{localStorage.setItem("rk_unused","0");}catch(e){}render();}
     else if(t.dataset.sort){if(t.dataset.sort==="rand"&&st.sort==="rand")seed=Math.random()*1e9|0;st.sort=t.dataset.sort;st.page=1;render();}
     else if(t.dataset.unused!==undefined){st.unused=!st.unused;try{localStorage.setItem("rk_unused",st.unused?"1":"0");}catch(e){}st.page=1;render();}
-    else if(t.dataset.clr){const k=t.dataset.clr;if(k==="season"){st.season="すべて";st.sub="";}else if(k==="unused"){st.unused=false;try{localStorage.setItem("rk_unused","0");}catch(e){}}else st[k]="";if(k==="req")dropReq();st.page=1;render();}
+    else if(t.dataset.clr){const k=t.dataset.clr;if(k==="q")qDraft=null;if(k==="season"){st.season="すべて";st.sub="";}else if(k==="unused"){st.unused=false;try{localStorage.setItem("rk_unused","0");}catch(e){}}else st[k]="";if(k==="req")dropReq();st.page=1;render();}
     else if(t.dataset.month){st.month=t.dataset.month;render();}
     else if(t.dataset.chk){st.sel.has(t.dataset.chk)?st.sel.delete(t.dataset.chk):st.sel.add(t.dataset.chk);render();}
     else if(t.dataset.all!==undefined){const f=favs();st.sel=st.sel.size===f.length?new Set():new Set(f);render();}
@@ -402,8 +405,15 @@ ${["塗り絵","脳トレ"].filter(k=>a.some(n=>RK.kindOf(n)===k)).map(k=>`<div 
     else if(t.dataset.bulkp!==undefined){const fs=favs().filter(f=>st.sel.has(f)&&LIST.some(n=>n.file===f));if(!fs.length)return;if(fs.some(f=>{const n=LIST.find(x=>x.file===f);return RK.kindOf(n)==="脳トレ"&&n.answer;}))askBulk(t,fs);else bulkPrint(fs,"q");}
     else if(t.dataset.bulk!==undefined){for(const f of st.sel){await RK.save(f,"bulk",null);await new Promise(r=>setTimeout(r,600));}RK.toast(`${st.sel.size}枚を保存しました`,"A4サイズで印刷してお使いください");}
   });
-  main.addEventListener("change",e=>{if(e.target.classList.contains("pgsel")){const b=document.createElement("button");b.dataset.pg=e.target.value;b.hidden=true;e.target.closest(".pgjump").appendChild(b);b.click();return;}if(e.target.id==="genre")st.genre=e.target.value;if(e.target.id==="diff")st.diff=e.target.value;st.page=1;render();});
-  let qt;main.addEventListener("input",e=>{if(e.target.id!=="q")return;clearTimeout(qt);qt=setTimeout(()=>{st.q=e.target.value;st.page=1;const pos=e.target.selectionStart;render();const q=document.getElementById("q");q.focus();q.setSelectionRange(pos,pos);},300);});
+  main.addEventListener("change",e=>{if(e.target.id==="q")return;if(e.target.classList.contains("pgsel")){const b=document.createElement("button");b.dataset.pg=e.target.value;b.hidden=true;e.target.closest(".pgjump").appendChild(b);b.click();return;}if(e.target.id==="genre")st.genre=e.target.value;if(e.target.id==="diff")st.diff=e.target.value;st.page=1;render();});
+  // 検索は、Enterキーか「検索」ボタンを押したときだけ行う（入力の途中で画面を作り直すと、漢字への変換が切れるため）
+  function goSearch(v){v=String(v||"").trim();qDraft=null;if(v===(st.q||"").trim())return;st.q=v;st.page=1;const fine=matchMedia("(pointer:fine)").matches;render();const q=document.getElementById("q");if(q&&fine){q.focus();q.setSelectionRange(v.length,v.length);}}
+  main.addEventListener("input",e=>{if(e.target.id==="q")qDraft=e.target.value;});
+  main.addEventListener("compositionstart",e=>{if(e.target.id==="q")qComp=true;});
+  main.addEventListener("compositionend",e=>{if(e.target.id!=="q")return;qComp=false;if(qWait){qWait=false;setTimeout(()=>{if(qComp){qWait=true;return;}const o=document.getElementById("q"),f=o&&document.activeElement===o;render();const q=document.getElementById("q");if(q&&f){q.focus();q.setSelectionRange(q.value.length,q.value.length);}},0);}});
+  main.addEventListener("submit",e=>{if(e.target.id!=="qf")return;e.preventDefault();qComp=qWait=false;const q=document.getElementById("q");if(!matchMedia("(pointer:fine)").matches)q.blur();goSearch(q.value);});
+  // 検索欄の×で空にしたときは、元の一覧にもどす
+  main.addEventListener("search",e=>{if(e.target.id==="q"&&!e.target.value)goSearch("");},true);
   document.addEventListener("favchange",()=>{if(K==="fav")render();});
   main.innerHTML=head()+filters()+`<div class="grid" style="margin-top:24px">${skeleton(6)}</div>`;
   (function(){const SK="rk_gal_"+K;let sv=null;try{sv=JSON.parse(sessionStorage.getItem(SK)||"null");}catch(e){}
