@@ -107,7 +107,7 @@ window.NURIE_LIST = [
   { season: "夏", genre: "行事", title: "精霊馬", diff: "初級", file: "shoryo_uma_sho.png", sample: "shoryo_uma_sho_sample.jpg", v: "1792505469736" },
   { season: "夏", genre: "行事", title: "精霊馬", diff: "上級", file: "shoryo_uma_jo.png", sample: "shoryo_uma_jo_sample.jpg", v: "1798457901343" },
   { season: "夏", genre: "行事", title: "花火", diff: "中級", file: "hanabi_chu.png", sample: "hanabi_chu_sample.jpg", v: "1798463272696" },
-  { season: "夏", genre: "行事", title: "花火", diff: "上級", file: "hanabi_jo.png", sample: "hanabi_jo_sample.jpg", v: "1798457901343" },
+  { season: "夏", genre: "行事", title: "花火", diff: "上級", file: "hanabi_jo.png", sample: "hanabi_jo_sample.jpg", v: "1798852834007" },
   { season: "夏", genre: "行事", title: "金魚すくい", diff: "初級", file: "kingyo_sukui_chu.png", sample: "kingyo_sukui_chu_sample.jpg", v: "1792505469736" },
   { season: "夏", genre: "風景", title: "夏", diff: "初級", file: "natsu_sho.png", sample: "natsu_sho_sample.jpg", v: "1798477889805" },
   { season: "夏", genre: "風景", title: "夏", diff: "中級", file: "natsu_chu.png", sample: "natsu_chu_sample.jpg", v: "1792505469736" },
