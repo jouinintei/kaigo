@@ -3416,4 +3416,5 @@ window.NURIE_LIST = [
   { season: "夏", genre: "風物詩", title: "ふたりの雨の日", diff: "上級", file: "futari_amenohi_jo.png", sample: "futari_amenohi_jo_sample.jpg", added: "2027-05", date: "2027-05-01", desc: "ひとつの傘に入って、あじさいの葉の上にかたつむりを発見。うさぎはふきの葉の下で雨宿り。", pre: 1, open: "2027-05-01", v: "1798800176315" },
   { season: "夏", genre: "風物詩", title: "ふたりとすいか", diff: "中級", file: "futari_suika_chu.png", sample: "futari_suika_chu_sample.jpg", added: "2027-06", date: "2027-06-01", desc: "縁側でたらいの水に足をつけて、すいかをぱくり。風鈴とひまわり、朝顔の夏の午後。", pre: 1, open: "2027-06-01", v: "1798800176315" },
   { season: "秋", genre: "風物詩", title: "ふたりの焼き芋", diff: "中級", file: "futari_yakiimo_chu.png", sample: "futari_yakiimo_chu_sample.jpg", added: "2027-09", date: "2027-09-01", desc: "いちょうともみじの下のベンチで、ほかほかの焼き芋。足元には栗ときのこのかご。", pre: 1, open: "2027-09-01", v: "1798800176315" },
+  { season: "夏", genre: "花", title: "百日紅の植物画", diff: "上級", file: "sarusuberi_shokubutsuga_jo.png", sample: "sarusuberi_shokubutsuga_jo_sample.jpg", added: "2027-05", date: "2027-05-01", desc: "夏に長く咲く百日紅（さるすべり）。縮れた花びらと丸いつぼみ、秋の実まで描いた植物画。", pre: 1, open: "2027-05-01", v: "1798902188554" },
 ];
