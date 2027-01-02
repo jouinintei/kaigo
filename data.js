@@ -252,7 +252,7 @@ window.NURIE_LIST = [
   { season: "冬", genre: "花", title: "山茶花", diff: "初級", file: "sazanka_chu.png", sample: "sazanka_chu_sample.jpg", v: "1798473372548" },
   { season: "秋", genre: "食べ物", title: "新米", diff: "初級", file: "shinmai_sho.png", sample: "shinmai_sho_sample.jpg", v: "1792470083325" },
   { season: "秋", genre: "風景", title: "秋", diff: "初級", file: "aki_fukei_sho.png", sample: "aki_fukei_sho_sample.jpg", v: "1798471254238" },
-  { season: "秋", genre: "風景", title: "秋", diff: "上級", file: "aki_fukei_jo.png", sample: "aki_fukei_jo_sample.jpg", v: "1798412727839" },
+  { season: "秋", genre: "風景", title: "秋", diff: "上級", file: "aki_fukei_jo.png", sample: "aki_fukei_jo_sample.jpg", v: "1798869346496" },
   { season: "冬", genre: "行事", title: "ゆず湯", diff: "中級", file: "yuzuyu_chu.png", sample: "yuzuyu_chu_sample.jpg", v: "1798464301778" },
   { season: "冬", genre: "行事", title: "クリスマス", diff: "中級", file: "christmas_sho.png", sample: "christmas_sho_sample.jpg", v: "1798412727839" },
   { season: "冬", genre: "行事", title: "クリスマス", diff: "上級", file: "christmas_jo.png", sample: "christmas_jo_sample.jpg", v: "1798457470164" },
